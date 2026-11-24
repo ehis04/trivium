@@ -13,10 +13,11 @@ which runs first when those tables are not built.
 
 Also reads the FIFA post-match reports of the 2022 men's and 2023 women's World Cups
 (ingest/senior_reports.py), the PFF 2022 tracking when it is in the data folder (ingest/pff.py),
-and the proxy test of running and phase measures (models/proxy.py).
+the proxy test of running and phase measures (models/proxy.py), the pooled team-match model
+(models/pooled.py) and the senior tactical profiles (models/senior_profiles.py).
 
 Output tables: senior_backtest, checks_senior, senior_report_team_match, checks_senior_reports;
-Excel senior_backtest.xlsx.
+Excel senior_backtest.xlsx and senior_results.xlsx (one tab per table).
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ from trivium.config import TOURNAMENTS, Config
 from trivium.ingest import external as ex
 from trivium.models import expectation as xp
 from trivium.models import uncertainty
-from trivium.storage import table_exists, write_table
+from trivium.storage import read_table, table_exists, write_table
 
 EDITIONS = {"men": (1998, 2002, 2006, 2010, 2014, 2018, 2022), "women": (2015, 2019, 2023)}
 KNOCKOUT_LABELS = ["Round of 16"] * 8 + ["Quarter-finals"] * 4 + ["Semi-finals"] * 2 + ["3rd Place Final", "Final"]
@@ -188,6 +189,17 @@ def run(cfg: Config) -> None:
     if pff.pff_dir(cfg).is_dir():
         pff.run(cfg)
     proxy.run(cfg)
+    from trivium.models import pooled, senior_profiles
+
+    pooled.run(cfg)
+    senior_profiles.run(cfg)
+    sheets = ["pooled_effects", "senior_tactical_profile_team", "senior_tactical_profile_summary",
+              "senior_tactical_profile_axes", "senior_tactical_profile_sensitivity", "proxy_validation",
+              "senior_report_team_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
+              "checks_senior_profiles"]
+    results = {name: read_table(cfg, name) for name in sheets if table_exists(cfg, name)}
+    if results:
+        xp.write_excel(cfg.build_dir / "senior_results.xlsx", results)
     xp.write_excel(cfg.build_dir / "senior_backtest.xlsx", {"senior_backtest": table, "checks_senior": checks})
     cols = ["tournament", "year", "teams", "rps_model", "rps_base_rates", "points_calibration_error",
             "teams_beyond_luck", "higher_rated_share_group", "draw_share"]
