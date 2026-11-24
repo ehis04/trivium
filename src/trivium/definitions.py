@@ -6,17 +6,19 @@ the query box read their wording from here; results always come from the build t
 from __future__ import annotations
 
 RESEARCH_QUESTION = (
-    "Can we define dominant, resourceful and efficient tactical profiles that carry teams further in a "
-    "tournament than their strength predicts?"
+    "Can we describe how a team plays with three measured profiles (dominant, efficient, resourceful) and a "
+    "style character, and turn each into clear tactical instructions for a coach?"
 )
 STRENGTH = (
-    "Strength is the team's senior World Football Elo the day before the tournament. Every result is measured "
-    "against it: points above expectation are the points a team won beyond what its strength predicted."
+    "Strength is the team's senior World Football Elo the day before the tournament. It is context, not the goal: "
+    "profiles describe how a team plays and are judged on the performance itself (control, creation, cost), "
+    "so a team that played better than its opponent and lost still counts as a good performance. Scores are "
+    "also shown adjusted for strength: dominant, efficient or resourceful for a team of that strength."
 )
 POINTS = ("Dominance", "Resourcefulness", "Efficiency")
 POINT_DEFINITIONS = {
     "Dominance": (
-        "How much of the match the team controlled: its share of the contests won (duels, 50/50s, second balls), "
+        "How much of the match the team controlled while the score was level (so a leading team sitting back does not hide it): its share of the contests won (duels, 50/50s, second balls), "
         "of the territory (passes and carries in the opponent's final third, called field tilt) and of the "
         "chances (non-penalty expected goals, xG)."
     ),
@@ -27,9 +29,9 @@ POINT_DEFINITIONS = {
         "ball, per point of dominance)."
     ),
     "Efficiency": (
-        "What the team got from its control: chances made for its territory (conversion), chances conceded each "
-        "time the opponent got into its defensive third (security), and how widely its chance creation was "
-        "spread across players and pitch zones."
+        "How well the team turns the ball into progress and chances, not whether it finished them: how securely it "
+        "builds from the back (share of own-third passes kept), how often its forward passes arrive, and how much of "
+        "its passing happens in the final third. Finishing (conversion) is mostly luck and is not scored."
     ),
 }
 PROFILE_SCORES = {
@@ -64,6 +66,14 @@ MEASURE_POINTS = {
     "top3_hsr_share": ("Resourcefulness", "Squad and minutes"),
     "defensive_work_per_dominance": ("Resourcefulness", "Cost per point of dominance"),
     "hsr_without_ball_per_dominance": ("Resourcefulness", "Cost per point of dominance"),
+    "dominance_ls": ("Dominance", "Overall control while level"),
+    "contests_share_ls": ("Dominance", "Contests while level"),
+    "territory_share_ls": ("Dominance", "Territory while level"),
+    "chances_share_ls": ("Dominance", "Chances while level"),
+    "own_third_retention": ("Efficiency", "Securing the build-up"),
+    "progressive_pass_rate": ("Efficiency", "Progressing with the ball"),
+    "final_third_pass_share": ("Efficiency", "Creating in the final third"),
+    "entries_per_100_poss": ("Efficiency", "Reaching the final third"),
     "conversion": ("Efficiency", "Turning control into chances"),
     "security": ("Efficiency", "Protecting the goal"),
     "top2_xg_xa_share": ("Efficiency", "Spread of threat"),

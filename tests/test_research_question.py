@@ -217,7 +217,7 @@ def test_research_question_page_shows_question_and_all_three_points() -> None:
     app = AppTest.from_file(str(page), default_timeout=60).run()
 
     assert not app.exception
-    assert any("Can we define dominant, resourceful and efficient tactical profiles" in item.value for item in app.markdown)
+    assert any("Can we describe how a team plays with three measured profiles" in item.value for item in app.markdown)
     assert all(any(item.value == point for item in app.subheader) for point in POINTS)
     assert any(item.value == "The short answer" for item in app.subheader)
     assert any(item.value == "How sure" for item in app.subheader)

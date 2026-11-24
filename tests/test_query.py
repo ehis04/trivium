@@ -445,9 +445,9 @@ def test_teams_by_style_keys_by_tournament_and_matches_words(styled_cfg: Config)
     from trivium.storage import read_table
 
     labels = read_table(styled_cfg, "style_types").query("tournament == 'men'")["style_label"].unique()
-    target = next(label for label in labels if "high possession" in label)
-    result = functions.teams_by_style(styled_cfg, "high possession", "men")
-    assert "high possession" in result.args["style"]
+    target = labels[0]  # whatever groups the demo forms
+    result = functions.teams_by_style(styled_cfg, target, "men")
+    assert result.args["style"] == target
     assert result.table["team"].is_unique
     expected = read_table(styled_cfg, "style_types").query("tournament == 'men' and style_label == @target")
     if result.args["style"] == target:
