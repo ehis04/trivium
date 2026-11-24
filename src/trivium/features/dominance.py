@@ -88,7 +88,8 @@ def contest_events(events: pd.DataFrame, sides: pd.DataFrame) -> pd.DataFrame:
               for name, (mask, self_) in parts.items()]
     ff = fifty_fifty_outcomes(ev)
     frames.append(ff[ff["counted"]].assign(part="fifty_fifties"))
-    cols = MATCH_KEYS + ["team_id", "opponent_id", "part", "credit_self", "location_x", "location_y"]
+    cols = MATCH_KEYS + ["team_id", "opponent_id", "part", "credit_self", "location_x", "location_y", "period",
+                         "period_seconds"]
     out = pd.concat([f[cols] for f in frames], ignore_index=True)
     out["credited_id"] = np.where(out["credit_self"], out["team_id"], out["opponent_id"])
     return out
@@ -97,7 +98,8 @@ def contest_events(events: pd.DataFrame, sides: pd.DataFrame) -> pd.DataFrame:
 def territory_events(events: pd.DataFrame, sides: pd.DataFrame) -> pd.DataFrame:
     """Passes and carries (periods 1-2) with location."""
     ev = _with_opponent_id(events, sides)
-    cols = MATCH_KEYS + ["team_id", "opponent_id", "location_x", "location_y", "location_bucket"]
+    cols = MATCH_KEYS + ["team_id", "opponent_id", "location_x", "location_y", "location_bucket", "period",
+                         "period_seconds"]
     return ev.loc[ev["type"].isin(TERRITORY_TYPES), cols]
 
 

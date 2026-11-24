@@ -21,7 +21,8 @@ def _event(type_: str, team_id: int, x: float = 50.0, y: float = 40.0, **extra) 
         "possession_team_id": team_id, "play_pattern": "Regular Play", "player_id": np.nan, "position": None,
         "tactics": None, "substitution_replacement_id": np.nan, "foul_committed_card": None,
         "bad_behaviour_card": None, "pass_end_location_x": np.nan, "carry_end_location_x": np.nan,
-        "pass_outcome": None, "shot_key_pass_id": None, "pass_assisted_shot_id": None, **extra,
+        "pass_outcome": None, "shot_key_pass_id": None, "pass_assisted_shot_id": None, "period_seconds": 0.0,
+        "shot_outcome": None, **extra,
     }
 
 

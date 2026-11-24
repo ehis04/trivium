@@ -27,7 +27,8 @@ def test_registry_filters() -> None:
     assert "hsr_without_ball_per_dominance" not in set(women["measure"])
     assert "hsr_without_ball_per_dominance" in set(measures.measures(tournament="men")["measure"])
     assert set(measures.measures(group="dominance")["measure"]) == {
-        "contests_share", "territory_share", "chances_share", "dominance"
+        "contests_share", "territory_share", "chances_share", "dominance",
+        "contests_share_ls", "territory_share_ls", "chances_share_ls", "dominance_ls",
     }
     assert measures.label("territory_share") == "Field tilt"
     assert measures.measure("security")["higher_is_better"] is False

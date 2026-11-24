@@ -35,10 +35,13 @@ SEED = 20251103
 N_BOOT = 2_000
 LEVEL = 0.95
 AXES = {
-    "dominant": ("dominance",),
+    "dominant": ("dominance_ls",),
     "efficient": ("conversion", "security"),
     "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance"),
 }
+# The dominant score counts events while the score is level (features.game_state). A table without
+# those columns (or with none filled) falls back to the raw dominance.
+FALLBACK = {"dominance_ls": "dominance"}
 AXIS_LABELS = {"dominant": ("Dominant", "Less dominant"), "efficient": ("Efficient", "Less efficient"),
                "resourceful": ("Resourceful", "Costly")}
 TEAM_COLUMNS = ["tournament", "team", "matches", "dominant", "efficient", "resourceful", "profile",
@@ -61,6 +64,9 @@ def _oriented_parts(rows: pd.DataFrame, tournament: str, names: tuple[str, ...])
     for name in names:
         m = measure(name)
         column = str(m["column"])
+        if name in FALLBACK and (column not in rows or rows[column].isna().all()):
+            m = measure(FALLBACK[name])
+            column = str(m["column"])
         if m["tier"] == "men" and tournament != "men" or column not in rows or rows[column].isna().all():
             continue
         sign = 1.0 if str(m["higher_is_better"]).lower() == "true" else -1.0
@@ -204,14 +210,18 @@ def early_late(scores: pd.DataFrame, overperformance: pd.DataFrame, n_boot: int 
     for tournament, group in data.groupby("tournament", sort=True):
         early = group[group["early"]].groupby("team")[[f"score_{a}" for a in AXES]].mean()
         late = group[~group["early"]].groupby("team")["overperformance"].mean().rename("late")
-        both = early.join(late, how="inner").dropna()
+        both = early.join(late, how="inner").dropna(subset=["late"])
         if len(both) < 5:
             continue
         idx = rng.integers(0, len(both), size=(n_boot, len(both)))
         for axis in AXES:
-            x, y = both[f"score_{axis}"].to_numpy(float), both["late"].to_numpy(float)
+            have = both[[f"score_{axis}", "late"]].dropna()  # a score can be empty for some teams (level-score dominance)
+            if len(have) < 5:
+                continue
+            i = idx if len(have) == len(both) else rng.integers(0, len(have), size=(n_boot, len(have)))
+            x, y = have[f"score_{axis}"].to_numpy(float), have["late"].to_numpy(float)
             rho = float(pd.Series(x).corr(pd.Series(y), method="spearman"))
-            boot = [pd.Series(x[i]).corr(pd.Series(y[i]), method="spearman") for i in idx]
+            boot = [pd.Series(x[j]).corr(pd.Series(y[j]), method="spearman") for j in i]
             low, high = np.nanquantile(boot, [(1 - LEVEL) / 2, (1 + LEVEL) / 2])
             rows.append({"tournament": tournament, "axis": axis, "early_late_spearman": rho,
                          "early_late_low": float(low), "early_late_high": float(high),
@@ -280,11 +290,24 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
                         overperformance: pd.DataFrame) -> pd.DataFrame:
     """Per tournament and score: rank correlation and team-bootstrap interval for each definition variant."""
     variant_parts = {
-        "dominant": ("contests_share", "territory_share", "chances_share"),
+        "dominant": ("dominance", "contests_share_ls", "territory_share_ls", "chances_share_ls", "contests_share",
+                     "territory_share", "chances_share"),
         "efficient": AXES["efficient"],
         "resourceful": AXES["resourceful"],
     }
-    required_parts = {name for names in (*AXES.values(), *variant_parts.values()) for name in names}
+    def resolved(name: str) -> str:
+        column = str(measure(name)["column"])
+        has_data = column in team_tournament and team_tournament[column].notna().any()
+        return name if has_data or name not in FALLBACK else FALLBACK[name]
+
+    optional = {"contests_share_ls", "territory_share_ls", "chances_share_ls", "dominance"}
+    men_present = "men" in set(team_table["tournament"])
+
+    def applies(name: str) -> bool:  # a running measure is needed only when the men's tournament is
+        return men_present or str(measure(name)["tier"]) != "men"
+
+    required_parts = {resolved(n) for names in AXES.values() for n in names if applies(n)} | {
+        n for names in variant_parts.values() for n in names if n not in optional and applies(n)}
     required = {
         "team_tournament": (team_tournament, ["tournament", "team", "matches", *required_parts]),
         "team_table": (team_table, ["tournament", "team", "overperformance_per_match", "elo"]),
@@ -328,7 +351,8 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
         ]
         if group_matches.empty:
             raise ValueError(f"{tournament} has no group-stage matches for tactical sensitivity.")
-        group_columns = [name for names in AXES.values() for name in names if name in group_matches]
+        group_columns = [name for names in (*AXES.values(), tuple(FALLBACK.values())) for name in names
+                         if name in group_matches]
         grouped = group_matches.groupby("team", as_index=False)[group_columns].mean()
         grouped.insert(0, "tournament", tournament)
         for axis, names in AXES.items():

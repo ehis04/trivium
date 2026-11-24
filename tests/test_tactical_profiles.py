@@ -60,3 +60,20 @@ def test_match_scores_reliability_and_early_late() -> None:
         overperformance=tm["team"].map(level) + rng.normal(0, 0.1, len(tm)))
     later = tp.early_late(scores, op, n_boot=300).set_index("axis")
     assert later.loc["dominant", "predicts_later"] and later.loc["dominant", "early_late_spearman"] > 0.8
+
+
+def test_early_late_keeps_other_scores_when_one_score_is_empty_for_some_teams() -> None:
+    rng = np.random.default_rng(2)
+    rows = []
+    for team in range(10):
+        for match in range(4):
+            rows.append({"tournament": "men", "team": f"T{team}", "match_id": 10 * team + match,
+                         "match_date": pd.Timestamp("2025-01-01") + pd.Timedelta(days=match),
+                         "score_dominant": np.nan if team == 0 else rng.normal(),
+                         "score_efficient": rng.normal(), "score_resourceful": rng.normal(),
+                         "overperformance": rng.normal()})
+    d = pd.DataFrame(rows)
+    out = tp.early_late(d.drop(columns=["match_date", "overperformance"]), d[["tournament", "match_id", "team",
+                                                                               "match_date", "overperformance"]],
+                        n_boot=50).set_index("axis")
+    assert set(out.index) == {"dominant", "efficient", "resourceful"}

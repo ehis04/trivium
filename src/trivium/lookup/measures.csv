@@ -3,6 +3,10 @@ contests_share,Contests won share,share,true,team_match,contests_share,both,domi
 territory_share,Field tilt,share,true,team_match,territory_share,both,dominance,1,Share of the match's passes and carries in the opponent's final third.
 chances_share,Chances share,share,true,team_match,chances_share,both,dominance,,Team non-penalty xG as a share of the match's non-penalty xG.
 dominance,Overall dominance,share,true,team_match,dominance,both,dominance,,"Mean of the contests, field tilt and chances shares."
+contests_share_ls,Contests won share (level score),share,true,team_match,contests_share_ls,both,dominance,,"Contests won share counting only events while the score was level (periods 1-2); empty with under 10 level minutes."
+territory_share_ls,Field tilt (level score),share,true,team_match,territory_share_ls,both,dominance,,"Field tilt counting only events while the score was level (periods 1-2); empty with under 10 level minutes."
+chances_share_ls,Chances share (level score),share,true,team_match,chances_share_ls,both,dominance,,"Non-penalty xG share counting only shots while the score was level (periods 1-2); empty with under 10 level minutes."
+dominance_ls,Overall dominance (level score),share,true,team_match,dominance_ls,both,dominance,,"Mean of the three level-score shares: dominance measured while neither team led, free of the score effect (a leading team sits back)."
 duels_share,Tackles won share,share,true,team_match,duels_share,both,contests,,Share of the match's tackle duels won by the team.
 aerials_share,Aerial duels won share,share,true,team_match,aerials_share,both,contests,,Share of the match's aerial duels won by the team (each aerial counted once).
 fifty_fifties_share,50/50s won share,share,true,team_match,fifty_fifties_share,both,contests,,Share of the match's 50/50 contests won by the team (each contest counted once).

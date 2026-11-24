@@ -217,6 +217,9 @@ def demo_team_match(matches: pd.DataFrame, elo_pre: pd.DataFrame, rng: np.random
     rows["np_xg"] = rows["chances_share"] * xg_total[idx]
     rows["np_xg_against"] = (1 - rows["chances_share"]) * xg_total[idx]
     rows["dominance"] = rows[["contests_share", "territory_share", "chances_share"]].mean(axis=1)
+    for part in ("contests", "territory", "chances"):  # level-score shares: a fixed shrink, no new random draws
+        rows[f"{part}_share_ls"] = 0.5 + 0.9 * (rows[f"{part}_share"] - 0.5)
+    rows["dominance_ls"] = rows[["contests_share_ls", "territory_share_ls", "chances_share_ls"]].mean(axis=1)
     rows["conversion"] = rows["np_xg"] / rows["territory_share"]
     k = len(rows)
     rows["xa"] = rows["np_xg"] * rng.uniform(0.55, 0.85, k)
