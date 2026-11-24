@@ -1,4 +1,4 @@
-"""Command line: trivium build | validate | senior-check | check-config."""
+"""Command line: trivium build | validate | senior-check | export | check-config."""
 
 from __future__ import annotations
 
@@ -63,6 +63,17 @@ def cmd_senior_check(cfg: Config, args: argparse.Namespace) -> int:
     print("[senior-check]", flush=True)
     _run(SENIOR_CHECK, cfg)
     return 0
+
+
+def cmd_export(cfg: Config, args: argparse.Namespace) -> int:
+    from trivium import export
+
+    try:
+        export.run(cfg, args.out)
+        return 0
+    except export.ExportError as exc:
+        print(f"Export error: {exc}", file=sys.stderr)
+        return 2
 
 
 def cmd_check_contracts(cfg: Config, args: argparse.Namespace) -> int:
@@ -179,6 +190,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     check_contracts.add_argument("--table", nargs="+", default=None, help="optional table names to check")
     check_contracts.set_defaults(func=cmd_check_contracts)
+
+    exp = sub.add_parser(
+        "export",
+        parents=[common],
+        help="write the public bundle (allow-listed team and position-group tables) outside the repo",
+        description="Write the allow-listed tables as parquet plus manifest.json (schema version, row counts, "
+        "provenance, hashes) to a folder outside the repo, then validate the bundle.",
+    )
+    exp.add_argument("--out", type=Path, default=None, help="bundle folder outside the repo (default: <data_root>/public_bundle)")
+    exp.set_defaults(func=cmd_export)
 
     status = sub.add_parser("status", parents=[common], help="show build status and measure coverage")
     status.set_defaults(func=cmd_status)
