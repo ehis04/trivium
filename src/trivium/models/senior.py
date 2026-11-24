@@ -12,7 +12,8 @@ on the senior_events and senior_matches tables of the open-data adapter (ingest/
 which runs first when those tables are not built.
 
 Also reads the FIFA post-match reports of the 2022 men's and 2023 women's World Cups
-(ingest/senior_reports.py).
+(ingest/senior_reports.py), the PFF 2022 tracking when it is in the data folder (ingest/pff.py),
+and the proxy test of running and phase measures (models/proxy.py).
 
 Output tables: senior_backtest, checks_senior, senior_report_team_match, checks_senior_reports;
 Excel senior_backtest.xlsx.
@@ -181,6 +182,12 @@ def run(cfg: Config) -> None:
     from trivium.ingest import senior_reports
 
     senior_reports.run(cfg)
+    from trivium.ingest import pff
+    from trivium.models import proxy
+
+    if pff.pff_dir(cfg).is_dir():
+        pff.run(cfg)
+    proxy.run(cfg)
     xp.write_excel(cfg.build_dir / "senior_backtest.xlsx", {"senior_backtest": table, "checks_senior": checks})
     cols = ["tournament", "year", "teams", "rps_model", "rps_base_rates", "points_calibration_error",
             "teams_beyond_luck", "higher_rated_share_group", "draw_share"]

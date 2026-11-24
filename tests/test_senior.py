@@ -95,7 +95,12 @@ def test_run_builds_open_data_only_when_missing(tmp_path: Path, monkeypatch: pyt
 
     monkeypatch.setenv(DATA_ROOT_ENV, str(tmp_path))
     cfg = load_config(EXAMPLE)
+    from trivium.ingest import pff
+    from trivium.models import proxy
+
     monkeypatch.setattr(senior_reports, "run", lambda c: None)
+    monkeypatch.setattr(pff, "run", lambda c: None)
+    monkeypatch.setattr(proxy, "run", lambda c: None)
     results, shootouts = _results()
     monkeypatch.setattr(senior.ex, "download_results", lambda c: {"men": "m", "women": "w"})
     monkeypatch.setattr(senior, "download_shootouts", lambda c: {"men": "m", "women": "w"})
