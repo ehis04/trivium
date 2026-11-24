@@ -21,28 +21,41 @@ SPLITS = 300
 BAR = 0.5
 MIN_TEAMS = 8
 ROLES = {
-    "dominance_ls": "dominant", "own_third_retention": "efficient", "progressive_pass_rate": "efficient",
-    "final_third_pass_share": "efficient", "entries_per_100_poss": "descriptor (creation)", "defensive_work_per_dominance": "resourceful",
-    "hsr_without_ball_per_dominance": "resourceful", "passes_per_possession": "character (build-up)",
-    "long_forward_share": "character (build-up)", "progressive_pass_share": "character", "high_regain_share":
-    "character (press)", "ppda": "character (press)", "conversion": "earlier efficient part",
-    "security": "earlier efficient part", "dominance": "whole-match dominance (earlier dominant)",
+    "dominance_ls": "dominant", "own_third_retention": "efficient (build-up)",
+    "own_third_forward_completion": "efficient (build-up)", "progressive_pass_rate": "efficient (progression)",
+    "final_third_pass_share": "efficient (creation)",
+    "entries_per_100_poss": "descriptor (creation)", "defensive_work_per_dominance": "resourceful (cost)",
+    "hsr_without_ball_per_dominance": "resourceful (cost)", "opp_final_third_reach_rate": "resourceful (defending)",
+    "passes_per_possession": "character (build-up)", "long_forward_share": "character (build-up)",
+    "progressive_pass_share": "character", "high_regain_share": "character (press)", "ppda": "character (press)",
+    "conversion": "earlier efficient part", "security": "earlier efficient part",
+    "dominance": "whole-match dominance (earlier dominant)",
 }
 COLUMNS = ["family", "measure", "role", "tournaments", "r_sb_median", "share_at_bar", "icc_median"]
 
 
 def split_half(d: pd.DataFrame, col: str, rng: np.random.Generator, splits: int = SPLITS) -> float:
-    values = [v for _, x in d.groupby("team") if len(v := x[col].dropna().to_numpy()) >= 2]
+    """Spearman-Brown corrected split-half reliability of a team's value over random halves of its matches; a rate
+    with a stored denominator (<col>__den) is pooled within each half, as it is for the profile."""
+    den = f"{col}__den"
+    cols = [col, den] if den in d else [col]
+    values = [v for _, x in d.groupby("team") if len(v := x[cols].dropna(subset=[col]).to_numpy(float)) >= 2]
     if len(values) < MIN_TEAMS:
         return np.nan
+
+    def half(v: np.ndarray) -> float:
+        if v.shape[1] == 2 and v[:, 1].sum() > 0:
+            return float((v[:, 0] * v[:, 1]).sum() / v[:, 1].sum())
+        return float(v[:, 0].mean())
+
     rs = []
     for _ in range(splits):
         a, b = [], []
         for v in values:
             p = rng.permutation(len(v))
             h = len(v) // 2
-            a.append(v[p[:h]].mean())
-            b.append(v[p[h:2 * h]].mean())
+            a.append(half(v[p[:h]]))
+            b.append(half(v[p[h:2 * h]]))
         rs.append(np.corrcoef(a, b)[0, 1])
     r = float(np.nanmean(rs))
     return 2 * r / (1 + r)

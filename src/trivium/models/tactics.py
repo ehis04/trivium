@@ -33,12 +33,20 @@ INSTRUCTION_COLUMNS = ["tournament", "team", "rank", "topic", "instruction", "me
                        "tournament_mean", "z"]
 
 # measure -> (label, format kind)
-FORMAT = {"own_third_retention": "pct", "progressive_pass_rate": "pct", "final_third_pass_share": "pct",
+FORMAT = {"own_third_forward_completion": "pct", "opp_final_third_reach_rate": "pct", "own_third_retention": "pct", "progressive_pass_rate": "pct", "final_third_pass_share": "pct",
           "dominance_ls": "pct", "defensive_work_per_dominance": "num", "passes_per_possession": "num",
           "long_forward_share": "pct", "progressive_pass_share": "pct", "high_regain_share": "pct"}
 
 # (measure, direction, topic, template). direction +1 fires when high, -1 when low.
 RULES = [
+    ("own_third_forward_completion", -1, "build-up",
+     "They struggle to play forward from the back: only {v} of their forward passes from the own third arrive (average {m}). Press their build-up and force them long."),
+    ("own_third_forward_completion", +1, "build-up",
+     "They play forward from the back reliably: {v} of their forward passes from the own third arrive (average {m}). Do not press loosely; use a coordinated trap."),
+    ("opp_final_third_reach_rate", +1, "defence",
+     "Their defence gives up territory: opponents reach the final third on {v} of their possessions (average {m}). Attack quickly through the middle."),
+    ("opp_final_third_reach_rate", -1, "defence",
+     "Their defence is hard to get through: opponents reach the final third on only {v} of their possessions (average {m}). Be patient, use width and switches of play."),
     ("own_third_retention", -1, "build-up",
      "Press their build-up: they keep {v} of their own-third passes (tournament average {m}). Win the ball early and attack before they reset."),
     ("own_third_retention", +1, "build-up",
@@ -80,6 +88,8 @@ def _z(df: pd.DataFrame, col: str) -> pd.Series:
 
 
 def _fmt(value: float, kind: str) -> str:
+    if kind == "yards":
+        return f"{value:.0f} yards" if value >= 20 else f"{value:.1f} yards"
     return f"{100 * value:.0f}%" if kind == "pct" else f"{value:.1f}"
 
 

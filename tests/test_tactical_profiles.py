@@ -92,3 +92,27 @@ def test_adjusted_scores_have_no_relation_to_elo_and_profile_is_labelled() -> No
         assert abs(np.corrcoef(out[f"{axis}_adj"], elo)[0, 1]) < 1e-6
         assert abs(out[f"{axis}_adj"].mean()) < 1e-9
     assert out["profile_adjusted"].notna().all() and "Dominant" in " ".join(out["profile_adjusted"])
+
+
+def test_pooled_axis_reliability_is_high_for_a_stable_trait_and_low_for_noise() -> None:
+    rng = np.random.default_rng(8)
+    rows = []
+    for t in range(24):
+        trait = rng.normal()
+        for m in range(6):
+            rows.append({"tournament": "men", "team": f"T{t}", "team_id": t, "match_id": 100 * t + m,
+                         "dominance_ls": 0.5 + 0.05 * trait + rng.normal(0, 0.01),
+                         "conversion": 1 + rng.normal(0, 0.5), "security": 0.05 + rng.normal(0, 0.02),
+                         "defensive_work_per_dominance": 3 + rng.normal(0, 0.5)})
+    out = tp.pooled_axis_reliability(pd.DataFrame(rows), splits=40).set_index("axis")
+    assert out.loc["dominant", "r_sb"] > 0.8 and out.loc["dominant", "repeatable"]
+    assert out.loc["efficient", "r_sb"] < 0.5 and not out.loc["efficient", "repeatable"]
+
+
+def test_team_tournament_pools_a_rate_over_its_denominators() -> None:
+    from trivium.features import tables
+
+    tm = pd.DataFrame({"tournament": "t", "team": "A", "team_id": 1, "match_id": [1, 2],
+                       "rate": [1.0, 0.0], "rate__den": [30.0, 10.0], "plain": [1.0, 0.0]})
+    out = tables.team_tournament(tm).iloc[0]
+    assert out["rate"] == 0.75 and out["plain"] == 0.5 and "rate__den" not in tables.team_tournament(tm).columns

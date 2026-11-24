@@ -26,12 +26,14 @@ POINT_DEFINITIONS = {
         "What the team spent to get that control, and how well it used it: running (men: distance and high-speed "
         "running), pressing and defensive actions, time on the ball, and the squad's minutes and rotation; and "
         "the cost of each point of dominance (defensive work, and for the men high-speed running without the "
-        "ball, per point of dominance)."
+        "ball, per point of dominance); and what the defending achieves for that cost (how rarely the opponent "
+        "reaches the final third)."
     ),
     "Efficiency": (
         "How well the team turns the ball into progress and chances, not whether it finished them: how securely it "
-        "builds from the back (share of own-third passes kept), how often its forward passes arrive, and how much of "
-        "its passing happens in the final third. Finishing (conversion) is mostly luck and is not scored."
+        "builds from the back (own-third passes kept, forward passes from its own third that arrive), how well its "
+        "forward passes arrive, and how much of its passing is in the final third. Finishing (conversion) is mostly "
+        "luck and is not scored."
     ),
 }
 PROFILE_SCORES = {
@@ -71,6 +73,8 @@ MEASURE_POINTS = {
     "territory_share_ls": ("Dominance", "Territory while level"),
     "chances_share_ls": ("Dominance", "Chances while level"),
     "own_third_retention": ("Efficiency", "Securing the build-up"),
+    "own_third_forward_completion": ("Efficiency", "Securing the build-up"),
+    "opp_final_third_reach_rate": ("Resourcefulness", "What the defending achieves"),
     "progressive_pass_rate": ("Efficiency", "Progressing with the ball"),
     "final_third_pass_share": ("Efficiency", "Creating in the final third"),
     "entries_per_100_poss": ("Efficiency", "Reaching the final third"),

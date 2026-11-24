@@ -36,12 +36,21 @@ N_BOOT = 2_000
 LEVEL = 0.95
 AXES = {
     "dominant": ("dominance_ls",),
-    "efficient": ("own_third_retention", "progressive_pass_rate", "final_third_pass_share"),
-    "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance"),
+    "efficient": ("own_third_retention", "own_third_forward_completion", "progressive_pass_rate",
+                  "final_third_pass_share"),
+    "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance", "opp_final_third_reach_rate"),
 }
 # The dominant score counts events while the score is level (features.game_state). A table without
 # those columns (or with none filled) falls back to the raw dominance.
 FALLBACK = {"dominance_ls": "dominance"}
+# Each axis is an equal-weight mean of concepts, each concept a mean of its parts, so a concept with more parts does
+# not dominate: efficient = build-up, progression, creation; resourceful = cost, what the defending achieves.
+AXIS_GROUPS = {
+    "efficient": (("own_third_retention", "own_third_forward_completion"), ("progressive_pass_rate",),
+                  ("final_third_pass_share",)),
+    "resourceful": (("defensive_work_per_dominance", "hsr_without_ball_per_dominance"),
+                    ("opp_final_third_reach_rate",)),
+}
 # Efficiency is creation and progression (features/creation.py). A table without those measures uses the
 # earlier definition, conversion and security.
 LEGACY = {"efficient": ("conversion", "security")}
@@ -65,9 +74,21 @@ def _z(values: pd.Series) -> pd.Series:
 
 
 def axis_parts(rows: pd.DataFrame, tournament: str, axis: str) -> list[pd.Series]:
-    """Oriented parts of an axis; the legacy parts when the table has none of the current ones."""
-    parts = _oriented_parts(rows, tournament, AXES[axis])
-    return parts or (_oriented_parts(rows, tournament, LEGACY[axis]) if axis in LEGACY else parts)
+    """Oriented parts of an axis, one per concept (the mean of the concept's available parts); the legacy parts when
+    the table has none of the current ones."""
+    if axis in AXIS_GROUPS:
+        parts = []
+        for group in AXIS_GROUPS[axis]:
+            inner = _oriented_parts(rows, tournament, group)
+            if inner:
+                parts.append(pd.concat(inner, axis=1).mean(axis=1))
+        if parts:
+            return parts
+    else:
+        parts = _oriented_parts(rows, tournament, AXES[axis])
+        if parts:
+            return parts
+    return _oriented_parts(rows, tournament, LEGACY[axis]) if axis in LEGACY else []
 
 
 def _oriented_parts(rows: pd.DataFrame, tournament: str, names: tuple[str, ...]) -> list[pd.Series]:
@@ -234,6 +255,39 @@ def axis_reliability(scores: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["tournament", "axis", "r_sb", "repeatable"])
 
 
+def pooled_axis_reliability(team_match: pd.DataFrame, splits: int = 100, seed: int = SEED) -> pd.DataFrame:
+    """tournament, axis, r_sb, repeatable: split-half reliability of the profile scores themselves. A team's
+    matches are split at random into two halves, each half gives the full profile (rates pooled over its
+    matches, as in the profile), and each score is correlated between halves (Spearman-Brown corrected)."""
+    from trivium.features import tables
+
+    rng = np.random.default_rng(seed)
+    rows = []
+    for tournament, tm in team_match.groupby("tournament", sort=True):
+        groups = [g.index.to_numpy() for _, g in tm.groupby("team") if len(g) >= 2]
+        if len(groups) < 8:
+            continue
+        found = {axis: [] for axis in AXES}
+        for _ in range(splits):
+            a, b = [], []
+            for idx in groups:
+                p = rng.permutation(idx)
+                h = len(p) // 2
+                a.extend(p[:h])
+                b.extend(p[h:2 * h])
+            both = axis_scores(tables.team_tournament(tm.loc[a])).merge(
+                axis_scores(tables.team_tournament(tm.loc[b])), on=["tournament", "team"], suffixes=("_a", "_b"))
+            for axis in AXES:
+                ok = both[[f"{axis}_a", f"{axis}_b"]].dropna()
+                if len(ok) >= 8:
+                    found[axis].append(np.corrcoef(ok.iloc[:, 0], ok.iloc[:, 1])[0, 1])
+        for axis, rs in found.items():
+            r = float(np.nanmean(rs)) if rs else np.nan
+            r_sb = 2 * r / (1 + r) if np.isfinite(r) else np.nan
+            rows.append({"tournament": tournament, "axis": axis, "r_sb": r_sb, "repeatable": bool(r_sb >= 0.5)})
+    return pd.DataFrame(rows, columns=["tournament", "axis", "r_sb", "repeatable"])
+
+
 def early_late(scores: pd.DataFrame, overperformance: pd.DataFrame, n_boot: int = N_BOOT,
                seed: int = SEED) -> pd.DataFrame:
     """tournament, axis and the Spearman correlation (bootstrap interval by team) between the score
@@ -276,8 +330,8 @@ def tactical_profile_tables(team_tournament: pd.DataFrame, team_table: pd.DataFr
     axes = axis_effects(teams, n_boot)
     if team_match is not None:
         scores = match_scores(team_match)
-        axes = axes.drop(columns=["r_sb", "repeatable"]).merge(axis_reliability(scores), on=["tournament", "axis"],
-                                                               how="left")
+        axes = axes.drop(columns=["r_sb", "repeatable"]).merge(pooled_axis_reliability(team_match),
+                                                               on=["tournament", "axis"], how="left")
         if overperformance is not None:
             axes = axes.drop(columns=["early_late_spearman", "early_late_low", "early_late_high", "predicts_later"]
                              ).merge(early_late(scores, overperformance, n_boot), on=["tournament", "axis"],
@@ -338,17 +392,21 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
         has_data = column in team_tournament and team_tournament[column].notna().any()
         return name if has_data or name not in FALLBACK else FALLBACK[name]
 
+    core = {"resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance")}
+    newer = {"efficient": AXES["efficient"], "resourceful": tuple(n for n in AXES["resourceful"] if n not in core["resourceful"])}
     optional = {"contests_share_ls", "territory_share_ls", "chances_share_ls", "dominance", "conversion", "security",
-                *AXES["efficient"]}  # an efficient part is required only through axis_names below
+                *newer["efficient"], *newer["resourceful"]}  # newer parts are required only through axis_names below
     men_present = "men" in set(team_table["tournament"])
 
     def applies(name: str) -> bool:  # a running measure is needed only when the men's tournament is
         return men_present or str(measure(name)["tier"]) != "men"
 
     def axis_names(axis: str) -> tuple[str, ...]:
-        have = [n for n in AXES[axis] if str(measure(n)["column"]) in team_tournament
+        have = [n for n in newer.get(axis, AXES[axis]) if str(measure(n)["column"]) in team_tournament
                 and team_tournament[str(measure(n)["column"])].notna().any()]
-        return AXES[axis] if have or axis not in LEGACY else LEGACY[axis]
+        if have:
+            return AXES[axis]
+        return LEGACY[axis] if axis in LEGACY else core.get(axis, AXES[axis])
 
     required_parts = {resolved(n) for axis in AXES for n in axis_names(axis) if applies(n)} | {
         n for names in variant_parts.values() for n in names if n not in optional and applies(n)}

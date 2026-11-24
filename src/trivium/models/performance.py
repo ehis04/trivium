@@ -5,9 +5,9 @@ opponent and lost has succeeded by our standard; one that was outplayed and won 
 
 Per team-match (z within tournament, higher = better):
 - control = level-score dominance (features/game_state.py);
-- creation = mean of the efficiency parts (own-third retention, progressive pass success, final-third
-  final-third pass share; features/creation.py);
-- performance = mean of control and creation (parts a match lacks are skipped).
+- efficiency = the profile's efficient score for the match: build-up, progression and creation with equal weight
+  (models/tactical_profiles.AXIS_GROUPS, features/creation.py);
+- performance = mean of control and efficiency (parts a match lacks are skipped).
 The margin is the team's performance minus its opponent's in the same match.
 
 Verdict from the margin (MARGIN standard deviations or more counts as clear) and the result:
@@ -28,7 +28,6 @@ from trivium.config import Config
 from trivium.storage import read_table, table_exists, write_table
 
 CONTROL = "dominance_ls"
-CREATION = ("own_third_retention", "progressive_pass_rate", "final_third_pass_share")
 MARGIN = 0.5
 KEYS = ["tournament", "match_id", "team"]
 VERDICTS = {("team", "win"): "earned", ("team", "draw"): "deserved more", ("team", "loss"): "deserved better",
@@ -41,12 +40,18 @@ def _z(df: pd.DataFrame, col: str) -> pd.Series:
 
 
 def team_match_performance(team_match: pd.DataFrame, over: pd.DataFrame) -> pd.DataFrame:
-    """tournament, match_id, team, opponent, control, creation, performance, margin, result_label, verdict."""
-    d = team_match[[*KEYS, *[c for c in (CONTROL, *CREATION) if c in team_match]]].copy()
+    """tournament, match_id, team, opponent, control, efficiency, performance, margin, result_label, verdict."""
+    from trivium.models.tactical_profiles import axis_parts
+
+    d = team_match.drop(columns=["opponent", "opponent_id", "result"], errors="ignore").copy()
     d["control"] = _z(d, CONTROL) if CONTROL in d else np.nan
-    parts = [_z(d, c) for c in CREATION if c in d]
-    d["creation"] = pd.concat(parts, axis=1).mean(axis=1) if parts else np.nan
-    d["performance"] = d[["control", "creation"]].mean(axis=1)
+    eff = pd.Series(np.nan, index=d.index)
+    for tournament, rows in d.groupby("tournament"):
+        parts = axis_parts(rows, tournament, "efficient")
+        if parts:
+            eff.loc[rows.index] = pd.concat(parts, axis=1).mean(axis=1)
+    d["efficiency"] = eff
+    d["performance"] = d[["control", "efficiency"]].mean(axis=1)
     d = d.merge(over[[*KEYS, "opponent", "result"]], on=KEYS, how="inner")
     opp = d[["tournament", "match_id", "team", "performance"]].rename(
         columns={"team": "opponent", "performance": "opponent_performance"})
@@ -56,7 +61,7 @@ def team_match_performance(team_match: pd.DataFrame, over: pd.DataFrame) -> pd.D
     side = np.where(d["margin"] >= MARGIN, "team", np.where(d["margin"] <= -MARGIN, "opponent", "even"))
     d["verdict"] = [VERDICTS.get((s, r), "even") if s != "even" else "even" for s, r in zip(side, d["result_label"])]
     d.loc[d["margin"].isna(), "verdict"] = pd.NA
-    return d[[*KEYS, "opponent", "control", "creation", "performance", "margin", "result_label", "verdict"]]
+    return d[[*KEYS, "opponent", "control", "efficiency", "performance", "margin", "result_label", "verdict"]]
 
 
 def team_tournament_performance(perf: pd.DataFrame, over: pd.DataFrame) -> pd.DataFrame:

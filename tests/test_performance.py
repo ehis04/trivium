@@ -23,6 +23,7 @@ def frames():
     tm = d[["tournament", "match_id", "team"]].copy()
     for c in ("dominance_ls", "own_third_retention", "progressive_pass_rate", "final_third_pass_share"):
         tm[c] = d["val"] + np.random.default_rng(0).normal(0, 1e-3, len(d)) + (5 if c == "final_third_pass_share" else 0)
+    tm["team_id"] = 0
     return tm, d[["tournament", "match_id", "team", "opponent", "result", "actual_points"]]
 
 
