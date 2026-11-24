@@ -191,9 +191,15 @@ def run(cfg: Config) -> None:
     proxy.run(cfg)
     from trivium.models import pooled, senior_profiles
 
+    from trivium.models import measure_quality, performance, tactics
+
     pooled.run(cfg)
     senior_profiles.run(cfg)
-    sheets = ["pooled_effects", "senior_tactical_profile_team", "senior_tactical_profile_summary",
+    performance.run(cfg, families=("senior",))
+    tactics.run_family(cfg, "senior")
+    measure_quality.run(cfg)
+    sheets = ["measure_quality", "senior_tactical_character", "senior_tactical_instructions",
+              "senior_performance_team_tournament", "pooled_effects", "senior_tactical_profile_team", "senior_tactical_profile_summary",
               "senior_tactical_profile_axes", "senior_tactical_profile_sensitivity", "proxy_validation",
               "senior_report_team_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
               "checks_senior_profiles"]

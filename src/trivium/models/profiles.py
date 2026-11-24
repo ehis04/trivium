@@ -217,6 +217,10 @@ def run(cfg: Config) -> None:
     tables["checks_profiles"] = checks_profiles(tables, team_table)
     for name, df in tables.items():
         write_table(cfg, name, df)
+    from trivium.models import performance, tactics
+
+    performance.run(cfg, families=("u17",))
+    tactics.run_family(cfg, "u17")
     write_excel(cfg.build_dir / "profiles.xlsx", tables)
     write_figures(
         cfg.build_dir / "figures",
