@@ -1,6 +1,6 @@
 """StatsBomb senior open data adapter (test 10: does the method hold in the professional game?).
 
-Downloads the matches and events files of four senior tournaments from StatsBomb open
+Downloads the matches and events files of ten senior tournaments from StatsBomb open
 data (matches/<competition_id>/<season_id>.json, events/<match_id>.json) into
 <external.dir>/open_data/, skipping files already there. Each event is flattened to the
 provider CSV forms: type, team, player position, possession team and play pattern as plain
@@ -45,9 +45,17 @@ COMPETITIONS: dict[str, tuple[int, int]] = {
     "senior_women_wc2023": (72, 107),
     "senior_men_euro2024": (55, 282),
     "senior_women_euro2025": (53, 315),
+    "senior_men_wc2018": (43, 3),
+    "senior_men_euro2020": (55, 43),
+    "senior_men_afcon2023": (1267, 107),
+    "senior_men_copa2024": (223, 282),
+    "senior_women_euro2022": (53, 106),
+    "senior_women_wc2019": (72, 30),
 }
 EXPECTED_MATCHES = {"senior_men_wc2022": 64, "senior_women_wc2023": 64, "senior_men_euro2024": 51,
-                    "senior_women_euro2025": 31}
+                    "senior_women_euro2025": 31, "senior_men_wc2018": 64, "senior_men_euro2020": 51,
+                    "senior_men_afcon2023": 52, "senior_men_copa2024": 32, "senior_women_euro2022": 31,
+                    "senior_women_wc2019": 52}
 NAMED = ("type", "team", "player", "position", "possession_team", "play_pattern")
 WITH_ID = frozenset({"team", "player", "possession_team"})
 NESTED_DETAIL_IDS = frozenset({"recipient", "replacement"})
