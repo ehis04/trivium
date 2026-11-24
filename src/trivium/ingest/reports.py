@@ -66,7 +66,7 @@ MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "
 DATE = re.compile(r"(\d{1,2}) (" + "|".join(MONTHS) + r") (\d{4})")
 
 
-def parse_key_stats(text: str) -> dict[str, dict[str, float]]:
+def parse_key_stats(text: str, key_stats: list = KEY_STATS) -> dict[str, dict[str, float]]:
     """{"home": {...}, "away": {...}} from the key statistics page text; a stat not found is left out."""
     sides: dict[str, dict[str, float]] = {"home": {}, "away": {}}
     for line in (ln.strip() for ln in text.splitlines()):
@@ -74,7 +74,7 @@ def parse_key_stats(text: str) -> dict[str, dict[str, float]]:
             sides["home"]["possession_pct"], contest, sides["away"]["possession_pct"] = map(float, m.groups())
             sides["home"]["possession_in_contest_pct"] = sides["away"]["possession_in_contest_pct"] = contest
             continue
-        for cols, pattern in KEY_STATS:
+        for cols, pattern in key_stats:
             if m := re.match(pattern, line):
                 values = list(map(float, m.groups()))
                 sides["home"].update(zip(cols, values[: len(cols)]))
@@ -98,7 +98,7 @@ def parse_phases(text: str) -> tuple[str | None, str | None, dict[str, dict[str,
     return home or None, away or None, sides
 
 
-def read_report(path: str | Path) -> dict[str, object]:
+def read_report(path: str | Path, key_stats: list = KEY_STATS) -> dict[str, object]:
     """Both teams' report figures from one post-match report PDF (pages found by their titles)."""
     logging.getLogger("pdfminer").setLevel(logging.ERROR)  # font warnings in these PDFs, not errors
     stats = phases = header = ""
@@ -110,7 +110,7 @@ def read_report(path: str | Path) -> dict[str, object]:
             elif PHASES_TITLE in text and not phases:
                 phases = text
     home, away, phase_values = parse_phases(phases)
-    key = parse_key_stats(stats)
+    key = parse_key_stats(stats, key_stats)
     date = DATE.search(header)
     return {
         "home": home, "away": away,

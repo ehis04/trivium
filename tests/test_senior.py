@@ -89,12 +89,13 @@ def test_download_shootouts_keeps_existing(tmp_path: Path, monkeypatch: pytest.M
 
 
 def test_run_builds_open_data_only_when_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from trivium.ingest import open_data
+    from trivium.ingest import open_data, senior_reports
     from trivium.models import senior_signifiers
     from trivium.storage import write_table
 
     monkeypatch.setenv(DATA_ROOT_ENV, str(tmp_path))
     cfg = load_config(EXAMPLE)
+    monkeypatch.setattr(senior_reports, "run", lambda c: None)
     results, shootouts = _results()
     monkeypatch.setattr(senior.ex, "download_results", lambda c: {"men": "m", "women": "w"})
     monkeypatch.setattr(senior, "download_shootouts", lambda c: {"men": "m", "women": "w"})

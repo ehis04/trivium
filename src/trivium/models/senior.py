@@ -11,7 +11,11 @@ Part 2, signifiers 1, 2, 3 and 6 on StatsBomb senior open data (models/senior_si
 on the senior_events and senior_matches tables of the open-data adapter (ingest/open_data.py),
 which runs first when those tables are not built.
 
-Output tables: senior_backtest, checks_senior; Excel senior_backtest.xlsx.
+Also reads the FIFA post-match reports of the 2022 men's and 2023 women's World Cups
+(ingest/senior_reports.py).
+
+Output tables: senior_backtest, checks_senior, senior_report_team_match, checks_senior_reports;
+Excel senior_backtest.xlsx.
 """
 
 from __future__ import annotations
@@ -174,6 +178,9 @@ def run(cfg: Config) -> None:
     if not (table_exists(cfg, "senior_events") and table_exists(cfg, "senior_matches")):
         open_data.run(cfg)
     run_senior_signifiers(cfg, results=results)
+    from trivium.ingest import senior_reports
+
+    senior_reports.run(cfg)
     xp.write_excel(cfg.build_dir / "senior_backtest.xlsx", {"senior_backtest": table, "checks_senior": checks})
     cols = ["tournament", "year", "teams", "rps_model", "rps_base_rates", "points_calibration_error",
             "teams_beyond_luck", "higher_rated_share_group", "draw_share"]
