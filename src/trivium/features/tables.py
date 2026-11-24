@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from trivium.config import Config
+from trivium.features import creation as cr
 from trivium.features import dominance as dom
 from trivium.features import game_state as gstate
 from trivium.features.formations import listed_formations
@@ -267,6 +268,10 @@ def build_team_match(events: pd.DataFrame, matches: pd.DataFrame, provider_table
         tm = tm.merge(part, on=TEAM_KEYS, how="left", validate="one_to_one")
     level = gstate.level_dominance(events, matches).drop(columns=["lead_share", "trail_share"])
     tm = tm.merge(level, on=TEAM_KEYS, how="left", validate="one_to_one")
+    tm = tm.merge(cr.pass_measures(events, matches), on=["tournament", "match_id", "team_id"], how="left",
+                  validate="one_to_one")
+    tm = tm.merge(cr.regain_measures(events, matches), on=["tournament", "match_id", "team_id"], how="left",
+                  validate="one_to_one")
     tm = merge_provider(tm, provider_table, excluded)
     return tm, minutes
 

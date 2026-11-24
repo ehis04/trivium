@@ -220,6 +220,14 @@ def demo_team_match(matches: pd.DataFrame, elo_pre: pd.DataFrame, rng: np.random
     for part in ("contests", "territory", "chances"):  # level-score shares: a fixed shrink, no new random draws
         rows[f"{part}_share_ls"] = 0.5 + 0.9 * (rows[f"{part}_share"] - 0.5)
     rows["dominance_ls"] = rows[["contests_share_ls", "territory_share_ls", "chances_share_ls"]].mean(axis=1)
+    rows["own_third_retention"] = np.clip(0.85 + 0.1 * (rows["possession_share"] - 0.5), 0.5, 0.99)
+    rows["progressive_pass_rate"] = np.clip(0.72 + 0.12 * (rows["territory_share"] - 0.5), 0.4, 0.95)
+    rows["entries_per_100_poss"] = 30 + 25 * (rows["territory_share"] - 0.5)
+    rows["final_third_pass_share"] = np.clip(0.2 + 0.15 * (rows["territory_share"] - 0.5), 0.05, 0.5)
+    rows["passes_per_possession"] = 3.0 + 3.0 * (rows["possession_share"] - 0.5)
+    rows["long_forward_share"] = np.clip(0.16 - 0.1 * (rows["possession_share"] - 0.5), 0.02, 0.4)
+    rows["progressive_pass_share"] = np.clip(0.38 - 0.1 * (rows["possession_share"] - 0.5), 0.15, 0.6)
+    rows["high_regain_share"] = np.clip(0.28 + 0.15 * (rows["territory_share"] - 0.5), 0.05, 0.6)
     rows["conversion"] = rows["np_xg"] / rows["territory_share"]
     k = len(rows)
     rows["xa"] = rows["np_xg"] * rng.uniform(0.55, 0.85, k)
