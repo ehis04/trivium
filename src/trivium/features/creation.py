@@ -19,6 +19,10 @@ These possession-based rates are NOT repeatable from match to match (split-half 
 possessions per match and a ceiling near 90%), so they are descriptive only and are not scored.
 The scored measures are pass-based, with many events per match (pass_measures below).
 
+Each rate measure also carries its denominator as <measure>__den so a team's tournament value can pool its
+counts over matches (features.tables.team_tournament) instead of giving a match with 3 events the weight of one
+with 30.
+
 Output columns (per team-match): build_up_possessions, build_up_success_rate, build_up_loss_rate,
 middle_possessions, middle_progress_rate, final_third_entries, shots_per_entry, xg_per_entry.
 A rate is empty when its possessions number fewer than MIN_COUNT in the match.
@@ -159,7 +163,12 @@ def pass_measures(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
     df["passes_per_possession"] = ratio("passes", "poss")
     df["long_forward_share"] = ratio("long_att", "passes")
     df["progressive_pass_share"] = ratio("prog_att", "passes")
-    return df[keys + PASS_MEASURES]
+    for name, den in (("own_third_retention", "own_att"), ("progressive_pass_rate", "prog_att"),
+                      ("final_third_pass_share", "passes"), ("entries_per_100_poss", "poss"),
+                      ("passes_per_possession", "poss"), ("long_forward_share", "passes"),
+                      ("progressive_pass_share", "passes")):
+        df[f"{name}__den"] = df[den]
+    return df[keys + PASS_MEASURES + [f"{m}__den" for m in PASS_MEASURES]]
 
 
 HIGH_REGAIN_X = 60.0
@@ -178,4 +187,59 @@ def regain_measures(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame
     high = regains[regains["location_x"] >= HIGH_REGAIN_X].groupby(keys).size().rename("high")
     df = sides.merge(pd.concat([n, high], axis=1).reset_index(), on=keys, how="left").fillna(0.0)
     df["high_regain_share"] = (df["high"] / df["regains"].where(df["regains"] >= MIN_REGAINS)).astype(float)
-    return df[keys + ["high_regain_share"]]
+    df["high_regain_share__den"] = df["regains"]
+    return df[keys + ["high_regain_share", "high_regain_share__den"]]
+
+
+TACTICAL_MEASURES = ["own_third_forward_completion", "opp_final_third_reach_rate"]
+FORWARD_GAIN = 5.0
+MIN_PASSES_PER_100 = 50
+
+
+def tactical_measures(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFrame:
+    """Two measures that survived a search over many variations of build-up, progression, creation and defending
+    (about 150 definitions scored on repeatability, distinctness and relation to chances; the senior men's
+    tournaments chose, the senior women's and U-17 data confirmed). Open play, periods 1-2, per team-match:
+
+    - own_third_forward_completion: completed share of passes from the own third that gain at least 5 yards: playing
+      out from the back and progressing, measured on passes (a few hundred a match) rather than on sequences.
+    - opp_final_third_reach_rate: share of the opponent's possessions that reach the final third (lower = better
+      defending: how much territory the team gives away).
+
+    The sequence version of build-up (possessions with 2 to 5 passes in the own third that reach the middle third or
+    beyond) was tried in 36 variations and repeats too weakly to score: its best form, the average furthest point
+    reached, has a reliability of 0.45 for senior men. Box entries, key passes, average gain per pass, and the
+    opponent's middle-third completion were also tried and left out.
+    """
+    full = match_sides(matches)
+    keys = MATCH_KEYS + ["team_id"]
+    ev = events[events["period"].isin([1, 2])]
+    mine = ev[(ev["team_id"] == ev["possession_team_id"]) & ev["play_pattern"].isin(OPEN_PLAY)]
+    p = mine[(mine["type"] == "Pass") & mine["location_x"].notna() & mine["pass_end_location_x"].notna()].copy()
+    p["ok"] = p["pass_outcome"].isna()
+    p["gain"] = p["pass_end_location_x"] - p["location_x"]
+    reach = pd.concat([mine["location_x"].where(mine["type"].isin(POSITION_TYPES)),
+                       mine["pass_end_location_x"].where((mine["type"] == "Pass") & mine["pass_outcome"].isna()),
+                       mine["carry_end_location_x"].where(mine["type"] == "Carry")], axis=1).max(axis=1)
+    q = mine.assign(reach=reach).groupby(MATCH_KEYS + ["possession", "team_id"], sort=False)["reach"].max().reset_index()
+
+    def size(d):
+        return d.groupby(keys).size()
+
+    own_fwd = p[(p["location_x"] < OWN_THIRD_X) & (p["gain"] >= FORWARD_GAIN)]
+    stats = pd.concat({"own_fwd": size(own_fwd), "own_fwd_ok": size(own_fwd[own_fwd["ok"]]),
+                       "poss": size(q), "poss_ft": size(q[q["reach"] >= FINAL_THIRD_X])}, axis=1)
+    idx = pd.MultiIndex.from_frame(full[keys])
+    opp_idx = pd.MultiIndex.from_frame(full[MATCH_KEYS + ["opponent_id"]])
+    own = stats.reindex(idx).fillna(0.0).reset_index(drop=True)
+    opp = stats.reindex(opp_idx).fillna(0.0).reset_index(drop=True)
+    out = full[keys].reset_index(drop=True).copy()
+
+    def ratio(num, den, minimum):
+        return (num / den.where(den >= minimum)).astype(float)
+
+    out["own_third_forward_completion"] = ratio(own["own_fwd_ok"], own["own_fwd"], MIN_DENOMINATOR)
+    out["opp_final_third_reach_rate"] = ratio(opp["poss_ft"], opp["poss"], MIN_COUNT)
+    out["own_third_forward_completion__den"] = own["own_fwd"].to_numpy()
+    out["opp_final_third_reach_rate__den"] = opp["poss"].to_numpy()
+    return out[keys + TACTICAL_MEASURES + [f"{m}__den" for m in TACTICAL_MEASURES]]

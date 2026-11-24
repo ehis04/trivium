@@ -272,6 +272,8 @@ def build_team_match(events: pd.DataFrame, matches: pd.DataFrame, provider_table
                   validate="one_to_one")
     tm = tm.merge(cr.regain_measures(events, matches), on=["tournament", "match_id", "team_id"], how="left",
                   validate="one_to_one")
+    tm = tm.merge(cr.tactical_measures(events, matches), on=["tournament", "match_id", "team_id"], how="left",
+                  validate="one_to_one")
     tm = merge_provider(tm, provider_table, excluded)
     return tm, minutes
 
@@ -279,11 +281,26 @@ def build_team_match(events: pd.DataFrame, matches: pd.DataFrame, provider_table
 def team_tournament(team_match: pd.DataFrame) -> pd.DataFrame:
     """Per team: matches and the per-match mean of every numeric team_match measure."""
     types = pd.api.types
-    numeric = [c for c in team_match.columns if c not in ID_COLUMNS
+    numeric = [c for c in team_match.columns if c not in ID_COLUMNS and not c.endswith("__den")
                and types.is_numeric_dtype(team_match[c]) and not types.is_bool_dtype(team_match[c])]
     grouped = team_match.groupby(["tournament", "team"], as_index=False)
-    head = grouped.agg(team_id=("team_id", "first"), matches=("match_id", "nunique"))
+    spec = {"matches": ("match_id", "nunique")}
+    if "team_id" in team_match.columns:
+        spec = {"team_id": ("team_id", "first"), **spec}
+    head = grouped.agg(**spec)
     means = grouped[numeric].mean()
+    # A rate with a stored denominator is pooled over the team's matches (sum of values x denominators over the
+    # sum of denominators, matches with a value only), not averaged match by match.
+    pooled = [c for c in numeric if f"{c}__den" in team_match.columns]
+    if pooled:
+        w = {c: team_match[f"{c}__den"].where(team_match[c].notna()) for c in pooled}
+        parts = {"tournament": team_match["tournament"], "team": team_match["team"]}
+        for c in pooled:
+            parts[f"{c}__num"] = team_match[c] * w[c]
+            parts[f"{c}__w"] = w[c]
+        sums = pd.DataFrame(parts).groupby(["tournament", "team"], as_index=False).sum(min_count=1)
+        for c in pooled:
+            means[c] = (sums[f"{c}__num"] / sums[f"{c}__w"].where(sums[f"{c}__w"] > 0)).to_numpy()
     return head.merge(means, on=["tournament", "team"], validate="one_to_one")
 
 

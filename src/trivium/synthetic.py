@@ -228,6 +228,8 @@ def demo_team_match(matches: pd.DataFrame, elo_pre: pd.DataFrame, rng: np.random
     rows["long_forward_share"] = np.clip(0.16 - 0.1 * (rows["possession_share"] - 0.5), 0.02, 0.4)
     rows["progressive_pass_share"] = np.clip(0.38 - 0.1 * (rows["possession_share"] - 0.5), 0.15, 0.6)
     rows["high_regain_share"] = np.clip(0.28 + 0.15 * (rows["territory_share"] - 0.5), 0.05, 0.6)
+    rows["own_third_forward_completion"] = np.clip(0.78 + 0.1 * (rows["possession_share"] - 0.5), 0.4, 0.97)
+    rows["opp_final_third_reach_rate"] = np.clip(0.5 - 0.2 * (rows["territory_share"] - 0.5), 0.2, 0.8)
     rows["conversion"] = rows["np_xg"] / rows["territory_share"]
     k = len(rows)
     rows["xa"] = rows["np_xg"] * rng.uniform(0.55, 0.85, k)

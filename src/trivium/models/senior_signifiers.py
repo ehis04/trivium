@@ -66,7 +66,7 @@ def senior_team_match(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFra
             if df[col].notna().any():
                 measure_cols.append(col)
 
-    keep_cols = keys + measure_cols
+    keep_cols = keys + measure_cols + [c for c in df.columns if c.endswith("__den")]
     return df[keep_cols].copy()
 
 

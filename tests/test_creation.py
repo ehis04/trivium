@@ -103,3 +103,21 @@ def test_final_third_pass_share() -> None:
     rows = [ev(i, "Pass", 85 if i < 3 else 30, end_x=95 if i < 3 else 40) for i in range(12)]
     out = cr.pass_measures(pd.DataFrame(rows), matches()).set_index("team_id")
     assert out.loc[A, "final_third_pass_share"] == pytest.approx(3 / 12)
+
+
+def pa(possession, x, end_x, ok=True, team=A, pattern="Regular Play"):
+    return ev(possession, "Pass", x, team=team, end_x=end_x, outcome=None if ok else "Incomplete", pattern=pattern)
+
+
+def test_own_third_forward_completion_and_opponent_reach() -> None:
+    rows = [pa(i, 15, 30, ok=i < 4) for i in range(6)]          # A: 6 forward passes from the own third, 4 arrive
+    rows += [pa(100 + i, 60, 90 if i < 2 else 55, team=B) for i in range(8)]   # B: 8 possessions, 2 reach x >= 80
+    out = cr.tactical_measures(pd.DataFrame(rows), matches()).set_index("team_id")
+    assert out.loc[A, "own_third_forward_completion"] == pytest.approx(4 / 6)
+    assert out.loc[A, "opp_final_third_reach_rate"] == pytest.approx(2 / 8)
+    assert out.loc[A, "own_third_forward_completion__den"] == 6
+
+
+def test_tactical_measures_need_enough_events() -> None:
+    out = cr.tactical_measures(pd.DataFrame([pa(1, 10, 20)]), matches()).set_index("team_id")
+    assert np.isnan(out.loc[A, "own_third_forward_completion"]) and np.isnan(out.loc[A, "opp_final_third_reach_rate"])
