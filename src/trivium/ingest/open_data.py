@@ -80,6 +80,10 @@ SENIOR_EVENT_COLUMNS = (
     "tactics", "substitution_replacement_id", "foul_committed_card", "bad_behaviour_card",
     "player_off_permanent",
     "possession_directness", "control_degree", "is_transition", "is_controlled_possession", "obv_total_net",
+    # Fields for tactical definitions (pressure, pass shape, width, counterpress); the same names as the U-17 events.
+    "under_pressure", "counterpress", "pass_length", "pass_angle", "pass_height", "pass_body_part", "pass_type",
+    "pass_cross", "pass_switch", "pass_through_ball", "pass_cut_back", "pass_end_location_y",
+    "carry_end_location_y", "ball_recovery_offensive", "out", "off_camera", "dribble_outcome",
 )
 RAW_ONLY = ("timestamp", "location", "pass_end_location", "carry_end_location", "shot_end_location")
 
