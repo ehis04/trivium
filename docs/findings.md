@@ -14,92 +14,105 @@ versions).
 | Part | Built from | Reads as |
 |---|---|---|
 | Dominant | contests won, field tilt and share of non-penalty xG, counted while the score is level | how much of the match the team controlled |
-| Efficient | own-third pass retention, progressive pass success, final-third pass share | secure build-up, progress that keeps the ball, creation in the final third; finishing is not scored |
-| Resourceful | defensive actions per point of dominance (U-17 men also high-speed running without the ball per point) | the same control at a lower cost |
-| Character | build-up: Patient, Mixed or Direct (passes per possession, long forward pass share); press: High press, Balanced or Low block (high regain share, passes allowed per defensive action) | how the team plays |
+| Efficient | build-up (own-third pass retention, completion of forward passes from the own third), progression (progressive pass success), creation (final-third pass share), equal weight per concept | secure build-up, progress that keeps the ball, creation in the final third; finishing is not scored |
+| Resourceful | cost (defensive actions per point of dominance; U-17 men also high-speed running without the ball per point) and what the defending achieves (how rarely the opponent reaches the final third), equal weight | the same control at a lower cost |
+| Character | build-up: Patient, Mixed or Direct (passes per possession, long forward pass share); press: High press, Balanced or Low block (press height, passes allowed per defensive action) | how the team plays |
 | Adjusted | each score with the part explained by Elo removed | dominant, efficient or resourceful for a team of that strength |
-| Verdict | the team's control and creation minus its opponent's in the same match, with the result | earned, deserved better, fortunate and the rest |
+| Verdict | the team's control and efficiency minus its opponent's in the same match, with the result | earned, deserved better, fortunate and the rest |
 
-All scores are standardised within the tournament. Character thresholds are +0.5 and -0.5 standard deviations.
+All scores are standardised within the tournament, and a rate is pooled over a team's matches (its counts added up, so
+a match with three events does not weigh as much as one with thirty). Character thresholds are +0.5 and -0.5
+standard deviations.
 
 ## Are the measures sound?
 
-A style is a team trait only if it repeats. Split-half reliability (random halves of each team's matches,
-Spearman-Brown corrected; the bar is 0.5) and the share of variance that lies between teams, median over
-tournaments:
+A style is a team trait only if it repeats. Each measure's definition was chosen by a search: 133
+variations of build-up, progression, creation and defending (sequences of 2 to 5 passes inside three different zones with
+different success tests; pass completion by zone, forward gain and pressure; shares of forward and long passes;
+possession reach; what the opponent is allowed to do; pressing and regain rates) were scored on every tournament
+(table `variant_search`). The senior men's tournaments chose; the senior women's and U-17 data confirmed.
+Repeatability is split-half reliability over random halves of a team's matches (rates pooled, Spearman-Brown
+corrected; bar 0.5); distinctness is the share of match-level variance that lies between teams.
 
 | Measure | Role | U-17 reliability | Senior reliability | Senior tournaments at the bar | Between-team share, U-17 / senior |
 |---|---|---|---|---|---|
-| Passes per possession | character | 0.76 | 0.70 | 80% | 0.43 / 0.36 |
-| Long forward pass share | character | 0.76 | 0.66 | 80% | 0.48 / 0.37 |
-| Progressive pass success | efficient | 0.69 | 0.64 | 70% | 0.39 / 0.38 |
-| Own-third pass retention | efficient | 0.71 | 0.62 | 70% | 0.38 / 0.33 |
+| Own-third pass retention | efficient (build-up) | 0.72 | 0.63 | 70% | 0.38 / 0.33 |
+| Own-third forward pass completion | efficient (build-up) | 0.65 | 0.61 | 70% | 0.34 / 0.34 |
+| Progressive pass success | efficient (progression) | 0.69 | 0.64 | 70% | 0.39 / 0.38 |
+| Final-third pass share | efficient (creation) | 0.59 | 0.55 | 60% | 0.30 / 0.25 |
 | Dominance while level | dominant | 0.63 | 0.59 | 80% | 0.31 / 0.31 |
-| Final-third pass share | efficient | 0.62 | 0.56 | 60% | 0.30 / 0.25 |
-| Defensive work per point of dominance | resourceful | 0.75 | 0.50 | 50% | 0.51 / 0.31 |
-| Press height (share of regains in the opponent half) | character | 0.60 | 0.51 | 50% | 0.27 / 0.22 |
+| Defensive work per point of dominance | resourceful (cost) | 0.75 | 0.51 | 50% | 0.51 / 0.31 |
+| Opponent final-third reach rate | resourceful (defending) | 0.71 | 0.51 | 60% | 0.40 / 0.27 |
+| Passes per possession | character (build-up) | 0.76 | 0.70 | 80% | 0.43 / 0.36 |
+| Long forward pass share | character (build-up) | 0.76 | 0.66 | 80% | 0.48 / 0.37 |
 
-What did not repeat, and was replaced: conversion (xG per unit of field tilt) -0.01 U-17 and 0.12 senior;
-security (xG conceded per opponent entry) 0.35 and 0.15; possession-based rates over a dozen possessions per
-match, such as build-up success rate (a possession with 3 passes in the own third that reaches the middle
-third) 0.24 and 0.14, middle-third progression 0.27 and 0.16, shots per final-third entry 0.24 and 0.10, xG per
-entry 0.23 and 0.21; and final-third entries per 100 possessions 0.58 and 0.39 (kept as a descriptor). Rates
-built on many passes repeat; rates built on a few possessions or on finishing do not.
+The idea of a build-up as a sequence (a possession with several passes in the own third that keeps the ball and
+progresses) was searched in 36 variations (2 to 5 passes; zones to 33, 40 or 48 yards; success as leaving the zone,
+reaching 60 or 80 yards, or the average furthest point). As a yes/no success it does not repeat (3 passes in the
+own third reaching the middle third: reliability -0.02 senior men, 0.18 senior women, 0.15 U-17); the best form, the
+average furthest point reached after 2 passes inside 48 yards, reaches 0.45 senior men, 0.46 senior women and 0.54
+U-17, below the bar for senior men. The same idea measured on passes does repeat (forward passes completed from the
+own third: 0.59 senior men, 0.63 senior women, 0.65 U-17; all own-third passes: 0.64, 0.64, 0.71), and these are
+the build-up measures used.
 
-Repeatability of the three scores (match level, Spearman-Brown, bar 0.5): U-17 men dominant 0.63, efficient
-0.77 (0.44 with conversion and security), resourceful 0.83; U-17 women 0.62, 0.47 (0.33 before; just under the
-bar, 24 teams), 0.72. Senior, median over 10 tournaments: dominant 0.58, efficient 0.69, resourceful 0.56, each
-at the bar in 70%, 70% and 60% of the tournaments.
+What was tried and left out: conversion (xG per unit of field tilt) -0.01 U-17 and 0.12 senior, security (xG conceded
+per opponent entry) 0.35 and 0.15, possession-based rates over a dozen possessions a match (shots per entry 0.24
+and 0.10, middle-third progression 0.27 and 0.16), box entries per pass (0.16 senior men), average gain
+per pass (0.49 senior men), possessions reaching the penalty-area zone (0.48), and the opponent's middle-third
+completion. More parts did not help: a seven-part efficient score repeated at 0.54 for senior men, the four-part one at
+0.61. A rate that depends on few events or on finishing does not repeat; rates built on many passes do.
+
+Repeatability of the three scores (halves of each team's matches, each half giving the full profile; bar 0.5):
+U-17 men dominant 0.57, efficient 0.77, resourceful
+0.83; U-17 women 0.60, 0.61,
+0.74. Senior, median over 10 tournaments: dominant 0.57, efficient
+0.67, resourceful 0.61, at the bar in 80%,
+90% and 80% of the tournaments.
 
 ## Profiles at both levels
 
-The raw scores are correlated (senior 0.73 to 0.79, U-17 0.74 to 0.85) because stronger teams do well on all
-three, so a raw profile partly says "stronger or weaker". Adjusted for Elo the correlations fall to 0.46 to 0.57
-for senior and 0.55 to 0.75 for U-17, and the adjusted profile separates teams of equal strength. Adjusted
-senior profiles: dominant, efficient and resourceful 63 teams; less dominant, less efficient and costly 54;
-dominant, less efficient, resourceful 30; dominant, less efficient, costly 22; less dominant, efficient,
-resourceful 22; less dominant, less efficient, resourceful 19; less dominant, efficient, costly 18; dominant,
-efficient, costly 12.
+The raw scores are correlated (senior 0.74 to 0.81, U-17 0.72 to 0.88) because stronger
+teams do well on all three, so a raw profile partly says "stronger or weaker". Adjusted for Elo the correlations fall to
+0.48 to 0.62 for senior and 0.52 to 0.79 for U-17, and the adjusted profile separates teams of equal
+strength. Adjusted senior profiles: dominant, efficient, resourceful 64; less dominant, less efficient, costly 61; dominant, less efficient, resourceful 31; less dominant, efficient, resourceful 20; dominant, less efficient, costly 19; less dominant, efficient, costly 17; less dominant, less efficient, resourceful 15; dominant, efficient, costly 13.
 
-Character, senior (240): Mixed and Balanced 49, Patient and High press 38, Direct and Low block 37, Direct and
-Balanced 32, Patient and Balanced 29, Mixed and High press 28, Mixed and Low block 17, Direct and High press 6,
-Patient and Low block 4. U-17 (72): Mixed and Balanced 17, Mixed and High press 13, Patient and High press 11,
-Direct and Balanced 10, Direct and Low block 9, Patient and Balanced 5, Mixed and Low block 5, one each of
-Direct and High press and Patient and Low block.
+Character, senior (240): Mixed and Balanced 47, Patient and High press 39, Direct and Low block 39, Patient and Balanced 31, Direct and Balanced 29, Mixed and High press 29, Mixed and Low block 16, Direct and High press 6, Patient and Low block 4. U-17 (72): Mixed and Balanced 17, Patient and High press 14, Mixed and High press 11, Direct and Balanced 10, Direct and Low block 9, Mixed and Low block 5, Patient and Balanced 4, Direct and High press 1, Patient and Low block 1.
 
-Ireland (U-17 men): dominant +0.41, efficient -0.02, resourceful +0.32 standard deviations (Dominant, less
-efficient, resourceful); adjusted for strength +0.90, +0.48 and +0.84, all three high.
+Ireland (U-17 men): dominant +0.41, efficient -0.16, resourceful +0.28 standard deviations
+(Dominant, less efficient, resourceful); adjusted for strength +0.90, +0.31 and +0.87
+(Dominant, efficient, resourceful).
 
 ## Performance by process standard
 
-Verdict per team-match. The margin is the team's performance (mean of control and creation, standardised)
-minus its opponent's; 0.5 standard deviations or more is clear.
+Verdict per team-match. The margin is the team's performance (mean of control and efficiency, standardised) minus its
+opponent's; 0.5 standard deviations or more is clear.
 
 | Verdict | Senior team-matches | Mean xG difference, share ahead on xG | U-17 team-matches | Mean xG difference, share ahead on xG |
 |---|---|---|---|---|
-| Earned (clear margin, won) | 240 | +1.20, 90% | 79 | +1.82, 92% |
-| Deserved more (clear margin, drew) | 81 | +0.70, 88% | 23 | +0.83, 74% |
-| Deserved better (clear margin, lost) | 64 | +0.47, 70% | 12 | +0.42, 83% |
-| Even | 214 | 0.00, 50% | 84 | 0.00, 50% |
-| Fortunate (outplayed, won) | 64 | -0.47, 30% | 12 | -0.42, 17% |
-| Held on (outplayed, drew) | 81 | -0.70, 12% | 23 | -0.83, 26% |
-| Outplayed (lost) | 240 | -1.20, 10% | 79 | -1.82, 8% |
+| Earned (clear margin, won) | 239 | +1.20, 90% | 79 | +1.82, 92% |
+| Deserved more (clear margin, drew) | 82 | +0.70, 88% | 23 | +0.83, 74% |
+| Deserved better (clear margin, lost) | 65 | +0.44, 68% | 11 | +0.39, 82% |
+| Even | 212 | +0.00, 50% | 86 | +0.00, 50% |
+| Fortunate (outplayed, won) | 65 | -0.44, 32% | 11 | -0.39, 18% |
+| Held on (outplayed, drew) | 82 | -0.70, 12% | 23 | -0.83, 26% |
+| Outplayed (lost) | 239 | -1.20, 10% | 79 | -1.82, 8% |
 
-The verdict follows real chance quality (xG is one third of the control part and none of the creation part).
-43% of senior team-tournaments had at least one match that deserved more or better. Germany at the 2018 World
-Cup had the largest average margin (+2.27 over 3 matches) and two matches that deserved better, and went out
+The verdict follows real chance quality (xG is one third of the control part and none of the efficiency part).
+43% of senior team-tournaments had at least one match that deserved more or better. Spain at the
+EURO2020 had the largest average margin (+2.60 over 6 matches).
+Germany at the 2018 World Cup had a margin of +2.23 over 3 matches and two matches that deserved better, and went out
 in the group.
 
 ## Instructions for a coach
 
-Sixteen rules over seven topics (build-up, progression, creation, control, cost, style, press). A rule fires when
-a team is at least 0.75 standard deviations from the tournament average on a measure that repeats; the three
-strongest signals, one per topic, are kept, each with the team's value and the tournament average. Senior: 225 of
-240 team-tournaments have at least one instruction and 145 have three. U-17: 61 of 72 and 31.
+20 rules over eight topics (build-up, progression, creation, control, defence, cost, style, press). A rule fires when a team
+is at least 0.75 standard deviations from the tournament average on a measure that repeats (median reliability 0.5 or
+more in both families); the three strongest signals, one per topic, are kept, each with the team's value and the
+tournament average. Senior: 230 of 240 team-tournaments have at least one instruction and 161 have three. U-17:
+64 of 72 and 39. Stability: a rule that fires on one half of a team's matches fires again on the other half
+43% of the time for senior teams (23% by chance) and 46% for U-17 (21%).
 
-Example, Morocco at the 2022 World Cup (Direct and Low block): "They defend deep: only 29% of their regains come
-in your half (average 38%). Be patient and use width to find gaps." and "Stay compact in the middle third: only
-12% of their passes are made in the final third (average 17%). Limited attacking presence."
+Example, Morocco at the 2022 World Cup (Direct and Low block): "They defend deep: only 29% of their regains come in your half (average 38%). Be patient and use width to find gaps." "Stay compact in the middle third: only 13% of their passes are made in the final third (average 17%). Limited attacking presence."
 
 ## Context: results against Elo expectation (not the goal)
 
@@ -109,24 +122,25 @@ matches predict the rest:
 
 | U-17 score | Spearman | Repeatable | First matches predict the rest |
 |---|---|---|---|
-| Men, dominant | +0.50 (+0.27 to +0.68) | 0.63 | +0.28 (+0.01 to +0.52), yes |
-| Men, efficient | +0.27 (+0.04 to +0.49) | 0.77 | +0.21 (-0.08 to +0.45) |
-| Men, resourceful | +0.41 (+0.19 to +0.61) | 0.83 | +0.31 (+0.02 to +0.55), yes |
-| Women, dominant | +0.19 (-0.22 to +0.55) | 0.62 | +0.33 (-0.12 to +0.63) |
-| Women, efficient | +0.03 (-0.33 to +0.37) | 0.47 | +0.11 (-0.30 to +0.50) |
-| Women, resourceful | +0.24 (-0.16 to +0.58) | 0.72 | +0.17 (-0.33 to +0.56) |
+| Men, dominant | +0.50 (+0.27 to +0.68) | 0.57 | +0.28 (+0.01 to +0.52), yes |
+| Men, efficient | +0.23 (-0.02 to +0.46) | 0.77 | +0.20 (-0.09 to +0.44) |
+| Men, resourceful | +0.36 (+0.12 to +0.59) | 0.83 | +0.29 (-0.01 to +0.52) |
+| Women, dominant | +0.19 (-0.22 to +0.55) | 0.60 | +0.33 (-0.12 to +0.63) |
+| Women, efficient | -0.04 (-0.41 to +0.32) | 0.61 | +0.11 (-0.30 to +0.50) |
+| Women, resourceful | -0.01 (-0.43 to +0.37) | 0.74 | +0.09 (-0.43 to +0.50) |
 
-U-17 men by profile: dominant, efficient, resourceful 18 teams, +0.19 points per match above expectation (-0.12
-to +0.49), 12 of 18 above it; less dominant and less efficient and costly 9 teams, -0.64 (-0.88 to -0.43), none
-above. Men, group-stage matches only: dominant +0.53, efficient +0.31, resourceful +0.44; without the strongest
-quarter of teams by Elo: +0.56, +0.31, +0.46. Profile labels unchanged when one team is left out: 97% men, 96%
-women; with the median as the threshold 77% and 83%.
+U-17 men by profile: dominant, efficient, resourceful 20 teams, +0.13 points per match above expectation (-0.15
+to +0.41), 12 of 20 above it; less dominant, less efficient and costly 11 teams, -0.56 (-0.88 to -0.24),
+1 above. Men, group-stage matches only: dominant +0.53, efficient +0.30, resourceful
++0.39; without the strongest quarter of teams by Elo: +0.56, +0.27, +0.43. Profile labels
+unchanged when one team is left out: 98% men, 94% women; with the median as the threshold
+75% and 88%.
 
 Forecast tests against a rating (earlier work, reported as context): a team's earlier play adds about nothing to
 Elo for senior results, and adds most where the rating is weakest (U-17 +8% in ranked probability score, women's
-leagues +4%, men's leagues +1%, senior tournaments about 0). An earlier profile index (with conversion and security) does predict how a team plays
-next beyond its rating: next-match xG difference, senior tournaments +5.3% (+0.5 to +10.1), U-17 +28.8% (+13.3
-to +47.4). These are secondary checks; the project does not forecast results.
+leagues +4%, men's leagues +1%, senior tournaments about 0). An earlier profile index (with conversion and security)
+does predict how a team plays next beyond its rating: next-match xG difference, senior tournaments +5.3% (+0.5 to
++10.1), U-17 +28.8% (+13.3 to +47.4). These are secondary checks; the project does not forecast results.
 
 ## Level-score dominance (method change, applied to U-17 and senior)
 
@@ -163,26 +177,25 @@ Data: StatsBomb open data, 10 tournaments, 492 matches with events (men: World C
 Goals reconcile with every score. Open data has no OBV, no phases and no tracking.
 
 **Profiles.** Dominant, efficient and resourceful scores for every senior team-tournament, standardised within the
-tournament; resourceful is defensive work per point of dominance only (no running in open data). Profiles with at
-least 8 teams, points above expectation as context:
+tournament; resourceful has no running in open data. Profiles with at least 8 teams, points above expectation as context:
 
 | Senior men (152 team-tournaments) | Teams | Points above expectation per match (95%) | Share above expectation |
 |---|---|---|---|
-| Dominant, less efficient, resourceful | 9 | +0.22 (-0.00 to +0.47) | 67% |
-| Dominant, efficient, resourceful | 56 | -0.01 (-0.17 to +0.15) | 48% |
-| Less dominant, less efficient, costly | 50 | -0.13 (-0.30 to +0.04) | 46% |
-| Less dominant, less efficient, resourceful | 12 | -0.15 (-0.36 to +0.06) | 42% |
-| Less dominant, efficient, resourceful | 11 | -0.42 (-0.61 to -0.22) | 9% |
+| Dominant, less efficient, resourceful | 11 | +0.08 (-0.09 to +0.25) | 55% |
+| Dominant, efficient, resourceful | 53 | -0.04 (-0.21 to +0.13) | 47% |
+| Less dominant, less efficient, costly | 50 | -0.12 (-0.28 to +0.04) | 48% |
+| Less dominant, less efficient, resourceful | 12 | -0.17 (-0.39 to +0.08) | 33% |
+| Less dominant, efficient, costly | 9 | -0.33 (-0.68 to -0.03) | 22% |
+| Less dominant, efficient, resourceful | 9 | -0.62 (-0.83 to -0.36) | 11% |
 
 | Senior women (88 team-tournaments) | Teams | Points above expectation per match (95%) | Share above expectation |
 |---|---|---|---|
-| Dominant, efficient, resourceful | 36 | -0.07 (-0.27 to +0.12) | 44% |
-| Less dominant, less efficient, costly | 26 | -0.12 (-0.32 to +0.09) | 38% |
-| Less dominant, less efficient, resourceful | 8 | -0.42 (-1.07 to +0.14) | 38% |
+| Dominant, efficient, resourceful | 37 | -0.06 (-0.26 to +0.14) | 46% |
+| Less dominant, less efficient, costly | 29 | -0.10 (-0.29 to +0.11) | 41% |
 
 Rank correlation of each score with points above expectation per team-tournament, by tournament (16 to 32
-teams): the interval excludes zero only for dominant at Euro 2024 (+0.38). Match-level repeatability (0.5 bar):
-dominant passes in 7 of 10 tournaments, efficient in 7, resourceful in 6.
+teams): the interval excludes zero only for dominant at Euro 2024, men (+0.38). Profile-level repeatability (0.5 bar): dominant passes in 8 of 10 tournaments,
+efficient in 9, resourceful in 8.
 
 **Proxy for running and phases (events to FIFA report and PFF tracking figures).** Trained on U-17 men's matches,
 tested on the World Cup 2022 men's and 2023 women's FIFA post-match reports (no extra time; 118 and 120
@@ -258,27 +271,32 @@ shape, not a fixed label.
 - Senior Elo stands in for under-17 strength, and is context only: scores are also shown adjusted for it.
 - Few teams per tournament (16 to 48): intervals are wide. Profiles describe play; they say nothing about cause.
 - Open data (senior) has events only: no running, no phases of play, no tracking. Senior resourcefulness is defensive
-  work per point of dominance only; the running measures exist for U-17 men.
+  work per point of dominance and the opponent's final-third reach; the running measures exist for U-17 men.
+- Repeatability is moderate, not high: senior profile scores repeat at about 0.6 and one tournament in five misses the
+  0.5 bar (a 16-team tournament has few matches per team). Some measures sit just above the bar (defensive work per
+  point of dominance and the opponent's reach rate, 0.51 for senior).
 - Possession-based rates (build-up success, shots per entry) and finishing do not repeat from match to match and
-  are not scored. Creation is measured through where passing happens and how forward passes arrive.
-- The U-17 women's efficient score repeats at 0.47, just under the 0.5 bar (24 teams, 52 matches).
+  are not scored. Build-up is measured on passes, not sequences.
+- The definitions were chosen on the senior men's tournaments and confirmed on the senior women's and U-17 data;
+  about 130 variations were tried, so a measure that confirms on both is more trustworthy than one that only won on
+  the choosing data.
 - A verdict compares two teams in one match on process; it is not a claim about what the score should have been.
-- Instructions describe an opponent's measured tendencies in this tournament; they are not tested against how
-  matches then went.
+- Instructions describe an opponent's measured tendencies in this tournament and are stable (a rule fires again on the
+  other half of a team's matches about twice as often as chance), but they are not tested against how matches then went.
 - Later matches only include teams still in the tournament (survivor effect).
 
 ## Questions a reader may ask
 
-- **Is a profile just a strength rating?** Partly: raw scores correlate 0.73 to 0.79 with each other for senior
-  teams. The adjusted scores remove the part Elo explains (correlations 0.46 to 0.57), so they compare teams of
+- **Is a profile just a strength rating?** Partly: raw scores correlate 0.74 to 0.81 with each other for senior
+  teams. The adjusted scores remove the part Elo explains (correlations 0.48 to 0.62), so they compare teams of
   equal strength.
-- **Does a profile repeat, or is it noise?** Every scored measure repeats from match to match (0.56 to 0.70 for
-  senior; 0.62 to 0.76 for U-17), and the measures that did not were replaced.
+- **Does a profile repeat, or is it noise?** Every scored measure repeats from match to match (0.51 to 0.64 for
+  senior; 0.59 to 0.75 for U-17) and the measures that did not were replaced.
 - **Why is finishing not in efficiency?** Conversion repeats at -0.01 (U-17) and 0.12 (senior): it is mostly luck.
   Efficiency is secure build-up, progress that keeps the ball and creation in the final third.
-- **What if a team plays well and loses?** It counts as a good performance: 145 senior team-matches were lost (64)
-  or drawn (81) after a clear process margin, and the team also had the better chances in 70% of the lost ones and
+- **What if a team plays well and loses?** It counts as a good performance: 147 senior team-matches were lost (65)
+  or drawn (82) after a clear process margin, and the team also had the better chances in 68% of the lost ones and
   88% of the drawn ones.
 - **What would a coach do?** Read the opponent's character and the instructions: for example, against a Direct and
   Low block team that makes few passes in the final third, stay compact in the middle third and use width to find
-  gaps; against a team that keeps only 70% of its own-third passes, press its build-up.
+  gaps; against a team whose forward passes from the back rarely arrive, press its build-up.
