@@ -77,3 +77,18 @@ def test_early_late_keeps_other_scores_when_one_score_is_empty_for_some_teams() 
                                                                                "match_date", "overperformance"]],
                         n_boot=50).set_index("axis")
     assert set(out.index) == {"dominant", "efficient", "resourceful"}
+
+
+def test_adjusted_scores_have_no_relation_to_elo_and_profile_is_labelled() -> None:
+    rng = np.random.default_rng(4)
+    n = 60
+    elo = rng.normal(1700, 150, n)
+    scores = pd.DataFrame({"tournament": ["t"] * n, "team": [f"T{i}" for i in range(n)],
+                           "dominant": 0.02 * (elo - 1700) + rng.normal(0, 0.5, n),
+                           "efficient": 0.02 * (elo - 1700) + rng.normal(0, 0.5, n),
+                           "resourceful": 0.02 * (elo - 1700) + rng.normal(0, 0.5, n)})
+    out = tp.adjust_for_strength(scores, pd.Series(elo))
+    for axis in ("dominant", "efficient", "resourceful"):
+        assert abs(np.corrcoef(out[f"{axis}_adj"], elo)[0, 1]) < 1e-6
+        assert abs(out[f"{axis}_adj"].mean()) < 1e-9
+    assert out["profile_adjusted"].notna().all() and "Dominant" in " ".join(out["profile_adjusted"])

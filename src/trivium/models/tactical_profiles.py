@@ -36,15 +36,20 @@ N_BOOT = 2_000
 LEVEL = 0.95
 AXES = {
     "dominant": ("dominance_ls",),
-    "efficient": ("conversion", "security"),
+    "efficient": ("own_third_retention", "progressive_pass_rate", "final_third_pass_share"),
     "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance"),
 }
 # The dominant score counts events while the score is level (features.game_state). A table without
 # those columns (or with none filled) falls back to the raw dominance.
 FALLBACK = {"dominance_ls": "dominance"}
+# Efficiency is creation and progression (features/creation.py). A table without those measures uses the
+# earlier definition, conversion and security.
+LEGACY = {"efficient": ("conversion", "security")}
 AXIS_LABELS = {"dominant": ("Dominant", "Less dominant"), "efficient": ("Efficient", "Less efficient"),
                "resourceful": ("Resourceful", "Costly")}
+ADJUSTED = {a: f"{a}_adj" for a in ("dominant", "efficient", "resourceful")}
 TEAM_COLUMNS = ["tournament", "team", "matches", "dominant", "efficient", "resourceful", "profile",
+                "dominant_adj", "efficient_adj", "resourceful_adj", "profile_adjusted",
                 "overperformance_per_match", "progress_over_expectation", "actual_stage_name", "elo"]
 SUMMARY_COLUMNS = ["tournament", "profile", "dominant", "efficient", "resourceful", "n_teams", "teams",
                    "overperformance_per_match", "low", "high", "excludes_zero", "share_above_expectation",
@@ -57,6 +62,12 @@ AXES_COLUMNS = ["tournament", "axis", "label", "parts", "n_teams", "effect", "lo
 def _z(values: pd.Series) -> pd.Series:
     sd = values.std()
     return (values - values.mean()) / sd if sd and np.isfinite(sd) else values * 0.0
+
+
+def axis_parts(rows: pd.DataFrame, tournament: str, axis: str) -> list[pd.Series]:
+    """Oriented parts of an axis; the legacy parts when the table has none of the current ones."""
+    parts = _oriented_parts(rows, tournament, AXES[axis])
+    return parts or (_oriented_parts(rows, tournament, LEGACY[axis]) if axis in LEGACY else parts)
 
 
 def _oriented_parts(rows: pd.DataFrame, tournament: str, names: tuple[str, ...]) -> list[pd.Series]:
@@ -80,8 +91,8 @@ def match_scores(team_match: pd.DataFrame) -> pd.DataFrame:
     out = []
     for tournament, rows in team_match.groupby("tournament", sort=True):
         scores = rows[["tournament", "match_id", "team"]].copy()
-        for axis, names in AXES.items():
-            parts = _oriented_parts(rows, tournament, names)
+        for axis in AXES:
+            parts = axis_parts(rows, tournament, axis)
             scores[f"score_{axis}"] = pd.concat(parts, axis=1).mean(axis=1) if parts else np.nan
         out.append(scores)
     return pd.concat(out, ignore_index=True)
@@ -92,16 +103,39 @@ def axis_scores(team_tournament: pd.DataFrame) -> pd.DataFrame:
     out = []
     for tournament, rows in team_tournament.groupby("tournament", sort=True):
         scores = rows[["tournament", "team", "matches"]].copy()
-        for axis, names in AXES.items():
-            parts = _oriented_parts(rows, tournament, names)
+        for axis in AXES:
+            parts = axis_parts(rows, tournament, axis)
             scores[axis] = _z(pd.concat(parts, axis=1).mean(axis=1)) if parts else np.nan
         out.append(scores)
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["tournament", "team", "matches",
                                                                              *AXES])
 
 
-def profile_name(row: pd.Series) -> str:
-    return " · ".join(AXIS_LABELS[a][0] if row[a] >= 0 else AXIS_LABELS[a][1] for a in AXES)
+def profile_name(row: pd.Series, suffix: str = "") -> str:
+    return " · ".join(AXIS_LABELS[a][0] if row[a + suffix] >= 0 else AXIS_LABELS[a][1] for a in AXES)
+
+
+def adjust_for_strength(scores: pd.DataFrame, elo: pd.Series) -> pd.DataFrame:
+    """Add <axis>_adj: each score with the part explained by pre-tournament Elo removed (least squares within the
+    tournament), standardised. It reads "dominant, efficient or resourceful for a team of that strength", so the
+    three scores stop being mostly one quality index. Also adds profile_adjusted."""
+    out = scores.copy()
+    for axis, col in ADJUSTED.items():
+        out[col] = np.nan
+    for _, idx in out.groupby("tournament").groups.items():
+        e = pd.to_numeric(elo.loc[idx], errors="coerce")
+        for axis, col in ADJUSTED.items():
+            y = out.loc[idx, axis]
+            ok = e.notna() & y.notna()
+            if ok.sum() < 5 or e[ok].std() == 0:
+                continue
+            slope, intercept = np.polyfit(e[ok], y[ok], 1)
+            out.loc[idx[ok.to_numpy()], col] = _z(pd.Series(y[ok] - (intercept + slope * e[ok])))
+    done = out[list(ADJUSTED.values())].notna().all(axis=1)
+    out["profile_adjusted"] = pd.Series(pd.NA, index=out.index, dtype="object")
+    if done.any():
+        out.loc[done, "profile_adjusted"] = out[done].apply(lambda r: profile_name(r, "_adj"), axis=1)
+    return out
 
 
 def team_profiles(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
@@ -115,6 +149,10 @@ def team_profiles(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
     if summary is not None:
         out = out.merge(summary[["tournament", "team", *[c for c in extra if c in summary]]],
                         on=["tournament", "team"], how="left", validate="one_to_one")
+    elo = out["elo"] if "elo" in out else (team_table.set_index(["tournament", "team"])["elo"].reindex(
+        pd.MultiIndex.from_frame(out[["tournament", "team"]])).set_axis(out.index)
+        if "elo" in team_table else pd.Series(np.nan, index=out.index))
+    out = adjust_for_strength(out, elo)
     out = out.reindex(columns=TEAM_COLUMNS)
     return out.sort_values(["tournament", "overperformance_per_match"], ascending=[True, False], ignore_index=True)
 
@@ -292,7 +330,7 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
     variant_parts = {
         "dominant": ("dominance", "contests_share_ls", "territory_share_ls", "chances_share_ls", "contests_share",
                      "territory_share", "chances_share"),
-        "efficient": AXES["efficient"],
+        "efficient": (*AXES["efficient"], "conversion", "security"),
         "resourceful": AXES["resourceful"],
     }
     def resolved(name: str) -> str:
@@ -300,13 +338,19 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
         has_data = column in team_tournament and team_tournament[column].notna().any()
         return name if has_data or name not in FALLBACK else FALLBACK[name]
 
-    optional = {"contests_share_ls", "territory_share_ls", "chances_share_ls", "dominance"}
+    optional = {"contests_share_ls", "territory_share_ls", "chances_share_ls", "dominance", "conversion", "security",
+                *AXES["efficient"]}  # an efficient part is required only through axis_names below
     men_present = "men" in set(team_table["tournament"])
 
     def applies(name: str) -> bool:  # a running measure is needed only when the men's tournament is
         return men_present or str(measure(name)["tier"]) != "men"
 
-    required_parts = {resolved(n) for names in AXES.values() for n in names if applies(n)} | {
+    def axis_names(axis: str) -> tuple[str, ...]:
+        have = [n for n in AXES[axis] if str(measure(n)["column"]) in team_tournament
+                and team_tournament[str(measure(n)["column"])].notna().any()]
+        return AXES[axis] if have or axis not in LEGACY else LEGACY[axis]
+
+    required_parts = {resolved(n) for axis in AXES for n in axis_names(axis) if applies(n)} | {
         n for names in variant_parts.values() for n in names if n not in optional and applies(n)}
     required = {
         "team_tournament": (team_tournament, ["tournament", "team", "matches", *required_parts]),
@@ -351,12 +395,12 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
         ]
         if group_matches.empty:
             raise ValueError(f"{tournament} has no group-stage matches for tactical sensitivity.")
-        group_columns = [name for names in (*AXES.values(), tuple(FALLBACK.values())) for name in names
-                         if name in group_matches]
+        group_columns = [name for names in (*AXES.values(), *LEGACY.values(), tuple(FALLBACK.values()))
+                         for name in names if name in group_matches]
         grouped = group_matches.groupby("team", as_index=False)[group_columns].mean()
         grouped.insert(0, "tournament", tournament)
-        for axis, names in AXES.items():
-            parts = _oriented_parts(grouped, tournament, names)
+        for axis in AXES:
+            parts = axis_parts(grouped, tournament, axis)
             score_variants[axis]["group_stage_only"] = (
                 _z(pd.concat(parts, axis=1).mean(axis=1)).set_axis(grouped["team"].to_numpy())
                 if parts else pd.Series(dtype=float, name="group_stage_only")
