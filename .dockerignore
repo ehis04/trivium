@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+config.yaml
+data
+docs
+slides
+tests
+notebooks
+**/__pycache__
+**/*.parquet
+**/*.csv
+!src/trivium/lookup/*.csv
+**/*.xlsx
+**/*.zip
+**/*.jsonl

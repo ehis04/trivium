@@ -262,6 +262,15 @@ def write_bundle(cfg: Config, out: Path) -> dict[str, Any]:
     if root is not None and (out == root or root in out.parents):
         raise ExportError(f"The bundle folder must be outside the repo: {out}")
     tables, info = build_tables(cfg)
+    return write_tables(tables, info, out)
+
+
+def write_tables(tables: dict[str, pd.DataFrame], info: dict[str, dict[str, Any]], out: Path) -> dict[str, Any]:
+    """Check and write the given tables and the manifest to the folder."""
+    out = Path(out).resolve()
+    root = repo_root()
+    if root is not None and (out == root or root in out.parents):
+        raise ExportError(f"The bundle folder must be outside the repo: {out}")
     problems = validate_tables(tables)
     if problems:
         raise ExportError("; ".join(problems[:10]))
@@ -282,7 +291,7 @@ def write_bundle(cfg: Config, out: Path) -> dict[str, Any]:
             "name": name, "file": path.name, "rows": int(len(df)), "bytes": size,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "levels": levels,
             "columns": [{"name": c, "dtype": str(df[c].dtype), "provenance": provenance(c)} for c in df.columns],
-            "dropped_columns": info[name]["dropped"],
+            "dropped_columns": info.get(name, {}).get("dropped", []),
         })
     if total > MAX_TOTAL_BYTES:
         raise ExportError(f"The bundle is {total} bytes, over the {MAX_TOTAL_BYTES} budget")
