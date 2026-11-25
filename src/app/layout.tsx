@@ -3,6 +3,7 @@ import "./globals.css";
 import { RoleProvider } from "@/lib/role-context";
 import { Shell } from "@/components/Shell";
 import { RegisterWorker } from "@/components/RegisterWorker";
+import { ErrorReporter } from "@/components/ErrorReporter";
 
 export const metadata: Metadata = {
   title: { default: "Trivium", template: "%s · Trivium" },
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RoleProvider>
           <Shell>{children}</Shell>
           <RegisterWorker />
+          <ErrorReporter />
         </RoleProvider>
       </body>
     </html>
