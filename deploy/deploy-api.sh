@@ -11,9 +11,10 @@ cd "$(dirname "$0")/.."
 
 # The bundle that ships with the image: the output of `trivium export`.
 BUNDLE_SRC="${BUNDLE_SRC:-$HOME/trivium_data/public_bundle}"
-rm -rf deploy/bundle && cp -r "$BUNDLE_SRC" deploy/bundle
-
-gcloud builds submit --project "$PROJECT_ID" --config deploy/cloudbuild.yaml --substitutions "_IMAGE=${IMAGE}" .
+if [ "${SKIP_BUILD:-}" != "1" ]; then
+  rm -rf deploy/bundle && cp -r "$BUNDLE_SRC" deploy/bundle
+  gcloud builds submit --project "$PROJECT_ID" --config deploy/cloudbuild.yaml --substitutions "_IMAGE=${IMAGE}" .
+fi
 
 ORIGINS="capacitor://localhost,https://localhost,http://localhost"
 [ -n "$WEB_ORIGIN" ] && ORIGINS="${WEB_ORIGIN},${ORIGINS}"
@@ -25,7 +26,7 @@ fi
 gcloud run deploy trivium-api --project "$PROJECT_ID" --region "$REGION" --image "$IMAGE" \
   --service-account "$SA" --allow-unauthenticated \
   --memory 1Gi --cpu 1 --cpu-boost --concurrency 40 --timeout 60 --min-instances 0 --max-instances 2 \
-  --set-env-vars "TRIVIUM_LEDGER=firestore,TRIVIUM_CORS_ORIGINS=${ORIGINS},TRIVIUM_ASK_CAP_USD=1.00" \
+  --set-env-vars "^@^TRIVIUM_LEDGER=firestore@TRIVIUM_CORS_ORIGINS=${ORIGINS}@TRIVIUM_ASK_CAP_USD=1.00" \
   "${SECRET_ARGS[@]}"
 
 URL="$(gcloud run services describe trivium-api --project "$PROJECT_ID" --region "$REGION" --format 'value(status.url)')"
