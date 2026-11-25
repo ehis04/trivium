@@ -1,3 +1,4 @@
+import { cacheGet, cachePut } from "./datacache";
 import type {
   AskAnswer, AskStatus, ComparePage, Level, MatchPage, Methods, Overview, RoleKey, RoleView, TableInfo, TeamPage,
   TeamRow, TournamentRow,
@@ -11,10 +12,21 @@ export class ApiError extends Error {
   }
 }
 
+/** The answer from the service, kept on the device; with no connection the last saved answer is used. */
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, { signal, headers: { Accept: "application/json" } });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { signal, headers: { Accept: "application/json" } });
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    const saved = await cacheGet<T>(path);
+    if (saved !== undefined) return saved;
+    throw new ApiError(0, "No connection, and this page was not saved on this device.");
+  }
   if (!response.ok) throw new ApiError(response.status, `The data service answered ${response.status}.`);
-  return (await response.json()) as T;
+  const data = (await response.json()) as T;
+  void cachePut(path, data);
+  return data;
 }
 
 const q = (params: Record<string, string | number | undefined>) => {

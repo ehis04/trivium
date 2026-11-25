@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FALLBACK_ROLES } from "@/lib/roles";
 import { useRole } from "@/lib/role-context";
@@ -33,7 +34,8 @@ export default function Home() {
         ))}
       </div>
       <p className="footer">
-        Profiles describe how a team plays, not who will win. All figures are for teams and tournaments; no player is shown.
+        Profiles describe how a team plays, not who will win. All figures are for teams and tournaments; no player is shown.{" "}
+        <Link href="/privacy/">Privacy</Link>
       </p>
     </div>
   );

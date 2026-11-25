@@ -7,6 +7,7 @@ import { useFollowed } from "@/lib/follow";
 import { useLoad } from "@/lib/hooks";
 import { SECTION_LABEL } from "@/lib/roles";
 import { useRole } from "@/lib/role-context";
+import { shareLink } from "@/lib/native";
 import { asLevel, matchLink, useQueryState } from "@/lib/selection";
 import type { MeasureRow, RoleView, TeamPage, TeamRow } from "@/lib/types";
 import { SCORE_ORDER, TOPIC_TEXT, VERDICT_TEXT, measureValue, num, signed, type ScoreKey } from "@/lib/words";
@@ -163,11 +164,11 @@ function Team() {
   const sections = view.team_sections;
   const wanted = get("tab");
   const tab = sections.includes(wanted) ? wanted : sections[0];
+  const [shareNote, setShareNote] = useState("");
   const ref = { level, tournament, team };
   const share = async () => {
-    const url = window.location.href;
-    if (navigator.share) await navigator.share({ title: `${team} · Trivium`, url }).catch(() => undefined);
-    else await navigator.clipboard?.writeText(url).catch(() => undefined);
+    const result = await shareLink(`${team} · Trivium`, window.location.href);
+    setShareNote(result === "copied" ? "Link copied." : result === "failed" ? "Sharing was not possible." : "");
   };
   return (
     <div className="page">
@@ -185,6 +186,7 @@ function Team() {
                   {isFollowed(ref) ? "Following" : "Follow"}
                 </button>
                 <button className="pill" onClick={share}>Share</button>
+                {shareNote && <span role="status" className="small">{shareNote}</span>}
               </div>
             </div>
             <div role="tablist" aria-label="Team sections" className="tabs">

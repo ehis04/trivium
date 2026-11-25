@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Trivium</string>
+    <string name="title_activity_main">Trivium</string>
+    <string name="package_name">app.trivium.profiles</string>
+    <string name="custom_url_scheme">app.trivium.profiles</string>
+</resources>

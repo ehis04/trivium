@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { mirrorToPreferences } from "./native";
 
 const listeners = new Set<() => void>();
 
@@ -20,6 +21,12 @@ export function useStored(key: string): string | null {
 
 export function writeStored(key: string, value: string): void {
   window.localStorage.setItem(key, value);
+  void mirrorToPreferences(key, value);
+  listeners.forEach((l) => l());
+}
+
+/** Tell readers the saved values changed (after saved choices are restored in the phone app). */
+export function notifyStored(): void {
   listeners.forEach((l) => l());
 }
 

@@ -9,9 +9,21 @@
     "lint": "eslint",
     "build:test": "NEXT_PUBLIC_API_URL=http://localhost:4010 next build",
     "e2e": "npm run build:test && playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:native": "next build",
+    "cap:sync": "npm run build:native && cap sync",
+    "cap:android": "npm run cap:sync && cap open android",
+    "cap:ios": "npm run cap:sync && cap open ios",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#0f5c5c' --splashBackgroundColor '#0f5c5c'"
   },
   "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/network": "^8.0.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
     "next": "16.4.6",
     "plotly.js-basic-dist-min": "^4.3.0",
     "react": "19.3.0",
@@ -19,6 +31,10 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/ios": "^8.6.2",
     "@playwright/test": "^1.65.1",
     "@types/node": "^20",
     "@types/plotly.js-basic-dist-min": "^2.12.4",

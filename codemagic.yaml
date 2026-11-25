@@ -1,0 +1,25 @@
+workflows:
+  ios-testflight:
+    name: iOS to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      groups: [trivium]          # holds API_URL and the App Store Connect API key
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.trivium.profiles
+    scripts:
+      - npm ci
+      - npm run lint && npm run typecheck
+      - NEXT_PUBLIC_API_URL=$API_URL npm run build:native
+      - npx cap sync ios
+      - xcode-project use-profiles
+      - xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true   # TestFlight only; submitting to App Review stays manual
