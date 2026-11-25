@@ -1,0 +1,16 @@
+# What `gcloud builds submit` uploads. Unlike the default it does not read .gitignore, so deploy/bundle (not committed) is sent.
+.git
+.venv
+.env
+config.yaml
+data
+docs
+slides
+tests
+notebooks
+**/__pycache__
+.pytest_cache
+*.pptx
+*.xlsx
+*.zip
+*.jsonl
