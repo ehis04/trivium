@@ -2,10 +2,15 @@
 const VERSION = "v1";
 const SHELL = `trivium-shell-${VERSION}`;
 const DATA = `trivium-data-${VERSION}`;
-const PRECACHE = ["/", "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png"];
+const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/"];
+const PRECACHE = [...PAGES, "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(SHELL)
+      .then((c) => Promise.allSettled(PRECACHE.map((url) => c.add(url)))) // one missing file must not stop the install
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {
