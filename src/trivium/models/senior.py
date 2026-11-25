@@ -187,6 +187,9 @@ def run(cfg: Config) -> None:
     from trivium.ingest import senior_reports
 
     senior_reports.run(cfg)
+    from trivium.ingest import uefa_reports
+
+    uefa_reports.run(cfg)
     from trivium.ingest import pff
     from trivium.models import proxy
 
@@ -206,7 +209,7 @@ def run(cfg: Config) -> None:
     sheets = ["variant_search", "measure_quality", "senior_tactical_character", "senior_tactical_instructions",
               "senior_performance_team_tournament", "pooled_effects", "senior_tactical_profile_team", "senior_tactical_profile_summary",
               "senior_tactical_profile_axes", "senior_tactical_profile_sensitivity", "proxy_validation",
-              "senior_report_team_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
+              "senior_report_team_match", "uefa_tournament_physical", "uefa_team_physical", "uefa_final_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
               "checks_senior_profiles"]
     results = {name: read_table(cfg, name) for name in sheets if table_exists(cfg, name)}
     if results:

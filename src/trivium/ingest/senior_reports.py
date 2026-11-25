@@ -142,6 +142,36 @@ def check(table: pd.DataFrame, matches: pd.DataFrame, unmatched: list[str], tour
     return pd.DataFrame(rows, columns=["check", "target", "value", "passed"]).astype({"passed": "boolean"})
 
 
+RUNNING_COLUMNS = ("distance_per_out_possession", "distance_per_out_possession__den", "hsr_share", "hsr_share__den")
+
+
+def running_measures(team_match: pd.DataFrame, reports: pd.DataFrame) -> pd.DataFrame:
+    """team_match with the running measures of the FIFA reports added (World Cup 2022 and 2023 only; empty elsewhere).
+
+    distance_per_out_possession: total distance per percentage point of the match the opponent has the ball
+    (denominator: those points), the running spent while defending; hsr_share: high-speed distance over total
+    distance (denominator: total distance, men's report only)."""
+    keys = ["tournament", "match_id", "team"]
+    tm = team_match.drop(columns=[c for c in RUNNING_COLUMNS if c in team_match.columns])
+    r = reports[keys + ["distance_km", "high_speed_km", "possession_pct"]].copy()
+    out_points = (100 - r["possession_pct"]).where(r["possession_pct"] < 100)
+    r["distance_per_out_possession"] = r["distance_km"] * 1000 / out_points.where(out_points > 0)
+    r["distance_per_out_possession__den"] = out_points.where(r["distance_per_out_possession"].notna())
+    r["hsr_share"] = r["high_speed_km"] / r["distance_km"].where(r["distance_km"] > 0)
+    r["hsr_share__den"] = r["distance_km"].where(r["hsr_share"].notna())
+    return tm.merge(r[keys + list(RUNNING_COLUMNS)], on=keys, how="left", validate="one_to_one")
+
+
+def add_running(cfg: Config) -> None:
+    """Rewrite senior_team_match with the report running measures."""
+    from trivium.storage import table_exists
+
+    if not (table_exists(cfg, "senior_team_match") and table_exists(cfg, "senior_report_team_match")):
+        return
+    write_table(cfg, "senior_team_match", running_measures(read_table(cfg, "senior_team_match"),
+                                                           read_table(cfg, "senior_report_team_match")))
+
+
 def run(cfg: Config) -> None:
     matches = read_table(cfg, "senior_matches")
     tables, checks = [], []
@@ -152,6 +182,7 @@ def run(cfg: Config) -> None:
         checks.append(check(table, matches, unmatched, tournament))
         print(f"  {tournament}: {len(paths)} reports, {table['match_id'].nunique()} matched", flush=True)
     write_table(cfg, "senior_report_team_match", pd.concat(tables, ignore_index=True))
+    add_running(cfg)
     out = pd.concat(checks, ignore_index=True)
     write_table(cfg, "checks_senior_reports", out)
     with pd.option_context("display.width", 200, "display.max_colwidth", 90):

@@ -1,4 +1,4 @@
-"""Role content map (draft, refined in Phase 4): what each audience sees first and how it is worded.
+"""Role content map (approved at check-in 2): what each audience sees first and how it is worded.
 
 There are no accounts: the role is a parameter the web app keeps in the URL and browser storage. A role changes
 the order and weight of sections and the wording, never which data is allowed. Federation is generic: nothing here
@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-VERSION = "draft-1"
+VERSION = "1"
 ROLES: dict[str, dict[str, Any]] = {
     "coach": {
         "label": "Coach", "landing": "/teams", "audience": "scouting an opponent and preparing a game",

@@ -80,3 +80,5 @@ closing_distance,Closing distance,yards,false,senior_team_match,closing_distance
 att_line_height,Attacking line height,yards,,senior_team_match,att_line_height,both,shape,,Average position of the four most advanced outfield players in view while the team is on the ball (yards from own goal).
 att_width,Attacking width,yards,,senior_team_match,att_width,both,shape,,Average distance between the widest outfield players in view while the team is on the ball.
 space_on_ball,Space on the ball,yards,true,senior_team_match,space_on_ball,both,shape,,Average distance from the team's player on the ball to the nearest opponent: how much time and space the team's carriers are given.
+distance_per_out_possession,Running per point of opponent possession,m per point,false,senior_team_match,distance_per_out_possession,both,resources,,Total distance covered per percentage point of the match the opponent has the ball: how much running the team spends while defending.
+hsr_share,High-speed share of running,share,,senior_team_match,hsr_share,men,resources,,Share of the team's total distance covered at high speed.

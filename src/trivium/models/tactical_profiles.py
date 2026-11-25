@@ -38,8 +38,11 @@ AXES = {
     "dominant": ("dominance_ls",),
     "efficient": ("own_third_retention", "own_third_forward_completion", "progressive_pass_rate",
                   "final_third_pass_share"),
-    "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance", "opp_final_third_reach_rate"),
+    "resourceful": ("defensive_work_per_dominance", "hsr_without_ball_per_dominance", "distance_per_out_possession",
+                    "opp_final_third_reach_rate"),
 }
+# Parts only some tournaments have (the FIFA report running of the two World Cups): used where present, never required.
+OPTIONAL_PARTS = frozenset({"distance_per_out_possession"})
 # The dominant score counts events while the score is level (features.game_state). A table without
 # those columns (or with none filled) falls back to the raw dominance.
 FALLBACK = {"dominance_ls": "dominance"}
@@ -48,7 +51,7 @@ FALLBACK = {"dominance_ls": "dominance"}
 AXIS_GROUPS = {
     "efficient": (("own_third_retention", "own_third_forward_completion"), ("progressive_pass_rate",),
                   ("final_third_pass_share",)),
-    "resourceful": (("defensive_work_per_dominance", "hsr_without_ball_per_dominance"),
+    "resourceful": (("defensive_work_per_dominance", "hsr_without_ball_per_dominance", "distance_per_out_possession"),
                     ("opp_final_third_reach_rate",)),
 }
 # Efficiency is creation and progression (features/creation.py). A table without those measures uses the
@@ -408,7 +411,7 @@ def profile_sensitivity(team_tournament: pd.DataFrame, team_table: pd.DataFrame,
             return AXES[axis]
         return LEGACY[axis] if axis in LEGACY else core.get(axis, AXES[axis])
 
-    required_parts = {resolved(n) for axis in AXES for n in axis_names(axis) if applies(n)} | {
+    required_parts = {resolved(n) for axis in AXES for n in axis_names(axis) if applies(n) and n not in OPTIONAL_PARTS} | {
         n for names in variant_parts.values() for n in names if n not in optional and applies(n)}
     required = {
         "team_tournament": (team_tournament, ["tournament", "team", "matches", *required_parts]),
