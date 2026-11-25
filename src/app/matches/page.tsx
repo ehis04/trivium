@@ -5,6 +5,7 @@ import { Suspense, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import { matchLink } from "@/lib/selection";
+import { Flag } from "@/components/Flag";
 import { LoadState } from "@/components/ui";
 import { TournamentPicker, usePicked } from "@/components/TournamentPicker";
 
@@ -42,7 +43,11 @@ function Matches() {
             <div className="grid two">
               {rows.map((m) => (
                 <Link key={m.match_id} className="card" href={matchLink(m.level, m.tournament, m.match_id)}>
-                  <strong>{m.home_team} {m.home_score}–{m.away_score} {m.away_team}</strong>
+                  <div className="row between" style={{ flexWrap: "nowrap" }}>
+                    <span className="teamline"><Flag team={m.home_team} />{m.home_team}</span>
+                    <strong style={{ fontSize: "1.2rem" }}>{m.home_score}–{m.away_score}</strong>
+                    <span className="teamline">{m.away_team}<Flag team={m.away_team} /></span>
+                  </div>
                   <span className="small">{m.match_date}{m.shootout ? ` · ${m.shootout_winner ?? "shootout"} won on penalties` : ""}</span>
                 </Link>
               ))}

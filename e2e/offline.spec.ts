@@ -2,8 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("pages already opened keep working with no connection", async ({ page, context }) => {
   test.skip(test.info().project.name === "desktop", "one browser is enough for the offline check");
-  await page.goto("/");
-  await page.getByRole("button", { name: /^Coach/ }).click();
+  await page.goto("/?role=coach");
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -22,9 +21,7 @@ test("pages already opened keep working with no connection", async ({ page, cont
 });
 
 test("save for offline fetches every team page", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /^Analyst/ }).click();
-  await expect(page).toHaveURL(/methods/);
+  await page.goto("/methods/?role=analyst");
   await page.getByRole("button", { name: /Save for offline/ }).click();
   await expect(page.getByText("Saved on this device.")).toBeVisible();
 });

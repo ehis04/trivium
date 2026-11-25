@@ -31,6 +31,20 @@ const matchesFor = (level, tournament) => TEAMS.slice(0, 2).map((_, k) => ({
   level, tournament, match_id: 100 + k, match_date: `2030-06-0${k + 1}`, competition_stage: "Group Stage",
   home_team: TEAMS[k * 2], away_team: TEAMS[k * 2 + 1], home_score: 2, away_score: 1, shootout: false, shootout_winner: "",
 }));
+const MEASURES = [
+  ["contests_share", "Contests won share", "share", "dominance", 0.5, true], ["dominance_ls", "Control while level", "share", "dominance", 0.5, true],
+  ["own_third_retention", "Own-third pass retention", "share", "efficiency", 0.8, true], ["own_third_forward_completion", "Forward passes from the back", "share", "efficiency", 0.7, true],
+  ["progressive_pass_rate", "Progressive pass success", "share", "efficiency", 0.6, true], ["final_third_pass_share", "Final-third pass share", "share", "efficiency", 0.2, true],
+  ["opp_final_third_reach_rate", "Opponent final-third reach", "share", "efficiency", 0.4, false], ["passes_per_possession", "Passes per possession", "x", "style", 4.5, null],
+  ["long_forward_share", "Long forward pass share", "share", "style", 0.1, null], ["high_regain_share", "Press height", "share", "style", 0.4, null], ["ppda", "Passes allowed per defensive action", "x", "style", 10, false],
+  ["np_xg", "Non-penalty xG", "x", "chances", 1.3, true], ["np_xg_against", "Non-penalty xG against", "x", "chances", 1.2, false], ["territory_share_ls", "Territory while level", "share", "territory", 0.5, true],
+  ["def_line_height", "Back line height", "yards", "shape", 38, null], ["def_length", "Team length when defending", "yards", "shape", 25, null], ["def_width", "Team width when defending", "yards", "shape", 40, null],
+  ["att_line_height", "Attacking line height", "yards", "shape", 70, null], ["att_width", "Attacking width", "yards", "shape", 52, null],
+];
+const measuresFor = (i, shape) => MEASURES.filter((m) => shape || m[3] !== "shape").map(([measure, label, unit, group, mean, hib], k) => {
+  const z = ((i * 7 + k * 3) % 9 - 4) / 2.4;
+  return { measure, label, unit, group, value: mean * (1 + z * 0.08), tournament_mean: mean, z, higher_is_better: hib, z_good: z, rank: 1 + ((i + k) % 4), of: 4, definition: `Definition of ${label}.` };
+});
 const teamPage = (level, tournament, team, role) => {
   const i = TEAMS.indexOf(team);
   return {
@@ -44,8 +58,7 @@ const teamPage = (level, tournament, team, role) => {
       fortunate: 0, held_on: 0, outplayed: 0, even: 0 },
     matches: [{ match_id: 100, match_date: "2030-06-01", competition_stage: "Group Stage", opponent: "Bravo", goals_for: 2, goals_against: 1,
       result: 1, actual_points: 3, expected_points: 1.9, overperformance: 1.1, verdict: "earned", margin: 0.8, performance: 0.7 }],
-    measures: [{ measure: "contests_share", label: "Contests won share", unit: "share", group: "dominance", value: 0.55, tournament_mean: 0.5,
-      z: 0.5, higher_is_better: true, z_good: 0.5, rank: 2, of: 4, definition: "Share of contests won." }],
+    measures: measuresFor(i, level === "senior"),
     provenance: { profile: { dominant: "derived" } }, role,
   };
 };
@@ -90,6 +103,16 @@ function route(url, method) {
     measure_quality: [{ family: "senior", measure: "contests_share", role: "dominant", tournaments: 3, r_sb_median: 0.7, share_at_bar: 1, icc_median: 0.3 }],
     measures: [{ measure: "contests_share", label: "Contests won share", unit: "share", higher_is_better: true, table: "team_match", group: "dominance", tier: "both", definition: "Share of contests won." }],
     variant_search: [{ variant: "x" }], profile_axes: [] };
+  m = p.match(/^\/tables\/([^/]+)$/);
+  if (m) {
+    const name = m[1];
+    if (name === "team_tournament_zone") return { name, total: 18, offset: 0, rows: Array.from({ length: 18 }, (_, k) => ({ zone_x: Math.floor(k / 3), zone_y: k % 3, team_actions: 10 + k, opponent_actions: 30 - k })) };
+    if (name === "average_position_group") return { name, total: 6, offset: 0, rows: ["with_ball", "without_ball"].flatMap((st, a) => ["Defender", "Midfielder", "Forward"].map((g, b) => ({ state: st, position_group: g, mean_x_m: 30 + b * 15 + a * -6, mean_y_m: 34 }))) };
+    if (name === "character") return { name, total: 4, offset: 0, rows: TEAMS.map((t, i) => ({ team: t, patience_z: i - 1.5, press_z: 1.5 - i, character: "Mixed · Balanced" })) };
+    if (name === "performance_team_tournament") return { name, total: 4, offset: 0, rows: TEAMS.map((t) => ({ team: t, matches: 3, earned: 1, deserved_more: 0, deserved_better: 1, fortunate: 0, held_on: 1, outplayed: 0, even: 0 })) };
+    if (name === "performance_team_match") return { name, total: 2, offset: 0, rows: [{ match_id: 100, team: "Bravo", verdict: "deserved better" }, { match_id: 101, team: "Charlie", verdict: "fortunate" }] };
+    return { name, total: 0, offset: 0, rows: [] };
+  }
   if (p === "/tables") return [{ name: "character", rows: 4, levels: ["senior"], columns: ["tournament", "team"] }];
   if (p === "/ask/status") return { available: false, reason: "no_key", month: "2030-06", cap_usd: 1, spent_usd: 0, reserved_usd: 0, remaining_usd: 1, calls: 0 };
   return undefined;

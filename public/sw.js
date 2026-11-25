@@ -2,7 +2,7 @@
 const VERSION = "v1";
 const SHELL = `trivium-shell-${VERSION}`;
 const DATA = `trivium-data-${VERSION}`;
-const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/"];
+const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/matchup/", "/pitch/", "/graphs/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/"];
 const PRECACHE = [...PAGES, "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png"];
 
 self.addEventListener("install", (event) => {

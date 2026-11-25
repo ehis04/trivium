@@ -24,8 +24,7 @@ test("JavaScript budget (gzipped)", () => {
 
 test("a team page is interactive quickly on a phone-class CPU", async ({ page }) => {
   test.skip(test.info().project.name === "desktop", "measured on the phone profile");
-  await page.goto("/");
-  await page.getByRole("button", { name: /^Coach/ }).click();
+  await page.goto("/?role=coach");
   const start = Date.now();
   await page.goto("/team/?level=senior&tournament=senior_men_demo2030&team=Alpha");
   await page.getByRole("heading", { name: "Alpha" }).waitFor();

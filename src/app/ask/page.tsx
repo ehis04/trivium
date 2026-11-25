@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import type { AskAnswer } from "@/lib/types";
@@ -17,9 +18,10 @@ const REASONS: Record<string, string> = {
   model_unavailable: "the model could not answer, so the built-in matcher did",
 };
 
-export default function Ask() {
+function Ask() {
   const status = useLoad("status", () => api.askStatus());
-  const [question, setQuestion] = useState("");
+  const initial = useSearchParams().get("q") ?? "";
+  const [question, setQuestion] = useState(initial);
   const [answer, setAnswer] = useState<AskAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +38,14 @@ export default function Ask() {
       setBusy(false);
     }
   };
+  const auto = useRef(false);
+  useEffect(() => {
+    if (!initial || auto.current) return;
+    auto.current = true;
+    const t = setTimeout(() => void submit(initial), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
   const columns = answer?.table?.length ? Object.keys(answer.table[0]) : [];
   return (
     <div className="page">
@@ -85,4 +95,8 @@ export default function Ask() {
       </p>
     </div>
   );
+}
+
+export default function Page() {
+  return <Suspense fallback={<div className="page"><p role="status" className="small">Loading…</p></div>}><Ask /></Suspense>;
 }

@@ -65,5 +65,7 @@ export const api = {
     if (!response.ok) throw new ApiError(response.status, "The question could not be answered.");
     return (await response.json()) as AskAnswer;
   },
+  table: (name: string, params: { level?: Level; tournament?: string; team?: string; limit?: number }) =>
+    get<{ name: string; total: number; rows: Array<Record<string, number | string | boolean | null>> }>(`/tables/${encodeURIComponent(name)}${q(params)}`),
   tableUrl: (name: string, format: "csv" | "json" = "csv") => `${API_URL}/tables/${encodeURIComponent(name)}${q({ format })}`,
 };

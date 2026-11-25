@@ -26,7 +26,8 @@ export default function Tournaments() {
               <div className="grid two">
                 {rows.map((r) => (
                   <Link key={r.tournament} className="card" href={`/teams/?level=${r.level}&tournament=${encodeURIComponent(r.tournament)}`}>
-                    <strong>{r.label}</strong>
+                    <span className={`chip ${r.level === "u17" ? "purple" : ""}`} style={{ alignSelf: "flex-start" }}>{r.level === "u17" ? "U-17" : "Senior"}</span>
+                    <strong style={{ fontSize: "1.1rem" }}>{r.label}</strong>
                     <span className="small">{r.teams} teams · {r.matches} matches{r.first_match ? ` · ${r.first_match.slice(0, 4)}` : ""}</span>
                   </Link>
                 ))}
