@@ -55,7 +55,7 @@ def senior_team_match(events: pd.DataFrame, matches: pd.DataFrame) -> pd.DataFra
     df, _ = tables.build_team_match(events, matches)
 
     reg = load_measures()
-    reg_team_match = reg[reg["table"] == "team_match"]
+    reg_team_match = reg[reg["table"].isin(["team_match", "senior_team_match"])]
     reg_cols = reg_team_match["column"].dropna().unique().tolist()
     reg_measures = reg_team_match["measure"].dropna().unique().tolist()
 
@@ -294,6 +294,9 @@ def run_senior_signifiers(
         results = {t: ex.load_results(paths[t]) for t in ("men", "women")}
 
     tm = senior_team_match(events, matches)
+    if table_exists(cfg, "senior_shape_team_match"):
+        shape = read_table(cfg, "senior_shape_team_match")
+        tm = tm.merge(shape, on=["tournament", "match_id", "team_id"], how="left")
     op = senior_expectation(matches, results)
     sig = senior_signifiers(tm, op, matches, n_boot=n_boot, seed=seed)
     checks = checks_senior_signifiers(sig)

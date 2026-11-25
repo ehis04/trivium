@@ -10,7 +10,7 @@ Character = "<build-up> · <press>".
 Instructions (what to do against a team) come only from measures that repeat from match to match
 (split-half 0.5 or more in most tournaments, models/reliability and the creation tests), so advice is never
 based on noise: level-score dominance, own-third pass retention, progressive pass success, final-third pass share, defensive work per point of dominance, passes per possession, long forward pass share,
-progressive pass share and high regain share. A rule fires when the team is at least 0.75 standard deviations
+progressive pass share, high regain share, back line height and attacking width (the shape measures, senior tournaments with 360 data). A rule fires when the team is at least 0.75 standard deviations
 from the tournament average; the three strongest signals, one per topic, are kept. Each instruction names the
 team's value and the tournament average.
 
@@ -35,7 +35,8 @@ INSTRUCTION_COLUMNS = ["tournament", "team", "rank", "topic", "instruction", "me
 # measure -> (label, format kind)
 FORMAT = {"own_third_forward_completion": "pct", "opp_final_third_reach_rate": "pct", "own_third_retention": "pct", "progressive_pass_rate": "pct", "final_third_pass_share": "pct",
           "dominance_ls": "pct", "defensive_work_per_dominance": "num", "passes_per_possession": "num",
-          "long_forward_share": "pct", "progressive_pass_share": "pct", "high_regain_share": "pct"}
+          "long_forward_share": "pct", "progressive_pass_share": "pct", "high_regain_share": "pct",
+          "def_line_height": "yards", "att_width": "yards"}
 
 # (measure, direction, topic, template). direction +1 fires when high, -1 when low.
 RULES = [
@@ -75,6 +76,14 @@ RULES = [
      "Expect long balls: {v} of their passes gain 30 yards or more (average {m}). Keep the back line compact and win second balls."),
     ("progressive_pass_share", +1, "style",
      "They play vertically: {v} of passes gain 10 yards or more (average {m}). Press the first receiver to slow them down."),
+    ("def_line_height", +1, "shape",
+     "They defend with a high line: the back line stands {v} from its own goal (average {m}). Play in behind with early balls over the top."),
+    ("def_line_height", -1, "shape",
+     "They defend deep: the back line stands only {v} from its own goal (average {m}). Do not play in behind; use shots from distance and movement between the lines."),
+    ("att_width", +1, "shape",
+     "They attack wide: their players spread {v} across the pitch (average {m}). Shift as a unit and protect the half-spaces."),
+    ("att_width", -1, "shape",
+     "They attack narrow: their players spread only {v} across the pitch (average {m}). Stay compact centrally and force them wide."),
     ("high_regain_share", +1, "press",
      "Beat their press with a long option or quick third-man passes: {v} of their regains come in your half (average {m})."),
     ("high_regain_share", -1, "press",

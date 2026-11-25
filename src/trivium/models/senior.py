@@ -179,6 +179,10 @@ def run(cfg: Config) -> None:
 
     if not (table_exists(cfg, "senior_events") and table_exists(cfg, "senior_matches")):
         open_data.run(cfg)
+    from trivium.ingest import three_sixty
+
+    if not table_exists(cfg, "senior_shape_team_match"):
+        three_sixty.run(cfg)
     run_senior_signifiers(cfg, results=results)
     from trivium.ingest import senior_reports
 

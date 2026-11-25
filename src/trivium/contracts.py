@@ -215,6 +215,8 @@ def measure_coverage(cfg: Config) -> pd.DataFrame:
         if reg.table not in cache:
             cache[reg.table] = read_table(cfg, reg.table) if table_exists(cfg, reg.table) else None
         table = cache[reg.table]
+        if table is None and reg.table.startswith("senior_"):
+            continue                      # senior-only measures have no row until the senior tables are built
         for tournament in (MEN if reg.tier == "men" else BOTH):
             present = table is not None and reg.column in table.columns
             share = 0.0

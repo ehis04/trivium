@@ -30,6 +30,9 @@ ROLES = {
     "progressive_pass_share": "character", "high_regain_share": "character (press)", "ppda": "character (press)",
     "conversion": "earlier efficient part", "security": "earlier efficient part",
     "dominance": "whole-match dominance (earlier dominant)",
+    "def_line_height": "shape (defending)", "def_length": "shape (defending)", "def_width": "shape (defending)",
+    "closing_distance": "shape (defending)", "att_line_height": "shape (attacking)", "att_width": "shape (attacking)",
+    "space_on_ball": "shape (attacking)",
 }
 COLUMNS = ["family", "measure", "role", "tournaments", "r_sb_median", "share_at_bar", "icc_median"]
 
