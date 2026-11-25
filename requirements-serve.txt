@@ -1,0 +1,12 @@
+# What the API container needs at run time (no tracking, modelling, PDF or Streamlit libraries).
+fastapi>=0.110
+uvicorn>=0.29
+pandas>=2.1
+numpy>=1.26
+pyarrow>=14
+orjson>=3.9
+plotly>=5.18
+rapidfuzz>=3.5
+pyyaml>=6.0
+anthropic>=0.40
+google-cloud-firestore>=2.16

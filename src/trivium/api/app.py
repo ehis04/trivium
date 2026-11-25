@@ -23,9 +23,15 @@ from trivium.api.ratelimit import RateLimiter
 from trivium.api.roles import DEFAULT_ROLE, ROLES, role_view
 from trivium.api.settings import MAX_PAGE, Settings
 from trivium.api.spend import LedgerUnavailable, SpendLedger
+from trivium.api.spend_remote import DocumentLedger, FirestoreStore
 
 log = logging.getLogger("trivium.api")
 CACHE = "public, max-age=300"
+
+
+class ClientError(BaseModel):
+    message: str = Field("", max_length=300)
+    where: str = Field("", max_length=60)
 
 
 class AskBody(BaseModel):
@@ -34,11 +40,21 @@ class AskBody(BaseModel):
     context: dict[str, str] | None = None
 
 
+def make_ledger(settings: Settings) -> Any:
+    """The spend ledger the settings ask for: a SQLite file, or Firestore when the host's disk is wiped on restart."""
+    if settings.ledger == "firestore":
+        try:
+            return DocumentLedger(FirestoreStore(settings.ledger_collection), settings.ask_cap_usd)
+        except Exception as exc:
+            raise LedgerUnavailable(f"firestore ledger cannot be opened: {type(exc).__name__}") from exc
+    return SpendLedger(settings.spend_db, settings.ask_cap_usd)
+
+
 def create_app(settings: Settings | None = None, client: Any = None, limiter: RateLimiter | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     bundle = Bundle(settings.bundle_dir)
     try:
-        ledger: SpendLedger | None = SpendLedger(settings.spend_db, settings.ask_cap_usd)
+        ledger: Any = make_ledger(settings)
     except LedgerUnavailable as exc:
         log.warning("Ask spend ledger unavailable, the model is disabled: %s", exc)
         ledger = None
@@ -159,6 +175,12 @@ def create_app(settings: Settings | None = None, client: Any = None, limiter: Ra
                             headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
         return {"name": name, "total": total, "offset": offset, "provenance": bundle.provenance(name),
                 "rows": records(page)}
+
+    @app.post("/client-error", status_code=204)
+    def client_error(body: ClientError) -> Response:
+        # an error seen in the web app, for the log alert; the text is cut short, and no address or page query is kept
+        log.warning("client_error where=%s message=%s", body.where.replace("\n", " ")[:60], body.message.replace("\n", " ")[:300])
+        return Response(status_code=204)
 
     @app.get("/ask/status")
     def ask_status() -> dict[str, Any]:

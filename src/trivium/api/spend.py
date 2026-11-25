@@ -80,7 +80,7 @@ def worst_case_micro(model: str, input_tokens: int, max_output_tokens: int) -> i
 
 @dataclass(frozen=True)
 class Reservation:
-    id: int
+    id: int | str
     month: str
     micro: int
 

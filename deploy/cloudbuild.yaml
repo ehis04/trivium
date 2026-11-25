@@ -1,0 +1,7 @@
+# Builds the API image with the public bundle baked in (deploy/bundle must hold the output of `trivium export`).
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: ["build", "--build-arg", "BUNDLE=deploy/bundle", "-t", "${_IMAGE}", "."]
+images: ["${_IMAGE}"]
+substitutions:
+  _IMAGE: europe-west1-docker.pkg.dev/PROJECT/trivium/api:latest

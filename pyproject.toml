@@ -30,6 +30,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8", "kaleido>=1.0", "fastapi>=0.110", "uvicorn>=0.29"]
 api = ["fastapi>=0.110", "uvicorn>=0.29"]
+serve = ["google-cloud-firestore>=2.16"]
 figures = ["kaleido>=1.0"]
 
 [project.scripts]

@@ -14,3 +14,4 @@ notebooks
 **/*.xlsx
 **/*.zip
 **/*.jsonl
+!deploy/bundle/*.parquet

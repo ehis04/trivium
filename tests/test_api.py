@@ -300,3 +300,15 @@ def test_ask_tables_never_carry_person_columns() -> None:
     res = SimpleNamespace(table=pd.DataFrame({"team": ["A"], "player_id": [1], "jersey_number": [9], "match_id": [5], "score": [0.5]}))
     out = ask_module.AskService._table(SimpleNamespace(result=res))
     assert set(out[0]) == {"team", "match_id", "score"}
+
+
+def test_client_error_is_logged_without_an_address(bundle_dir, tmp_path, caplog) -> None:
+    import logging
+
+    client, _ = make_client(bundle_dir, tmp_path)
+    with caplog.at_level(logging.WARNING, logger="trivium.api"):
+        r = client.post("/client-error", json={"message": "boom\nsecond line", "where": "team"})
+    assert r.status_code == 204
+    text = " ".join(rec.getMessage() for rec in caplog.records)
+    assert "client_error where=team message=boom second line" in text and "testclient" not in text
+    assert client.post("/client-error", json={"message": "x" * 301}).status_code == 422

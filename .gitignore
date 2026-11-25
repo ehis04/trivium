@@ -50,3 +50,6 @@ docs/p2_tools*
 CLAUDE.md
 docs/build_context*.txt
 *.pptx
+
+# bundle copied in for image builds
+/deploy/bundle/
