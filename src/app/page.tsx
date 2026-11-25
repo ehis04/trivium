@@ -1,69 +1,40 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { FALLBACK_ROLES } from "@/lib/roles";
+import { useRole } from "@/lib/role-context";
+import type { RoleKey } from "@/lib/types";
 
 export default function Home() {
+  const { setRole } = useRole();
+  const router = useRouter();
+  const choose = (role: RoleKey, landing: string) => {
+    setRole(role);
+    router.push(`${landing}/`);
+  };
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="page">
+      <div className="stack">
+        <p className="eyebrow">Tactical profiles</p>
+        <h1>How teams play, and what to do about it</h1>
+        <p className="lede">
+          Every national team gets a profile of how it controls games, builds and creates, and defends at a cost. Pick how
+          you want to read it. You can change this any time at the top of the page.
+        </p>
+      </div>
+      <div className="grid two">
+        {FALLBACK_ROLES.map((r) => (
+          <button key={r.role} className="card" style={{ textAlign: "left", cursor: "pointer", font: "inherit" }}
+                  onClick={() => choose(r.role, r.landing)}>
+            <h2>{r.label}</h2>
+            <span className="small">For {r.audience}.</span>
+            <span className="chip">{r.headline}</span>
+          </button>
+        ))}
+      </div>
+      <p className="footer">
+        Profiles describe how a team plays, not who will win. All figures are for teams and tournaments; no player is shown.
+      </p>
     </div>
   );
 }

@@ -1,0 +1,57 @@
+import type {
+  AskAnswer, AskStatus, ComparePage, Level, MatchPage, Methods, Overview, RoleKey, RoleView, TableInfo, TeamPage,
+  TeamRow, TournamentRow,
+} from "./types";
+
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, { signal, headers: { Accept: "application/json" } });
+  if (!response.ok) throw new ApiError(response.status, `The data service answered ${response.status}.`);
+  return (await response.json()) as T;
+}
+
+const q = (params: Record<string, string | number | undefined>) => {
+  const s = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") s.set(k, String(v));
+  const text = s.toString();
+  return text ? `?${text}` : "";
+};
+
+export const api = {
+  roles: () => get<RoleView[]>("/roles"),
+  role: (role: RoleKey) => get<RoleView>(`/roles/${role}`),
+  tournaments: () => get<TournamentRow[]>("/tournaments"),
+  overview: () => get<Overview>("/overview"),
+  teams: (level?: Level, tournament?: string) => get<TeamRow[]>(`/teams${q({ level, tournament })}`),
+  team: (level: Level, tournament: string, team: string, role: RoleKey) =>
+    get<TeamPage>(`/teams/${level}/${encodeURIComponent(tournament)}/${encodeURIComponent(team)}${q({ role })}`),
+  matches: (level?: Level, tournament?: string, team?: string) =>
+    get<Array<{ level: Level; tournament: string; match_id: number; match_date: string; competition_stage: string;
+      home_team: string; away_team: string; home_score: number; away_score: number; shootout: boolean; shootout_winner: string | null }>>(
+      `/matches${q({ level, tournament, team })}`),
+  match: (level: Level, tournament: string, id: number) =>
+    get<MatchPage>(`/matches/${level}/${encodeURIComponent(tournament)}/${id}`),
+  compare: (level: Level, tournament: string, a: string, b: string, role: RoleKey) =>
+    get<ComparePage>(`/compare${q({ level, tournament, team_a: a, team_b: b, role })}`),
+  methods: () => get<Methods>("/methods"),
+  tables: () => get<TableInfo[]>("/tables"),
+  askStatus: () => get<AskStatus>("/ask/status"),
+  ask: async (question: string): Promise<AskAnswer> => {
+    const response = await fetch(`${API_URL}/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    });
+    if (response.status === 429) throw new ApiError(429, "Too many questions just now. Try again in a minute.");
+    if (!response.ok) throw new ApiError(response.status, "The question could not be answered.");
+    return (await response.json()) as AskAnswer;
+  },
+  tableUrl: (name: string, format: "csv" | "json" = "csv") => `${API_URL}/tables/${encodeURIComponent(name)}${q({ format })}`,
+};

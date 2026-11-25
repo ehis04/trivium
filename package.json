@@ -6,15 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:test": "NEXT_PUBLIC_API_URL=http://localhost:4010 next build",
+    "e2e": "npm run build:test && playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.4.6",
+    "plotly.js-basic-dist-min": "^4.3.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^20",
+    "@types/plotly.js-basic-dist-min": "^2.12.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

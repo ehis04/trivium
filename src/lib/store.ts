@@ -1,0 +1,29 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+const listeners = new Set<() => void>();
+
+function subscribe(callback: () => void): () => void {
+  listeners.add(callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    listeners.delete(callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+/** The saved text under a key (null when none). Server render and first hydration see null. */
+export function useStored(key: string): string | null {
+  return useSyncExternalStore(subscribe, () => window.localStorage.getItem(key), () => null);
+}
+
+export function writeStored(key: string, value: string): void {
+  window.localStorage.setItem(key, value);
+  listeners.forEach((l) => l());
+}
+
+/** False while rendering on the server and during hydration, true afterwards. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(() => () => undefined, () => true, () => false);
+}
