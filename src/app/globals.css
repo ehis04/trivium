@@ -96,7 +96,7 @@ h3 { font-size: 1.12rem; font-weight: 700; }
 .app { min-height: 100vh; }
 .frame { display: grid; grid-template-columns: minmax(0, 1fr); }
 .browser { display: none; }
-main { min-width: 0; width: 100%; }
+main { min-width: 0; width: 100%; min-height: 100vh; } /* keeps the footer below the screen while a page loads */
 @media (min-width: 1024px) {
   .primary { display: flex; }
   .topbar { padding: 0 20px; }
@@ -105,7 +105,8 @@ main { min-width: 0; width: 100%; }
 @media (min-width: 1200px) {
   .frame { grid-template-columns: var(--side-w) minmax(0, 1fr); }
   .app[data-rail="closed"] .frame { grid-template-columns: 68px minmax(0, 1fr); }
-  .browser { display: flex; flex-direction: column; gap: 10px; position: sticky; top: var(--top-h); height: calc(100vh - var(--top-h)); padding: var(--gap) 0 var(--gap) var(--gap); min-height: 0; }
+  .frame > main { grid-column: 2; grid-row: 1; } /* the content keeps its place while the team panel loads */
+  .browser { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 10px; position: sticky; top: var(--top-h); height: calc(100vh - var(--top-h)); padding: var(--gap) 0 var(--gap) var(--gap); min-height: 0; }
 }
 .browser-panel { background: var(--panel); border-radius: var(--r); display: flex; flex-direction: column; min-height: 0; overflow: hidden; flex: 1; }
 .browser-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; }
