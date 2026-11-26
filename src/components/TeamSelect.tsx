@@ -19,7 +19,7 @@ export function TeamSelect({ level, tournaments, value, onChange, label, accent 
   const names = (teams.data ?? []).map((t) => t.team).sort();
   const team = names.includes(value.team) ? value.team : names[0] ?? value.team;
   return (
-    <div className="stack" style={{ gap: 6, borderTop: `4px solid ${accent === "b" ? "#0b0b0b" : "#1f5c3b"}`, paddingTop: 10 }}>
+    <div className="stack" style={{ gap: 6, borderTop: `4px solid ${accent === "b" ? "#f3f6f4" : "#35b877"}`, paddingTop: 10 }}>
       <div className="row" style={{ flexWrap: "nowrap" }}><Flag team={team} size="lg" /><div><div className="eyebrow">{label}</div><strong style={{ fontSize: "1.05rem" }}>{team || "Choose a team"}</strong></div></div>
       <label className="visually-hidden" htmlFor={`${id}-t`}>{label} tournament</label>
       <select id={`${id}-t`} className="field" value={value.tournament} onChange={(e) => onChange({ tournament: e.target.value, team: "" })}>

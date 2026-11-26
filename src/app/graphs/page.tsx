@@ -122,7 +122,7 @@ function Graphs() {
               <Segmented label="Columns" value={setName} options={Object.keys(TABLE_SETS).filter((k) => TABLE_SETS[k].some(has)).map((k) => [k, k])} onChange={setSetName} />
               <button className="btn secondary" onClick={() => downloadCsv(`trivium-${picked.tournament}-${setName.toLowerCase()}`, tableRows.map((t: TeamStat) => Object.fromEntries([["team", t.team], ...columns.map((c) => [c, t.values[c]])])))}>Download CSV</button>
             </div>
-            <p className="small">Green is above the tournament average, black below. Click a column to sort and a team to open it.</p>
+            <p className="small">Green is above the tournament average, grey below. Click a column to sort and a team to open it.</p>
             <div className="table-wrap" tabIndex={0} role="region" aria-label="Heat table of teams" style={{ maxHeight: "75vh" }}>
               <table>
                 <thead><tr><th aria-sort={sort.key === "team" ? (sort.down ? "descending" : "ascending") : undefined}><button onClick={() => sortBy("team")}>Team</button></th>
@@ -176,7 +176,7 @@ function Spread({ level, measure, onMeasure, highlight }: { level: Level; measur
   return (
     <section className="section" aria-label="Across tournaments">
       <div className="toolbar"><MeasureSelect label="Measure" measures={usable} value={measure} onChange={onMeasure} /></div>
-      <p className="lede" style={{ fontSize: "0.95rem" }}>{m?.definition} The black line marks each tournament&apos;s average.</p>
+      <p className="lede" style={{ fontSize: "0.95rem" }}>{m?.definition} The white line marks each tournament&apos;s average.</p>
       <LoadState loading={rows.loading} error={rows.error}>
         <Strip summary={`${m?.label} in every tournament`} format={(v) => format(m, v)} highlight={highlight}
                rows={(rows.data ?? []).map(({ t, rows: r }) => ({ id: t.tournament, label: t.label, points: r.filter((x) => typeof x[measure] === "number").map((x) => ({ id: String(x.team), label: String(x.team), value: x[measure] as number })) })).filter((r) => r.points.length)} />

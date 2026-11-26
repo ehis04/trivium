@@ -1,9 +1,9 @@
 /* Trivium service worker: keeps the app shell and every JSON answer the app has read, so it works with no connection. */
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `trivium-shell-${VERSION}`;
 const DATA = `trivium-data-${VERSION}`;
-const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/matchup/", "/pitch/", "/graphs/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/"];
-const PRECACHE = [...PAGES, "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png"];
+const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/matchup/", "/pitch/", "/graphs/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/", "/credits/"];
+const PRECACHE = [...PAGES, "/offline.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/photos/hero.webp", "/photos/pitch.webp", "/photos/crowd.webp"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

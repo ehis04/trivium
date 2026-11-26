@@ -6,7 +6,7 @@ import { H, Marker, Markings, W, YD, spread } from "./PitchBoard";
 export interface Shape { att_line_height: number | null; att_width: number | null; def_line_height: number | null; def_length: number | null; def_width: number | null }
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** One team, both phases, attacking right: green is its shape with the ball, black without it. A dashed outline marks the tournament average. */
+/** One team, both phases, attacking right: green is its shape with the ball, white without it. A dashed outline marks the tournament average. */
 export function TeamPitch({ shape, average, show, label, mini }: { shape: Shape; average?: Shape | null; show: { with: boolean; without: boolean; average: boolean }; label: string; mini?: boolean }) {
   const draw = (s: Shape, ghost: boolean) => {
     const has = s.att_line_height !== null && s.att_width !== null && s.def_line_height !== null && s.def_length !== null && s.def_width !== null;
@@ -52,7 +52,7 @@ export function ZonePitch({ grid, label, format, mini }: { grid: Array<Array<num
         return (
           <g key={`${x}-${y}`}>
             <rect className="mv" x={(x * W) / 6} y={(y * H) / 3} width={W / 6} height={H / 3} fill={FOREST} opacity={0.04 + 0.82 * t} stroke="#fff" strokeWidth="0.4" />
-            {!mini && v !== null && <text x={(x * W) / 6 + W / 12} y={(y * H) / 3 + H / 6 + 1.4} textAnchor="middle" fontSize="3.6" fontWeight="800" fill={t > 0.5 ? "#fff" : "#0b0b0b"}>{format(v)}</text>}
+            {!mini && v !== null && <text x={(x * W) / 6 + W / 12} y={(y * H) / 3 + H / 6 + 1.4} textAnchor="middle" fontSize="3.6" fontWeight="800" fill="#ffffff">{format(v)}</text>}
           </g>
         );
       }))}

@@ -108,7 +108,7 @@ function PitchStudio() {
             ) : (
               <p className="banner">Shape data is not available for this tournament. Choose a men&apos;s or women&apos;s tournament from 2020 to 2025 with camera-frame data, such as World Cup 2022.</p>
             )}
-            <p className="small">{level === "u17" ? `${ZONE_METRICS.find((z) => z[0] === metric)![2]} The team attacks to the right.` : "Green circles: the four most advanced players with the ball. Black squares: the back line without it. Grey dashes: the tournament average."}</p>
+            <p className="small">{level === "u17" ? `${ZONE_METRICS.find((z) => z[0] === metric)![2]} The team attacks to the right.` : "Green circles: the four most advanced players with the ball. White squares: the back line without it. Grey dashes: the tournament average."}</p>
             {current && <Link className="more" href={matchLink(level, tid, current.game.match_id)}>Open the match →</Link>}
           </div>
           <div className="cell">

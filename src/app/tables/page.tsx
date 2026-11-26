@@ -46,7 +46,7 @@ export default function Tables() {
           <nav className="cell soft" aria-label="Choose a table" style={{ gap: 0, maxHeight: "80vh", overflow: "auto" }} tabIndex={0}>
             {(tables.data ?? []).map((t) => (
               <button key={t.name} onClick={() => choose(t.name)} aria-current={info?.name === t.name}
-                      style={{ display: "flex", justifyContent: "space-between", gap: 8, minHeight: 44, alignItems: "center", border: 0, borderBottom: "1px solid var(--line)", padding: "0 8px", cursor: "pointer", textAlign: "left", background: info?.name === t.name ? "var(--ink)" : "transparent", color: info?.name === t.name ? "#fff" : "var(--ink)" }}>
+                      style={{ display: "flex", justifyContent: "space-between", gap: 8, minHeight: 44, alignItems: "center", border: 0, borderBottom: "1px solid var(--line)", padding: "0 8px", cursor: "pointer", textAlign: "left", background: info?.name === t.name ? "var(--forest-fill)" : "transparent", color: "var(--ink)", borderRadius: 8 }}>
                 <span style={{ textTransform: "capitalize", fontWeight: 600 }}>{t.name.replaceAll("_", " ")}</span><span className="num" style={{ fontSize: "0.78rem" }}>{t.rows}</span>
               </button>
             ))}

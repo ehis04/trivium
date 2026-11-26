@@ -83,7 +83,7 @@ function Match() {
         {d && (
           <>
             <header className="masthead dark">
-              <Link href={`/matches/?level=${level}&tournament=${tournament}`} style={{ color: "#fff" }}>‹ Matches</Link>
+              <Link href={`/matches/?level=${level}&tournament=${tournament}`} >‹ Matches</Link>
               <p className="eyebrow">{d.match.competition_stage} · {d.match.match_date}</p>
               <h1 className="visually-hidden">{d.match.home_team} {d.match.home_score}–{d.match.away_score} {d.match.away_team}</h1>
               <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 16, alignItems: "center" }}>
@@ -121,7 +121,7 @@ function Match() {
                     <p className="eyebrow">In the context of the tournament</p><h2>{meta?.label}</h2><p className="small">{meta?.definition}</p>
                     <Strip summary={`${meta?.label} in every match of the tournament`} format={(x) => format(meta, x)} highlight={new Set(names)}
                            rows={[{ id: "all", label: "Every match", points: (rows.data ?? []).filter((r) => num(r, focusKey) !== null).map((r) => ({ id: `${r.match_id}-${r.team}`, label: Number(r.match_id) === id ? String(r.team) : `${r.team} v ${r.opponent}`, value: num(r, focusKey)! })) }]} />
-                    <p className="small">Black dots are the two teams in this match.</p>
+                    <p className="small">White dots are the two teams in this match.</p>
                   </>
                 )}
               </div>
@@ -129,7 +129,7 @@ function Match() {
             {hasShapes && (
               <section aria-label="Shapes in this match">
                 <div className="section tight"><p className="eyebrow">Shape in this match</p><h2>Where each side stood</h2></div>
-                <div className="sheet c2">{names.map((n, k) => <div key={n} className="cell"><span className="teamline"><Flag team={n} />{n}</span><TeamPitch shape={shapeOf(mine[k])} show={{ with: true, without: true, average: false }} label={`${n} shape in this match`} /><p className="small">Attacking to the right. Green: with the ball. Black: without it.</p></div>)}</div>
+                <div className="sheet c2">{names.map((n, k) => <div key={n} className="cell"><span className="teamline"><Flag team={n} />{n}</span><TeamPitch shape={shapeOf(mine[k])} show={{ with: true, without: true, average: false }} label={`${n} shape in this match`} /><p className="small">Attacking to the right. Green: with the ball. White: without it.</p></div>)}</div>
               </section>
             )}
             {level === "u17" && matchZones.length > 0 && (

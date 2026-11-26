@@ -23,12 +23,12 @@ export function Timeline({ steps, average, format, selected, onSelect, summary, 
       <svg height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={summary}>
         {ticks(lo - pad, hi + pad, 4).map((t) => (<g key={t}><line className="grid-line" x1={m.l} x2={width - m.r} y1={sy(t)} y2={sy(t)} /><text className="tick" x={m.l - 8} y={sy(t) + 4} textAnchor="end">{format(t)}</text></g>))}
         {average !== null && (<g><line className="mean-line" x1={m.l} x2={width - m.r} y1={sy(average)} y2={sy(average)} /><text className="quad" x={width - m.r} y={sy(average) - 6} textAnchor="end">average</text></g>)}
-        <path d={path} fill="none" stroke="#1f5c3b" strokeWidth="2" />
+        <path d={path} fill="none" stroke="#35b877" strokeWidth="2" />
         {pts.map((p) => (
           <g key={p.id} className="pt" tabIndex={0} role="button" aria-pressed={selected === p.id} aria-label={`${p.label}: ${p.text}`}
              onClick={() => onSelect?.(p.id)} onKeyDown={(e) => { if (e.key === "Enter") onSelect?.(p.id); }}>
-            <rect x={p.x - band / 2} y={m.t} width={band} height={h + m.b} fill={selected === p.id ? "#1f5c3b" : "transparent"} opacity="0.08" />
-            {p.value !== null && <circle cx={p.x} cy={sy(p.value)} r={selected === p.id ? 8 : 5.5} fill={selected === p.id ? "#0b0b0b" : "#1f5c3b"} stroke="#fff" strokeWidth="2" />}
+            <rect x={p.x - band / 2} y={m.t} width={band} height={h + m.b} fill={selected === p.id ? "#35b877" : "transparent"} opacity="0.12" />
+            {p.value !== null && <circle cx={p.x} cy={sy(p.value)} r={selected === p.id ? 8 : 5.5} fill={selected === p.id ? "#f3f6f4" : "#35b877"} stroke="#131816" strokeWidth="2" />}
             {p.value !== null && <text className="lbl" x={p.x} y={sy(p.value) - 12} textAnchor="middle">{p.text}</text>}
             <text className="tick" x={p.x} y={height - 22} textAnchor="middle">{band < 64 ? p.label.slice(0, 3).toUpperCase() : p.label.slice(0, 12)}</text>
             {p.sub && <text className="tick" x={p.x} y={height - 8} textAnchor="middle">{p.sub}</text>}

@@ -137,7 +137,7 @@ function Profile(ctx: Ctx) {
       <div className="sheet main-side">
         <div className="cell" style={{ alignItems: "center" }}>
           <p className="eyebrow">The three scores</p>
-          <Radar size={340} series={[{ name: page.team, color: "#1f5c3b", scores }]} />
+          <Radar size={340} series={[{ name: page.team, color: "#35b877", scores }]} />
           <label className="row"><input type="checkbox" checked={adjusted} onChange={(e) => setAdjusted(e.target.checked)} /> Adjust for team strength</label>
           <p className="small" style={{ textAlign: "center" }}>{adjusted ? p.profile_adjusted : p.profile}{technical && `. Standard deviations from the tournament mean; rating ${num(p.elo, 0)}.`}</p>
           <Provenance kind={page.provenance?.profile?.dominant} />
@@ -276,9 +276,9 @@ function Team() {
         {page.data && ctx && (
           <>
             <header className="masthead dark">
-              <div className="row between"><Link href="/teams/" style={{ color: "#fff" }}>‹ Teams</Link>
+              <div className="row between"><Link href="/teams/">‹ Teams</Link>
                 <div className="row"><label htmlFor="switch" className="small" style={{ color: "#bdbdb7" }}>Switch team</label>
-                  <select id="switch" className="field" style={{ width: 200, background: "#141414", color: "#fff", borderColor: "#444" }} value={team} onChange={(e) => set({ team: e.target.value })}>{(names.length ? names : [team]).map((n) => <option key={n}>{n}</option>)}</select></div></div>
+                  <select id="switch" className="field" style={{ width: 200 }} value={team} onChange={(e) => set({ team: e.target.value })}>{(names.length ? names : [team]).map((n) => <option key={n}>{n}</option>)}</select></div></div>
               <div className="row" style={{ gap: 20, flexWrap: "nowrap" }}>
                 <Flag team={page.data.team} size="xl" />
                 <div className="stack" style={{ gap: 4, minWidth: 0 }}>

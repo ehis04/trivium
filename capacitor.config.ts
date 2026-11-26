@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "app.trivium.profiles",
   appName: "Trivium",
   webDir: "out",
-  backgroundColor: "#ffffff",
+  backgroundColor: "#090b0a",
   server: { androidScheme: "https", iosScheme: "capacitor" },
   ios: { contentInset: "automatic", limitsNavigationsToAppBoundDomains: false },
   plugins: {

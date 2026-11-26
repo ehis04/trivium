@@ -194,7 +194,7 @@ export function MatchupExplorer() {
                 <span className="teamline">{both.b.team}<Flag team={both.b.team} size="lg" /></span>
               </div>
               <div style={{ display: "grid", placeItems: "center" }}>
-                <Radar size={240} series={[both.a, both.b].map((t, i) => ({ name: t.team, color: i ? "#0b0b0b" : "#1f5c3b", scores: { dominant: t.page.profile.dominant, efficient: t.page.profile.efficient, resourceful: t.page.profile.resourceful } }))} />
+                <Radar size={240} series={[both.a, both.b].map((t, i) => ({ name: t.team, color: i ? "#f3f6f4" : "#35b877", scores: { dominant: t.page.profile.dominant, efficient: t.page.profile.efficient, resourceful: t.page.profile.resourceful } }))} />
               </div>
               {SCORE_ORDER.map((k) => <Tug key={k} label={SCORE_TITLES[k]} a={percentile(both.a.page.profile[k])} b={percentile(both.b.page.profile[k])} />)}
               <div>

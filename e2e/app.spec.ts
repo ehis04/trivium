@@ -20,8 +20,14 @@ async function setRole(page: Page, role: string) {
 }
 
 async function goTo(page: Page, label: string) {
-  const scope = isDesktop(page) ? page.locator(".rail") : page.getByRole("navigation", { name: "Main" });
-  await scope.getByRole("link", { name: new RegExp(`^${label}`) }).first().click();
+  if (!isDesktop(page)) {
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: new RegExp(`^${label}`) }).first().click();
+    return;
+  }
+  const primary = page.getByRole("navigation", { name: "Primary" });
+  const menu = ["Matchup lab", "Pitch view", "Graphs", "Ask"].includes(label) ? "Tools" : ["Methods", "Tables"].includes(label) ? "Learn" : null;
+  if (menu) await primary.getByRole("button", { name: menu }).click();
+  await primary.getByRole("link", { name: new RegExp(`^${label}`) }).first().click();
 }
 
 test.describe("home", () => {
@@ -98,17 +104,29 @@ test.describe("navigation", () => {
   });
 });
 
-test("the sidebar folds away and stays folded", async ({ page }) => {
-  test.skip(!isDesktop(page), "desktop only");
+test("the team panel finds a team, folds away and stays folded", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1200, "wide screens only");
   await page.goto("/");
-  const width = async () => (await page.locator(".rail").boundingBox())!.width;
+  const panel = page.getByRole("complementary", { name: "Team browser" });
+  await panel.getByLabel("Find in the team panel").fill("del");
+  await panel.getByRole("link", { name: "Delta" }).click();
+  await expect(page.getByRole("heading", { name: "Delta" })).toBeVisible();
+  const width = async () => (await panel.boundingBox())!.width;
   const open = await width();
-  await page.getByRole("button", { name: "Fold the sidebar" }).click();
+  await panel.getByRole("button", { name: "Fold the team panel" }).click();
   await expect.poll(width).toBeLessThan(open / 2);
   await page.reload();
   await expect(page.locator(".app")).toHaveAttribute("data-rail", "closed");
-  await page.getByRole("button", { name: "Open the sidebar" }).click();
+  await panel.getByRole("button", { name: "Open the team panel" }).click();
   await expect.poll(width).toBe(open);
+});
+
+test("the results strip changes tournament and opens a match", async ({ page }) => {
+  await page.goto("/");
+  const strip = page.getByRole("region", { name: "Results" });
+  await strip.getByLabel("Results from").selectOption("u17_demo2030");
+  await strip.getByRole("link", { name: /Alpha 2, Bravo 1/ }).click();
+  await expect(page).toHaveURL(/match\/\?level=u17/);
 });
 
 test.describe("teams", () => {
@@ -340,7 +358,7 @@ test.describe("the other pages", () => {
   });
 });
 
-const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/", "/graphs/?view=table", "/graphs/?view=ranking", TEAM + "&tab=matches", TEAM + "&tab=measures", "/match/?level=senior&tournament=" + T + "&id=100"];
+const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/", "/credits/", "/graphs/?view=table", "/graphs/?view=ranking", TEAM + "&tab=matches", TEAM + "&tab=measures", "/match/?level=senior&tournament=" + T + "&id=100"];
 for (const path of PAGES) {
   test(`no accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);

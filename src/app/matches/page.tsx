@@ -72,7 +72,7 @@ function Matches() {
               <tr key={m.match_id}>
                 <td>{m.match_date}</td><td>{m.competition_stage}</td>
                 <td style={{ textAlign: "right" }}><span className="teamline">{m.home_team}<Flag team={m.home_team} /></span></td>
-                <td className="num"><Link href={matchLink(m.level, m.tournament, m.match_id)} aria-label={`Open ${m.home_team} against ${m.away_team}`} style={{ display: "inline-block", minWidth: 56, padding: "6px 8px", background: "var(--ink)", color: "#fff", textAlign: "center", fontWeight: 800, textDecoration: "none" }}>{m.home_score}–{m.away_score}</Link>{m.shootout ? <div className="small">{m.shootout_winner} on pens</div> : null}</td>
+                <td className="num"><Link href={matchLink(m.level, m.tournament, m.match_id)} aria-label={`Open ${m.home_team} against ${m.away_team}`} style={{ display: "inline-block", minWidth: 56, padding: "6px 8px", background: "var(--panel-3)", borderRadius: 8, color: "var(--ink)", textAlign: "center", fontWeight: 800, textDecoration: "none" }}>{m.home_score}–{m.away_score}</Link>{m.shootout ? <div className="small">{m.shootout_winner} on pens</div> : null}</td>
                 <td><span className="teamline"><Flag team={m.away_team} />{m.away_team}</span></td>
                 <td>{chip(m.hv)}</td><td>{chip(m.av)}</td>
               </tr>))}</tbody>

@@ -89,7 +89,7 @@ function Teams() {
                         {t.profile.character && <span className="chip">{t.profile.character}</span>}
                         <span className="small">{t.profile.actual_stage_name}</span>
                       </div>
-                      <div style={{ width: 92, flex: "none" }}><Radar size={92} labels={false} series={[{ name: t.team, color: "#1f5c3b", scores: { dominant: t.profile.dominant, efficient: t.profile.efficient, resourceful: t.profile.resourceful } }]} /></div>
+                      <div style={{ width: 92, flex: "none" }}><Radar size={92} labels={false} series={[{ name: t.team, color: "#35b877", scores: { dominant: t.profile.dominant, efficient: t.profile.efficient, resourceful: t.profile.resourceful } }]} /></div>
                     </div>
                     <div className="stack" style={{ gap: 5 }}>
                       {SCORE_ORDER.map((k) => (
@@ -123,7 +123,7 @@ function Teams() {
         </section>
       </LoadState>
       {tray.length > 0 && (
-        <div role="region" aria-label="Compare tray" style={{ position: "sticky", bottom: "var(--nav-h)", zIndex: 10, background: "var(--ink)", color: "#fff", padding: "12px var(--pad)" }} className="row between">
+        <div role="region" aria-label="Compare tray" style={{ position: "sticky", bottom: "var(--nav-h)", zIndex: 10, background: "var(--panel-3)", borderRadius: "var(--r)", padding: "12px var(--pad)" }} className="row between">
           <div className="row">{tray.map((t) => <button key={t} className="btn ghost sm" onClick={() => toggleTray(t)} aria-label={`Remove ${t}`}><Flag team={t} /> {t} ×</button>)}</div>
           {tray.length >= 2 ? <Link className="btn" href={`/compare/?level=${picked.level}&tournament=${picked.tournament}&teams=${tray.map(encodeURIComponent).join(",")}`}>Compare {tray.length} teams</Link> : <span>Add one more team to compare.</span>}
         </div>

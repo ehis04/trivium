@@ -11,7 +11,7 @@ import { Segmented } from "@/components/Controls";
 import { Flag } from "@/components/Flag";
 import { LoadState } from "@/components/ui";
 
-const SHADES = ["#0e2f1e", "#1f5c3b", "#2e7d52", "#5fa97c", "#83b598", "#bcd6c6", "#0b0b0b", "#4a4a45", "#8f8f89", "#cfcfc9"];
+const SHADES = ["#1d6b45", "#2d9161", "#35b877", "#6fd3a0", "#a8e6c4", "#dcf6ea", "#f3f6f4", "#b6c0bb", "#7d8a84", "#49544f"];
 
 export default function Tournaments() {
   const [level, setLevel] = useState<Level>("senior");

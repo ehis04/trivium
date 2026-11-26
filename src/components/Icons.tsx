@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type IconName =
   | "home" | "teams" | "matches" | "matchup" | "pitch" | "graphs" | "ask" | "trophy" | "methods" | "tables" | "search"
-  | "fold" | "menu" | "close" | "arrow" | "swap" | "shield" | "bolt" | "target" | "download" | "info";
+  | "fold" | "left" | "right" | "down" | "menu" | "close" | "arrow" | "swap" | "shield" | "bolt" | "target" | "download" | "info";
 
 const PATHS: Record<IconName, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /></>,
@@ -17,6 +17,9 @@ const PATHS: Record<IconName, ReactNode> = {
   tables: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><path d="M3 10h18M9 10v9.5M15 10v9.5" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  left: <path d="m14.5 6-6 6 6 6" />,
+  right: <path d="m9.5 6 6 6-6 6" />,
+  down: <path d="m6 9.5 6 6 6-6" />,
   fold: <><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M9 4v16M16 9l-3 3 3 3" /></>,
   close: <><path d="m6 6 12 12M18 6 6 18" /></>,
   arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,

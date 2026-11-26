@@ -84,7 +84,7 @@ export function Scatter({ points, xLabel, yLabel, xFormat, yFormat, quadrants, s
       </div>
       <div className="chart" ref={ref}>
         <svg height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={summary}>
-          <rect x={m.l} y={m.t} width={w} height={h} fill="#fff" style={{ cursor: "crosshair", touchAction: "pan-y" }}
+          <rect x={m.l} y={m.t} width={w} height={h} fill="transparent" style={{ cursor: "crosshair", touchAction: "pan-y" }}
                 onPointerDown={(e) => { if (e.pointerType !== "mouse") return; e.currentTarget.setPointerCapture(e.pointerId); const p = local(e); setBrush({ x0: p.x, y0: p.y, x1: p.x, y1: p.y }); }}
                 onPointerMove={(e) => { if (brush) { const p = local(e); setBrush({ ...brush, x1: p.x, y1: p.y }); } }} onPointerUp={finish} />
           <g pointerEvents="none">
@@ -111,7 +111,7 @@ export function Scatter({ points, xLabel, yLabel, xFormat, yFormat, quadrants, s
                  onClick={() => onSelect?.(p.id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect?.(p.id); } }}
                  onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(p.id)} onBlur={() => setHover(null)}>
                 <circle cx={sx(p.x)} cy={sy(p.y)} r="13" fill="transparent" />
-                <circle cx={sx(p.x)} cy={sy(p.y)} r={on || p.id === hover ? 8 : 5.5} fill={on ? INK : p.color ?? FOREST} stroke="#fff" strokeWidth="2" />
+                <circle cx={sx(p.x)} cy={sy(p.y)} r={on || p.id === hover ? 8 : 5.5} fill={on ? INK : p.color ?? FOREST} stroke="#131816" strokeWidth="2" />
                 {labels.has(p.id) && <text className="lbl" x={labels.get(p.id)!.x} y={labels.get(p.id)!.y} textAnchor={labels.get(p.id)!.anchor}>{p.label}</text>}
               </g>
             );

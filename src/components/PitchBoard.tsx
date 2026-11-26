@@ -14,9 +14,10 @@ export const spread = (centre: number, width: number, n = 4) => Array.from({ len
 export function Markings() {
   return (
     <g>
-      <rect x="0" y="0" width={W} height={H} fill="#ffffff" />
-      <g fill="none" stroke="#a9a9a2" strokeWidth="0.3">
-        <rect x="0.15" y="0.15" width={W - 0.3} height={H - 0.3} stroke="#0b0b0b" />
+      <rect x="0" y="0" width={W} height={H} fill="#10271b" rx="1.5" />
+      {Array.from({ length: 10 }, (_, i) => (i % 2 ? <rect key={i} x={(i * W) / 10} y="0" width={W / 10} height={H} fill="#ffffff" opacity="0.025" /> : null))}
+      <g fill="none" stroke="rgba(255,255,255,0.34)" strokeWidth="0.3">
+        <rect x="0.15" y="0.15" width={W - 0.3} height={H - 0.3} stroke="rgba(255,255,255,0.5)" />
         <line x1={W / 2} y1="0" x2={W / 2} y2={H} />
         <circle cx={W / 2} cy={H / 2} r="9.15" />
         <rect x="0.15" y={H / 2 - 20.16} width="16.5" height="40.32" />
@@ -26,7 +27,7 @@ export function Markings() {
         <path d={`M16.65 ${H / 2 - 7.3} A9.15 9.15 0 0 1 16.65 ${H / 2 + 7.3}`} />
         <path d={`M${W - 16.65} ${H / 2 - 7.3} A9.15 9.15 0 0 0 ${W - 16.65} ${H / 2 + 7.3}`} />
       </g>
-      <circle cx={W / 2} cy={H / 2} r="0.45" fill="#0b0b0b" />
+      <circle cx={W / 2} cy={H / 2} r="0.45" fill="#ffffff" />
     </g>
   );
 }
@@ -34,8 +35,8 @@ export function Markings() {
 /** A player marker: team A is a circle, team B a square, so the two are told apart without colour. */
 export function Marker({ shape, color, r = 1.7 }: { shape: "circle" | "square"; color: string; r?: number }) {
   return shape === "circle"
-    ? <circle r={r} fill={color} stroke="#fff" strokeWidth="0.4" />
-    : <rect x={-r * 0.9} y={-r * 0.9} width={r * 1.8} height={r * 1.8} fill={color} stroke="#fff" strokeWidth="0.4" />;
+    ? <circle r={r} fill={color} stroke="#06140c" strokeWidth="0.4" />
+    : <rect x={-r * 0.9} y={-r * 0.9} width={r * 1.8} height={r * 1.8} rx={r * 0.25} fill={color} stroke="#06140c" strokeWidth="0.4" />;
 }
 
 const SHORT: Record<string, string> = { Defender: "D", Midfielder: "M", Forward: "F", Goalkeeper: "G" };
@@ -48,7 +49,7 @@ function Positions({ rows, state, color, shape, mirror }: { rows: PosRow[]; stat
         return (
           <g key={r.position_group} className="mv" style={{ transform: `translate(${x}px, ${y}px)` }}>
             <Marker shape={shape} color={color} r={3.2} />
-            <text textAnchor="middle" dy="1.15" fontSize="3.2" fontWeight="800" fill="#fff">{SHORT[r.position_group] ?? r.position_group[0]}</text>
+            <text textAnchor="middle" dy="1.15" fontSize="3.2" fontWeight="800" fill="#06140c">{SHORT[r.position_group] ?? r.position_group[0]}</text>
           </g>
         );
       })}
@@ -99,20 +100,20 @@ export function PitchBoard({ a, b, attacker, layers, onAdjust }: {
     <svg className="pitch-svg" viewBox={`-1 -6 ${W + 2} ${H + 8}`} role="img"
          aria-label={`Pitch: ${att.team} attack to the right against ${def.team}. ${shape ? `${def.team}'s back line stands ${valOf(def.page, "def_line_height")!.toFixed(0)} yards from their goal.` : ""}`}>
       <Markings />
-      <text x="0" y="-2" fontSize="2.8" fontWeight="800" fill={A.color}>{att.team.toUpperCase()} ATTACK →</text>
-      <text x={W} y="-2" fontSize="2.8" fontWeight="800" fill={D.color} textAnchor="end">{def.team.toUpperCase()} DEFEND</text>
+      <text x="0" y="-2" fontSize="2.3" fontWeight="800" fill={A.color}>{att.team.toUpperCase()} ATTACK →</text>
+      <text x={W} y="-2" fontSize="2.3" fontWeight="800" fill={D.color} textAnchor="end">{def.team.toUpperCase()} DEFEND</text>
 
       {grid && (
         <g aria-hidden="true">
-          {grid.map((row, y) => row.map((v, x) => <rect key={`${x}-${y}`} className="mv" x={(x * W) / 6} y={(y * H) / 3} width={W / 6} height={H / 3} fill={A.color} opacity={0.04 + 0.6 * v} stroke="#fff" strokeWidth="0.3" />))}
-          {grid.map((row, y) => row.map((v, x) => <text key={`t${x}-${y}`} x={(x * W) / 6 + 1.4} y={(y * H) / 3 + 3.6} fontSize="2.6" fontWeight="800" fill={v > 0.55 ? "#fff" : "#0b0b0b"}>{Math.round(v * 100)}</text>))}
+          {grid.map((row, y) => row.map((v, x) => <rect key={`${x}-${y}`} className="mv" x={(x * W) / 6} y={(y * H) / 3} width={W / 6} height={H / 3} fill={A.color} opacity={0.04 + 0.6 * v} stroke="#10271b" strokeWidth="0.3" />))}
+          {grid.map((row, y) => row.map((v, x) => <text key={`t${x}-${y}`} x={(x * W) / 6 + 1.4} y={(y * H) / 3 + 3.6} fontSize="2.6" fontWeight="800" fill={v > 0.7 && A.color === INK ? "#06140c" : "#ffffff"}>{Math.round(v * 100)}</text>))}
         </g>
       )}
 
       {layers.has("shape") && shape && attLine !== null && backLine !== null && frontLine !== null && attWidth !== null && defWidth !== null && (
         <g>
-          {backLine > attLine && <rect className="mv" x={attLine} y={H / 2 - 15} width={backLine - attLine} height="30" fill="#83b598" opacity="0.35" />}
-          {backLine > attLine && <text x={(attLine + backLine) / 2} y="3.6" textAnchor="middle" fontSize="2.5" fontWeight="800" fill="#0b0b0b">{Math.round((backLine - attLine) / YD)} yd gap</text>}
+          {backLine > attLine && <rect className="mv" x={attLine} y={H / 2 - 15} width={backLine - attLine} height="30" fill="#8fdcb3" opacity="0.18" />}
+          {backLine > attLine && <text x={(attLine + backLine) / 2} y="3.6" textAnchor="middle" fontSize="2.5" fontWeight="800" fill="#ffffff">{Math.round((backLine - attLine) / YD)} yd gap</text>}
           <rect className="mv" x={frontLine} y={H / 2 - defWidth / 2} width={Math.max(backLine - frontLine, 0)} height={defWidth} fill={D.color} opacity="0.08" stroke={D.color} strokeWidth="0.3" strokeDasharray="1.2 1" />
           <g className={onAdjust ? "drag" : undefined} onPointerDown={drag(defSide, "def_line_height", (x) => (W - x) / YD)}>
             <rect x={backLine - 3} y={H / 2 - defWidth / 2 - 3} width="6" height={defWidth + 6} fill="transparent" />

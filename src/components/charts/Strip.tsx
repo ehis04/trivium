@@ -30,7 +30,7 @@ export function Strip({ rows, format, highlight, onSelect, summary }: {
             <g key={r.id}>
               <line className="grid-line" x1="0" x2={width} y1={top + (i + 1) * rowH} y2={top + (i + 1) * rowH} />
               <text className="lbl" x="0" y={cy + 4}>{width < 560 && r.label.length > 18 ? `${r.label.slice(0, 17)}…` : r.label}</text>
-              <line x1={sx(mean)} x2={sx(mean)} y1={cy - 28} y2={cy + 28} stroke="#0b0b0b" strokeWidth="2" />
+              <line x1={sx(mean)} x2={sx(mean)} y1={cy - 28} y2={cy + 28} stroke="#f3f6f4" strokeWidth="2" />
               {sorted.map((p) => {
                 const x = sx(p.value);
                 let dy = 0;
@@ -41,7 +41,7 @@ export function Strip({ rows, format, highlight, onSelect, summary }: {
                 placed.push([x, dy]);
                 const on = highlight?.has(p.label);
                 return (
-                  <circle key={p.id} className="pt" cx={x} cy={cy + dy} r={on ? 6.5 : 4.2} fill={on ? "#0b0b0b" : "#2e7d52"} stroke="#fff" strokeWidth="1"
+                  <circle key={p.id} className="pt" cx={x} cy={cy + dy} r={on ? 6.5 : 4.2} fill={on ? "#f3f6f4" : "#35b877"} stroke="#131816" strokeWidth="1"
                           tabIndex={0} role="button" aria-label={`${p.label}, ${r.label}: ${format(p.value)}`} onClick={() => onSelect?.(r.id, p.id)}
                           onKeyDown={(e) => { if (e.key === "Enter") onSelect?.(r.id, p.id); }}
                           onPointerEnter={() => setTip({ x, y: cy + dy, title: p.label, text: `${r.label}: ${format(p.value)}` })} onPointerLeave={() => setTip(null)}
