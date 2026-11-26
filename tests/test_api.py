@@ -312,3 +312,10 @@ def test_client_error_is_logged_without_an_address(bundle_dir, tmp_path, caplog)
     text = " ".join(rec.getMessage() for rec in caplog.records)
     assert "client_error where=team message=boom second line" in text and "testclient" not in text
     assert client.post("/client-error", json={"message": "x" * 301}).status_code == 422
+
+
+def test_forged_forwarded_addresses_do_not_escape_the_rate_limit(bundle_dir, tmp_path) -> None:
+    c, _ = make_client(bundle_dir, tmp_path, limiter=RateLimiter(requests_per_minute=3), settings={"trust_proxy": True})
+    codes = [c.get("/health", headers={"X-Forwarded-For": f"10.0.0.{i}, 203.0.113.9"}).status_code for i in range(5)]
+    assert codes == [200, 200, 200, 429, 429]
+    assert c.get("/health", headers={"X-Forwarded-For": "203.0.113.10"}).status_code == 200   # another visitor

@@ -15,7 +15,7 @@ import time
 from collections import defaultdict, deque
 from typing import Callable
 
-REQUESTS_PER_MINUTE = 60
+REQUESTS_PER_MINUTE = 600       # one page view reads a dozen or more tables; these are cheap, cached reads
 ASK_PER_MINUTE = 6
 MODEL_ANSWERS_PER_DAY = 10
 MAX_CLIENTS = 50_000

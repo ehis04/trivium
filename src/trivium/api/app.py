@@ -69,8 +69,9 @@ def create_app(settings: Settings | None = None, client: Any = None, limiter: Ra
     def client_key(request: Request) -> str:
         addr = request.client.host if request.client else "unknown"
         if settings.trust_proxy:
+            # the last entry is the one the trusted proxy added; earlier ones are whatever the caller sent
             fwd = request.headers.get("x-forwarded-for", "")
-            addr = fwd.split(",")[0].strip() or addr
+            addr = fwd.split(",")[-1].strip() or addr
         return limiter.key(addr)
 
     @app.middleware("http")

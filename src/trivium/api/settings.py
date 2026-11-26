@@ -8,7 +8,7 @@ TRIVIUM_LEDGER          "sqlite" (default, a file) or "firestore" (hosts whose d
 TRIVIUM_LEDGER_COLLECTION  Firestore collection of the ledger (default trivium_ask_spend)
 TRIVIUM_ASK_MODEL       model for the Ask box (default claude-haiku-5-5: two cheap calls per question)
 TRIVIUM_ASK_CAP_USD     monthly cap for the whole platform; never more than 1.00, whatever the value
-TRIVIUM_TRUST_PROXY     "1" to take the client address from X-Forwarded-For (only behind a proxy you control)
+TRIVIUM_TRUST_PROXY     "1" to take the client address from the last X-Forwarded-For entry (only behind a proxy that adds it)
 ANTHROPIC_API_KEY       the model key, read by the Anthropic SDK from the environment only, never stored or logged
 """
 
