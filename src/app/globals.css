@@ -223,6 +223,9 @@ input[type="checkbox"] { accent-color: var(--forest-fill); width: 18px; height: 
 .sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.8rem; min-height: 44px; }
 
+.scoreside { display: flex; align-items: center; gap: 10px; }
+.scoreside.home { justify-content: flex-end; text-align: right; }
+@media (max-width: 720px) { .scoreside, .scoreside.home { flex-direction: column; justify-content: center; text-align: center; } .scoreside.home { flex-direction: column-reverse; } }
 .flag { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex: none; background: var(--panel-3); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
 .flag.lg { width: 40px; height: 40px; }
 .flag.xl { width: 72px; height: 72px; }

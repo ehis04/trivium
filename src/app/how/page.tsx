@@ -60,7 +60,7 @@ export default function HowItWasBuilt() {
 
       <section aria-label="Method">
         <div className="section tight"><h2>From matches to a profile</h2></div>
-        <div className="sheet c3">{STEPS.map(([t, d], i) => <div key={t} className="cell"><span className="big" style={{ color: "var(--forest)" }}>{i + 1}</span><h3>{t}</h3><p className="small">{d}</p></div>)}</div>
+        <div className="sheet c3">{STEPS.map(([t, d], i) => <div key={t} className={i === STEPS.length - 1 ? "cell span2" : "cell"}><span className="big" style={{ color: "var(--forest)" }}>{i + 1}</span><h3>{t}</h3><p className="small">{d}</p></div>)}</div>
       </section>
 
       <div className="sheet main-side">

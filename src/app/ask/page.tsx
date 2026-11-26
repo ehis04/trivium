@@ -109,7 +109,7 @@ function Ask() {
       <header className="masthead">
         <p className="eyebrow">Tool · Ask</p>
         <h1>Ask the data</h1>
-        <p className="lede">Answers come with the table behind them, a chart you can switch between columns, and a download. Never type personal details.</p>
+        <p className="lede">Ask about the U-17 World Cups 2025; senior tournaments are covered on the team pages. Answers come with the table behind them, a chart and a download. Never type personal details.</p>
       </header>
       <div className="sheet side-main">
         <div className="cell soft">

@@ -87,9 +87,9 @@ function Match() {
               <p className="eyebrow">{d.match.competition_stage} · {d.match.match_date}</p>
               <h1 className="visually-hidden">{d.match.home_team} {d.match.home_score}–{d.match.away_score} {d.match.away_team}</h1>
               <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 16, alignItems: "center" }}>
-                <div className="row" style={{ justifyContent: "flex-end", textAlign: "right" }}><span className="display" style={{ fontSize: "clamp(1.2rem, 3vw, 2.4rem)", fontWeight: 800 }}>{d.match.home_team}</span><Flag team={d.match.home_team} size="xl" /></div>
+                <div className="scoreside home"><span className="display" style={{ fontSize: "clamp(1.2rem, 3vw, 2.4rem)", fontWeight: 800 }}>{d.match.home_team}</span><Flag team={d.match.home_team} size="xl" /></div>
                 <div className="display" style={{ fontSize: "clamp(2.2rem, 6vw, 4.6rem)", fontWeight: 900, background: "var(--forest)", padding: "4px 18px" }}>{d.match.home_score}–{d.match.away_score}</div>
-                <div className="row"><Flag team={d.match.away_team} size="xl" /><span className="display" style={{ fontSize: "clamp(1.2rem, 3vw, 2.4rem)", fontWeight: 800 }}>{d.match.away_team}</span></div>
+                <div className="scoreside"><Flag team={d.match.away_team} size="xl" /><span className="display" style={{ fontSize: "clamp(1.2rem, 3vw, 2.4rem)", fontWeight: 800 }}>{d.match.away_team}</span></div>
               </div>
               {d.match.shootout && <p className="small" style={{ color: "#fff" }}>{d.match.shootout_winner} won the penalty shootout.</p>}
             </header>
