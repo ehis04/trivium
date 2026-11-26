@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import credits from "@/lib/credits.json";
 
-export const metadata: Metadata = { title: "Photo credits" };
+export const metadata: Metadata = { title: "Photo credits", description: "The photographers and licences behind the pictures used in Trivium." };
 
 export default function Credits() {
   return (

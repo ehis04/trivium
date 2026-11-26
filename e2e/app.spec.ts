@@ -25,7 +25,7 @@ async function goTo(page: Page, label: string) {
     return;
   }
   const primary = page.getByRole("navigation", { name: "Primary" });
-  const menu = ["Matchup lab", "Pitch view", "Graphs", "Ask"].includes(label) ? "Tools" : ["Methods", "Tables"].includes(label) ? "Learn" : null;
+  const menu = ["Matchup lab", "Pitch view", "Graphs", "Ask"].includes(label) ? "Tools" : ["How it was built", "Methods", "Tables"].includes(label) ? "Learn" : null;
   if (menu) await primary.getByRole("button", { name: menu }).click();
   await primary.getByRole("link", { name: new RegExp(`^${label}`) }).first().click();
 }
@@ -69,7 +69,7 @@ test.describe("navigation", () => {
     test.setTimeout(90_000);
     await page.goto("/");
     const targets: Array<[string, RegExp]> = isDesktop(page)
-      ? [["Teams", /\/teams\//], ["Matches", /\/matches\//], ["Tournaments", /\/tournaments\//], ["Matchup lab", /\/matchup\//], ["Pitch view", /\/pitch\//], ["Graphs", /\/graphs\//], ["Ask", /\/ask\//], ["Methods", /\/methods\//], ["Tables", /\/tables\//]]
+      ? [["Teams", /\/teams\//], ["Matches", /\/matches\//], ["Tournaments", /\/tournaments\//], ["Matchup lab", /\/matchup\//], ["Pitch view", /\/pitch\//], ["Graphs", /\/graphs\//], ["Ask", /\/ask\//], ["How it was built", /\/how\//], ["Methods", /\/methods\//], ["Tables", /\/tables\//]]
       : [["Teams", /\/teams\//], ["Matchup", /\/matchup\//], ["Graphs", /\/graphs\//], ["Ask", /\/ask\//]];
     for (const [label, url] of targets) {
       await goTo(page, label);
@@ -82,7 +82,7 @@ test.describe("navigation", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
-    for (const label of ["Teams", "Matches", "Tournaments", "Matchup lab", "Pitch view", "Graphs", "Ask", "Methods", "Tables"]) {
+    for (const label of ["Teams", "Matches", "Tournaments", "Matchup lab", "Pitch view", "Graphs", "Ask", "How it was built", "Methods", "Tables"]) {
       await expect(drawer.getByRole("link", { name: new RegExp(`^${label}`) }).first()).toBeVisible();
     }
     await drawer.getByRole("link", { name: /^Tournaments/ }).click();
@@ -358,7 +358,7 @@ test.describe("the other pages", () => {
   });
 });
 
-const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/", "/credits/", "/graphs/?view=table", "/graphs/?view=ranking", TEAM + "&tab=matches", TEAM + "&tab=measures", "/match/?level=senior&tournament=" + T + "&id=100"];
+const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/how/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/", "/credits/", "/graphs/?view=table", "/graphs/?view=ranking", TEAM + "&tab=matches", TEAM + "&tab=measures", "/match/?level=senior&tournament=" + T + "&id=100"];
 for (const path of PAGES) {
   test(`no accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);

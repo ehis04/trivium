@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = { title: "Privacy", description: "What Trivium stores, what it sends and what it does not collect." };
 
 export default function Privacy() {
   return (

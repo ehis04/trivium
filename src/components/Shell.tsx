@@ -51,9 +51,9 @@ function DrawerNav({ onNavigate }: { onNavigate: () => void }) {
 
 const BLURB: Record<string, string> = {
   matchup: "Any two teams on one pitch, with what-if controls", pitch: "A team's shape, match by match", graphs: "Scatter maps, rankings and heat tables",
-  compare: "Up to four teams side by side", ask: "Questions in plain English", methods: "What each measure is and how well it repeats", tables: "Open and download every public table",
+  compare: "Up to four teams side by side", ask: "Questions in plain English", how: "The question, the tests, what failed and the limits", methods: "What each measure is and how well it repeats", tables: "Open and download every public table",
 };
-const MENUS: Record<string, string[]> = { Tools: ["matchup", "pitch", "graphs", "compare", "ask"], Learn: ["methods", "tables"] };
+const MENUS: Record<string, string[]> = { Tools: ["matchup", "pitch", "graphs", "compare", "ask"], Learn: ["how", "methods", "tables"] };
 
 function PrimaryNav() {
   const pathname = usePathname() ?? "/";
@@ -174,7 +174,7 @@ function Footer() {
         </div>
         <div>
           <h2>About</h2>
-          <Link href="/methods/">Methods and limits</Link><Link href="/tables/">Download the tables</Link><Link href="/privacy/">Privacy</Link><Link href="/credits/">Photo credits</Link>
+          <Link href="/how/">How it was built</Link><Link href="/methods/">Methods and limits</Link><Link href="/tables/">Download the tables</Link><Link href="/privacy/">Privacy</Link><Link href="/credits/">Photo credits</Link>
         </div>
         <p className="legal">
           Senior tournament figures come from public sources: open event data, published match reports and public rating tables. Every score is measured

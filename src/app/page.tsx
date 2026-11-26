@@ -1,8 +1,9 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import { format, useMeta, useRows, useTournamentData } from "@/lib/data";
@@ -155,6 +156,8 @@ export default function Home() {
   const href = (key: string) => NAV.find((n) => n.key === key)!.href;
   return (
     <div className="page">
+      <link rel="preload" as="image" href="/photos/hero-sm.webp" media="(max-width: 720px)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/photos/hero.webp" media="(min-width: 721px)" fetchPriority="high" />
       <section className="hero" aria-label="What Trivium is">
         <span className="eyebrow" style={{ color: "var(--forest-3)" }}>Tactical profiles for national teams</span>
         <h1>How does a team <em>really</em> play?</h1>
@@ -177,7 +180,8 @@ export default function Home() {
 
       <section aria-label="Tools" className="tiles">
         {TILES.map(([key, title, text, photo]) => (
-          <Link key={key} href={href(key)} className="tile" style={{ "--img": `url(/photos/${photo}.webp)` } as CSSProperties} aria-label={`Open ${title}`}>
+          <Link key={key} href={href(key)} className="tile" aria-label={`Open ${title}`}>
+            <img src={`/photos/tile-${photo}.webp`} alt="" loading="lazy" decoding="async" />
             {picks.includes(key) && <span className="chip dark">For you</span>}
             <h3>{title}</h3><p>{text}</p><span className="go">Open {title}</span>
           </Link>
@@ -206,7 +210,7 @@ export default function Home() {
           <p className="banner"><span><strong>What a profile is not.</strong> It is not a prediction of who wins. A team can play well and lose, and that counts as a success of the process. Every figure is at team level; no player is named.</span></p>
         </section>
         <div className="stack">
-          <div className="photo" style={{ "--img": "url(/photos/stadium.webp)", flex: 1 } as CSSProperties} role="img" aria-label="A floodlit football stadium" />
+          <div className="photo" style={{ flex: 1 }}><img src="/photos/tile-stadium.webp" alt="A floodlit football stadium" loading="lazy" decoding="async" /></div>
           <AskPanel />
         </div>
       </div>

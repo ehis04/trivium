@@ -8,7 +8,12 @@ import { Shell } from "@/components/Shell";
 import { RegisterWorker } from "@/components/RegisterWorker";
 import { ErrorReporter } from "@/components/ErrorReporter";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://trivium-web-delta.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: "Trivium", type: "website", locale: "en_GB", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Trivium: tactical profiles for national teams" }] },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
   title: { default: "Trivium", template: "%s · Trivium" },
   description: "Tactical profiles for national teams: how a team plays, what to do against it, and whether results were earned.",
   applicationName: "Trivium",

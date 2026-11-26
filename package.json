@@ -42,7 +42,6 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "flag-icons": "^7.6.0",
     "typescript": "^5"
   }
 }

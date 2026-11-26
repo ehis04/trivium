@@ -17,6 +17,7 @@ export const NAV: NavItem[] = [
   { key: "pitch", label: "Pitch view", href: "/pitch/", icon: "pitch", group: "Tools" },
   { key: "graphs", label: "Graphs", href: "/graphs/", icon: "graphs", group: "Tools" },
   { key: "ask", label: "Ask", href: "/ask/", icon: "ask", group: "Tools" },
+  { key: "how", label: "How it was built", href: "/how/", icon: "methods", group: "Learn" },
   { key: "methods", label: "Methods", href: "/methods/", icon: "methods", group: "Learn" },
   { key: "tables", label: "Tables", href: "/tables/", icon: "tables", group: "Learn" },
 ];

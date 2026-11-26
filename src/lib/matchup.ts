@@ -54,7 +54,8 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
   const resilience = mean([zOf(A, "own_third_retention"), zOf(A, "own_third_forward_completion")]);
   const pressure = mean([zOf(D, "high_regain_share"), neg(zOf(D, "ppda"))]);
   let e: Edge = gap(resilience, pressure);
-  let text = "A balanced contest between building from the back and pressing.";
+  const neutral = "A balanced contest between building from the back and pressing.";
+  let text = neutral;
   if (resilience !== null && pressure !== null) {
     if (pressure >= 0.5 && resilience <= -0.3) text = `${dn} press high and ${an} are shaky when they build from their own third: expect turnovers early in ${an}'s half.`;
     else if (pressure >= 0.5 && resilience >= 0.3) text = `${an} keep the ball well under pressure. If they play through ${dn}'s press, space opens behind it.`;
@@ -63,6 +64,9 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
     else if (pressure >= 0.5) text = `${dn} press high; ${an} will be tested in the first phase of every attack.`;
     else if (resilience >= 0.5) text = `${an} are secure in the first phase, so ${dn}'s press has little to feed on.`;
     else if (resilience <= -0.5) text = `${an} lose the ball in their own third more than most; even a modest press from ${dn} can hurt.`;
+    else if (pressure <= -0.5) text = `${dn} rarely press high, so ${an} should get time on the ball.`;
+    if (pressure <= -0.5 && resilience <= -0.3) e = "even";
+    else if (text === neutral && e !== "even") text = e === "a" ? `${an} have a slight advantage: they are more secure on the ball than ${dn} are aggressive in pressing.` : `${dn} have a slight advantage: their press is stronger than ${an}'s security on the ball.`;
   }
   out.push({ id: "buildup", title: "Build-up against the press", attLabel: `${an} keep the ball from the back`, defLabel: `${dn} press`, attScore: pc(resilience), defScore: pc(pressure), edge: e, text });
 
@@ -76,6 +80,8 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
     else if (concede >= 0.5) text = `${dn} let opponents reach the final third; ${an} are only average at progressing, so this is where they can find an edge.`;
     else if (concede <= -0.5 && progress <= 0.3) text = `${dn} are hard to get through and ${an} are not strong at progression: chances will be scarce.`;
     else if (concede <= -0.5) text = `${an} progress well but ${dn} are hard to get through, so patience and width matter.`;
+    else if (e !== "even") text = e === "a" ? `${an} are a little better at moving the ball forward than ${dn} are at stopping it.` : `${dn} are a little better at holding their ground than ${an} are at progressing.`;
+    if (concede <= -0.5 && progress <= -0.3) e = "even";
   }
   out.push({ id: "progress", title: "Getting forward", attLabel: `${an} progress the ball`, defLabel: `${dn} hold their ground`, attScore: pc(progress), defScore: pc(neg(concede)), edge: e, text });
 
@@ -131,9 +137,10 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
     if (create >= 0.4 && allow >= 0.4) text = `${an} create plenty and ${dn} allow plenty: expect chances, mainly at ${dn}'s end.`;
     else if (create >= 0.4 && allow <= -0.4) text = `${an} create well but ${dn} allow little: the clearest chances will be hard-won.`;
     else if (create <= -0.4 && allow >= 0.4) text = `${dn} allow chances, but ${an} do not create many; they will need to sharpen the final pass.`;
-    else if (create <= -0.4 && allow <= -0.4) text = `Few chances expected: ${an} create little and ${dn} allow little.`;
+    else if (create <= -0.4 && allow <= -0.4) { text = `Few chances expected: ${an} create little and ${dn} allow little.`; e = "even"; }
+    else if (e !== "even") text = e === "a" ? `${an} create a little more than ${dn} usually allow.` : `${dn} are a little harder to create against than ${an} are creative.`;
   }
-  out.push({ id: "chances", title: "Chances created and allowed", attLabel: `${an} create`, defLabel: `${dn} allow`, attScore: pc(create), defScore: pc(allow), edge: e, text });
+  out.push({ id: "chances", title: "Chances created and allowed", attLabel: `${an} create`, defLabel: `${dn} prevent`, attScore: pc(create), defScore: pc(neg(allow)), edge: e, text });
   return out;
 }
 

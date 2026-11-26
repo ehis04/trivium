@@ -12,21 +12,42 @@ export class ApiError extends Error {
   }
 }
 
-/** The answer from the service, kept on the device; with no connection the last saved answer is used. */
-async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${API_URL}${path}`, { signal, headers: { Accept: "application/json" } });
-  } catch (err) {
-    if (signal?.aborted) throw err;
-    const saved = await cacheGet<T>(path);
-    if (saved !== undefined) return saved;
-    throw new ApiError(0, "No connection, and this page was not saved on this device.");
+const FRESH_MS = 10 * 60 * 1000;
+const memory = new Map<string, { at: number; answer: Promise<unknown> }>();
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** One request to the service. A busy answer (429) is retried; with no connection the last saved answer is used. */
+async function request<T>(path: string): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(`${API_URL}${path}`, { headers: { Accept: "application/json" } });
+    } catch {
+      const saved = await cacheGet<T>(path);
+      if (saved !== undefined) return saved;
+      throw new ApiError(0, "No connection, and this page was not saved on this device.");
+    }
+    if (response.status === 429 && attempt < 3) { await wait(1500 * 2 ** attempt); continue; }
+    if (!response.ok) {
+      const saved = response.status >= 429 ? await cacheGet<T>(path) : undefined;
+      if (saved !== undefined) return saved;
+      throw new ApiError(response.status, response.status === 429 ? "The data service is busy. Try again in a minute." : `The data service answered ${response.status}.`);
+    }
+    const data = (await response.json()) as T;
+    void cachePut(path, data);
+    return data;
   }
-  if (!response.ok) throw new ApiError(response.status, `The data service answered ${response.status}.`);
-  const data = (await response.json()) as T;
-  void cachePut(path, data);
-  return data;
+}
+
+/** The data changes only when it is rebuilt, so each answer is asked for once and shared by every part of the page. */
+function get<T>(path: string): Promise<T> {
+  const held = memory.get(path);
+  if (held && Date.now() - held.at < FRESH_MS) return held.answer as Promise<T>;
+  const answer = request<T>(path);
+  memory.set(path, { at: Date.now(), answer });
+  answer.catch(() => memory.delete(path));
+  return answer;
 }
 
 const q = (params: Record<string, string | number | undefined>) => {
@@ -54,7 +75,7 @@ export const api = {
     get<ComparePage>(`/compare${q({ level, tournament, team_a: a, team_b: b, role })}`),
   methods: () => get<Methods>("/methods"),
   tables: () => get<TableInfo[]>("/tables"),
-  askStatus: () => get<AskStatus>("/ask/status"),
+  askStatus: () => request<AskStatus>("/ask/status"),
   ask: async (question: string): Promise<AskAnswer> => {
     const response = await fetch(`${API_URL}/ask`, {
       method: "POST",

@@ -14,7 +14,13 @@ export function RegisterWorker() {
       return;
     }
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
-    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => undefined);
+    // wait until the page has loaded and settled, so saving files for offline use never slows the first view
+    const register = () => navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => undefined);
+    let timer: number | undefined;
+    const later = () => { timer = window.setTimeout(register, 2500); };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => { window.removeEventListener("load", later); window.clearTimeout(timer); };
   }, []);
   return null;
 }

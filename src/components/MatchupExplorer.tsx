@@ -180,7 +180,7 @@ export function MatchupExplorer() {
                 <div className="banner">
                   <span className="eyebrow">How the styles meet</span>
                   <strong style={{ fontSize: "1.05rem" }}>{headline(both.a, both.b)}</strong>
-                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile. It is not a prediction of the result.</span>
+                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile, written by fixed rules that have not been tested against match outcomes. It is not a prediction of the result. <Link href="/how/" style={{ textDecoration: "underline" }}>How this is built</Link></span>
                 </div>
               </>
             )}

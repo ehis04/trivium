@@ -1,4 +1,4 @@
-/** Team name to flag file (public/flags/<code>.svg). Teams not listed get a plain initials badge. */
+/** Team name to flag file (public/flags/<code>.webp). Teams not listed get a plain initials badge. */
 const CODES: Record<string, string> = {
   "Albania": "al",
   "Algeria": "dz",
@@ -106,7 +106,7 @@ export function flagCode(team: string): string | null {
 
 export function flagSrc(team: string): string | null {
   const code = flagCode(team);
-  return code ? `/flags/${code}.svg` : null;
+  return code ? `/flags/${code}.webp` : null;
 }
 
 export function initials(team: string): string {
