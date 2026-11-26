@@ -1,49 +1,78 @@
 # Trivium
 
-Trivium looks at why some teams go further in a tournament than their strength says they should, and what those teams do differently on the pitch.
+Tactical profiles for national teams: how a team controls games, builds and creates, and defends at a cost; what to do against it; and whether results were earned by the play. It describes play. It does not predict results.
 
-It uses match events, tracking data and match reports from the FIFA U-17 World Cups 2025, men's and women's. Every team is compared with what a pre-tournament rating predicted for it. The gap between the result and that prediction is the thing to explain.
+Live app: https://trivium-web-delta.vercel.app
 
-## The idea
+![Trivium home page](docs/images/home.jpg)
 
-A team's path through a tournament depends on more than its rating. The project describes how each team played using three scores, each measured against the other teams in the same tournament:
+## The three scores
 
-- **Dominant**: how much of the territory and the chances the team controlled.
-- **Efficient**: how well it turned that control into chances while limiting the opponent's.
-- **Resourceful**: how much control it achieved at a low defensive and running cost.
+Each score compares a team with the other teams of the same tournament.
 
-Being above or below average on each score gives eight tactical profiles. Each profile is then compared with how far its teams went beyond expectation, to see which ways of playing go with beating your strength.
+| Score | What it asks |
+|---|---|
+| Controls the game | How much of the match the team ran while the score was level: contests, territory and chances |
+| Builds and creates cleanly | Keeping the ball in the own third, passing forward from it, progressing and reaching the final third |
+| Defends at a low cost | Defensive work for each point of control, and how rarely opponents reach the final third |
 
-## How it works
+A measure is used only if it repeats: a team's value from half of its matches has to agree with the other half. Definitions were compared in a search of 133 variants, chosen on one group of tournaments and confirmed on another. [docs/findings.md](docs/findings.md) gives the results, including what did not work and the limits.
 
-1. **Read the data.** Match events, match lists, per-match physical reports, tracking files and public results are read from a data folder kept outside the repository.
-2. **Set expectations.** A rating based on Elo gives each team an expected number of points and an expected stage. Results are measured against it.
-3. **Build team-per-match measures.** Events and tracking positions become measures such as territory, chances by phase of play, conversion, running load and team shape.
-4. **Find the profiles.** The three scores are built from those measures and checked for how repeatable they are from match to match, and whether early matches predict later ones.
-5. **Show the results.** A dashboard shows each team's profile and match-by-match story, and a query box answers questions from team-level results.
+## What it produces
 
-Penalty shootouts are left out of every performance measure. Players are shown only by position group or by team.
+- A profile, a style label and up to three instructions for playing against each team.
+- A verdict on every match: whether the result was earned by the play.
+- A read-only data service and a question box over team-level tables, used by the web app (separate repository, `trivium-web`).
+- A local Streamlit dashboard, Excel tables and slide figures.
 
-## Running it
+![Matchup lab](docs/images/matchup.jpg)
+
+## Data
+
+The repository holds code and small public lookup files only. Data lives in a folder outside it, set by `data_root` in `config.yaml`. Senior tournaments are built from public sources: StatsBomb open data, FIFA and UEFA published reports, and public international results. Check each source's terms before reusing its data.
+
+Every output is at team, tournament or position-group level. No player is named or profiled.
+
+## Run it
 
 Python 3.11 or later.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-cp config.example.yaml config.yaml    # set data_root to the folder holding the data
-.venv/bin/trivium build           # build every table
-.venv/bin/streamlit run app/Home.py   # open the dashboard
+cp config.example.yaml config.yaml      # set data_root
+.venv/bin/trivium check-config          # shows which inputs are found
+.venv/bin/trivium build                 # builds every table, then checks them
+.venv/bin/streamlit run app/Home.py     # local dashboard
 ```
 
-`trivium demo-data --out DIR` builds a small synthetic data set, so the dashboard can be tried without the real data.
+To try it without any data:
 
-## What is in the repository
-
-```
-src/trivium/   the pipeline: ingest, tracking, features, models, charts, query box
-app/               the Streamlit dashboard
-tests/             automated tests on small synthetic data
+```sh
+.venv/bin/trivium demo-data --out /tmp/trivium-demo
 ```
 
-The repository holds code only. The data, local settings and API keys stay outside it.
+## Data service
+
+```sh
+.venv/bin/trivium export                # writes the public bundle (team-level tables only)
+TRIVIUM_BUNDLE=~/trivium_data/public_bundle .venv/bin/python -m uvicorn --factory trivium.api.app:create_app --port 8000
+```
+
+The question box uses the Anthropic API when `ANTHROPIC_API_KEY` is set and falls back to an offline matcher otherwise. A monthly spend cap applies to the whole service. Only aggregated tables reach the model. Deployment steps are in [deploy/README.md](deploy/README.md).
+
+## Layout
+
+```
+src/trivium/   pipeline: ingest, tracking, features, models, export, data service, query box
+app/           Streamlit dashboard
+deploy/        Cloud Run, spend ledger and monitoring scripts
+tests/         automated tests on made-up data
+docs/          findings
+```
+
+## Test
+
+```sh
+.venv/bin/python -m pytest -q
+```
