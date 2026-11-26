@@ -42,6 +42,8 @@ body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family:
 a { color: var(--forest-3); text-decoration: none; }
 a:hover { color: #fff; }
 button, select, input, textarea { font: inherit; color: inherit; }
+/* the headline font has a fixed address so the page can ask for it first and the headlines do not move when it arrives */
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/barlow-condensed-800.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 h1, h2, h3, .display { font-family: var(--display); text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; }
 h1 { font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 800; }
 h2 { font-size: 1.45rem; font-weight: 700; }
@@ -261,6 +263,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .hero h1 { font-size: clamp(3.2rem, 7.4vw, 7.2rem); line-height: 0.9; max-width: 13ch; }
 .hero h1 em { font-style: normal; color: var(--forest-3); }
 .hero p { max-width: 58ch; color: var(--ink-2); font-size: 1.04rem; }
+@media (max-width: 480px) { .hero .row .row { flex-direction: column; align-items: flex-start; } } /* the same shape before and after the fonts arrive */
 .strip { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: center; text-align: center; background: var(--panel); border-radius: var(--r); padding: 14px 20px; font-size: 0.92rem; }
 .tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
 @media (min-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
