@@ -46,3 +46,13 @@ def test_every_senior_team_tournament_gets_a_profile_without_running() -> None:
     assert set(axes["axis"]) == {"dominant", "efficient", "resourceful"}
     parts = set(axes.loc[axes["axis"] == "resourceful", "parts"])
     assert not any("running" in p.lower() for p in parts)
+
+
+def test_running_is_listed_only_for_tournaments_with_data() -> None:
+    tm, over = frames()
+    tm["opp_final_third_reach_rate"] = 0.4 + RNG.normal(scale=0.02, size=len(tm))
+    tm["distance_per_out_possession"] = np.where(tm["tournament"] == "senior_men_a",
+                                                 100 + RNG.normal(size=len(tm)), np.nan)
+    axes = sp.senior_profile_tables(tm, over, n_boot=100)["senior_tactical_profile_axes"]
+    parts = axes[axes["axis"] == "resourceful"].set_index("tournament")["parts"].str.lower()
+    assert "running" in parts["senior_men_a"] and "running" not in parts["senior_women_b"]

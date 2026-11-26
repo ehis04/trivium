@@ -4,8 +4,9 @@ resourceful scores mean the same thing at both levels.
 
 Scores are standardised within each tournament, so a senior score is "above or below that
 tournament's average", never a number on the U-17 scale. The resourceful score uses defensive work
-per point of dominance only: senior open data has no running, and the running proxy did not
-transfer (models/proxy.py). The dominant score uses level-score dominance (features/game_state.py),
+per point of dominance and the opponent's final-third reach, plus running per point of opponent
+possession in the tournaments whose published match reports give it: senior open data has no running,
+and the running proxy did not transfer (models/proxy.py). The dominant score uses level-score dominance (features/game_state.py),
 as it does for the U-17 teams.
 
 Inputs: senior_team_match, senior_overperformance. The expected stage is not modelled for senior
@@ -68,8 +69,8 @@ def run(cfg: Config) -> None:
          "value": str(len(teams)), "passed": len(teams) == len(over[["tournament", "team"]].drop_duplicates())},
         {"check": "senior tournaments with profiles", "target": str(over["tournament"].nunique()), "value": str(n_t),
          "passed": n_t == over["tournament"].nunique()},
-        {"check": "senior profiles, resourceful score uses", "target": "defensive work only",
-         "value": ", ".join(sorted(set(axes.loc[axes["axis"] == "resourceful", "parts"]))), "passed": None},
+        {"check": "senior profiles, resourceful score uses", "target": "the measures each tournament has",
+         "value": " | ".join(sorted(set(axes.loc[axes["axis"] == "resourceful", "parts"]))), "passed": None},
     ], columns=["check", "target", "value", "passed"]).astype({"passed": "boolean"})
     write_table(cfg, "checks_senior_profiles", checks)
     with pd.option_context("display.width", 200, "display.max_rows", None):

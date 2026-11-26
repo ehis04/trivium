@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "trivium"
 dynamic = ["version"]
-description = "Tournament pathways at the FIFA U-17 World Cups 2025: tactical profiles that explain who beats their strength."
+description = "Tactical profiles for national teams: how a team plays, what to do against it and whether results were earned."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

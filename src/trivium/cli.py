@@ -163,7 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="config file (default: $TRIVIUM_CONFIG, else ./config.yaml)",
     )
 
-    parser = argparse.ArgumentParser(prog="trivium", description="Tournament pathways.")
+    parser = argparse.ArgumentParser(prog="trivium", description="Tactical profiles for national teams.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 

@@ -5,7 +5,7 @@ what that costs, and what its style is. The profile is judged by how well it des
 match to match, tells teams apart, gives a coach something to act on), never by whether it predicts results.
 A team that played better than its opponent and lost has succeeded by this standard. Results against Elo
 expectation appear last, as context. Team level only; U-17 men 48 teams, U-17 women 24, senior 240
-team-tournaments in 10 tournaments. Numbers come from the build of 24 November 2026 (`measure_quality`,
+team-tournaments in 10 tournaments. Numbers come from the builds of 24 to 26 November 2026 (`measure_quality`,
 `tactical_profile_*`, `tactical_character`, `tactical_instructions`, `performance_*`, and the `senior_`
 versions).
 
@@ -66,7 +66,7 @@ Repeatability of the three scores (halves of each team's matches, each half givi
 U-17 men dominant 0.57, efficient 0.77, resourceful
 0.83; U-17 women 0.60, 0.61,
 0.74. Senior, median over 10 tournaments: dominant 0.57, efficient
-0.67, resourceful 0.61, at the bar in 80%,
+0.67, resourceful 0.58, at the bar in 80%,
 90% and 80% of the tournaments.
 
 ## Profiles at both levels
@@ -108,11 +108,18 @@ in the group.
 20 rules over eight topics (build-up, progression, creation, control, defence, cost, style, press). A rule fires when a team
 is at least 0.75 standard deviations from the tournament average on a measure that repeats (median reliability 0.5 or
 more in both families); the three strongest signals, one per topic, are kept, each with the team's value and the
-tournament average. Senior: 230 of 240 team-tournaments have at least one instruction and 161 have three. U-17:
+tournament average. Senior: 233 of 240 team-tournaments have at least one instruction and 173 have three. U-17:
 64 of 72 and 39. Stability: a rule that fires on one half of a team's matches fires again on the other half
 43% of the time for senior teams (23% by chance) and 46% for U-17 (21%).
 
 Example, Morocco at the 2022 World Cup (Direct and Low block): "They defend deep: only 29% of their regains come in your half (average 38%). Be patient and use width to find gaps." "Stay compact in the middle third: only 13% of their passes are made in the final third (average 17%). Limited attacking presence."
+
+## Publishing the results
+
+`trivium export` writes an allow-listed bundle of team, tournament and position-group tables outside the repository.
+A read-only data service serves it to the web app. The question box answers from the same tables, with one monthly
+spend cap for the whole service. The matchup readings, pitch projection and what-if sliders in the web app are fixed
+rules applied to two profiles; they have not been tested against match outcomes.
 
 ## Context: results against Elo expectation (not the goal)
 
@@ -177,7 +184,7 @@ Data: StatsBomb open data, 10 tournaments, 492 matches with events (men: World C
 Goals reconcile with every score. Open data has no OBV, no phases and no tracking.
 
 **Profiles.** Dominant, efficient and resourceful scores for every senior team-tournament, standardised within the
-tournament; resourceful has no running in open data. Profiles with at least 8 teams, points above expectation as context:
+tournament; resourceful counts running only where a published report gives distance (the 2022 and 2023 World Cups). Profiles with at least 8 teams, points above expectation as context:
 
 | Senior men (152 team-tournaments) | Teams | Points above expectation per match (95%) | Share above expectation |
 |---|---|---|---|
@@ -215,6 +222,16 @@ tournament; passes when correlation is at least 0.5 and out-of-sample R-squared 
 
 U-17 cross-validated R-squared for distance 0.24, high-speed running 0.00, without the ball 0.23. Running measures
 are not estimated for senior teams.
+
+**Shape.** Seven of the ten tournaments have open camera-frame data (the positions of the players in view at each
+event). Six defending and attacking shape measures are built from it; defending line height, defending width,
+attacking line height and attacking width repeat at the 0.5 bar (0.56, 0.57, 0.62, 0.62). Defending length (0.44),
+closing distance and space on the ball (0.47) do not and are shown as descriptors only.
+
+**Running.** The published match reports of the 2022 men's and 2023 women's World Cups give distance covered, so in
+those two tournaments the resourceful score also counts running per point of opponent possession (repeatability
+0.72). The UEFA physical reports for the 2024 and 2025 European Championships are read for tournament-level and
+position-group figures; their team charts are images and are not read.
 
 **Reports and tracking.** FIFA post-match reports read for 64 of 64 matches at the men's World Cup 2022 and 64 of
 64 at the women's World Cup 2023 (goals match every score). Their fast-running figure is not the U-17 zone 4
@@ -271,8 +288,9 @@ shape, not a fixed label.
 - Senior Elo stands in for under-17 strength, and is context only: scores are also shown adjusted for it.
 - Few teams per tournament (16 to 48): intervals are wide. Profiles describe play; they say nothing about cause.
 - Open data (senior) has events only: no running, no phases of play, no tracking. Senior resourcefulness is defensive
-  work per point of dominance and the opponent's final-third reach; the running measures exist for U-17 men.
-- Repeatability is moderate, not high: senior profile scores repeat at about 0.6 and one tournament in five misses the
+  work per point of dominance and the opponent's final-third reach, plus distance covered in the two World Cups with
+  published reports; the fuller running measures exist for U-17 men.
+- Repeatability is moderate, not high: senior profile scores repeat at about 0.6 to 0.7 and one tournament in five misses the
   0.5 bar (a 16-team tournament has few matches per team). Some measures sit just above the bar (defensive work per
   point of dominance and the opponent's reach rate, 0.51 for senior).
 - Possession-based rates (build-up success, shots per entry) and finishing do not repeat from match to match and

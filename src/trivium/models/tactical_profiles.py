@@ -94,19 +94,34 @@ def axis_parts(rows: pd.DataFrame, tournament: str, axis: str) -> list[pd.Series
     return _oriented_parts(rows, tournament, LEGACY[axis]) if axis in LEGACY else []
 
 
-def _oriented_parts(rows: pd.DataFrame, tournament: str, names: tuple[str, ...]) -> list[pd.Series]:
-    parts = []
+def _usable(rows: pd.DataFrame, tournament: str, names: tuple[str, ...]) -> list[tuple[str, dict, str]]:
+    """(measure name, measure, column) for each of the named measures this tournament has data for."""
+    found = []
     for name in names:
         m = measure(name)
         column = str(m["column"])
         if name in FALLBACK and (column not in rows or rows[column].isna().all()):
-            m = measure(FALLBACK[name])
+            name = FALLBACK[name]
+            m = measure(name)
             column = str(m["column"])
         if m["tier"] == "men" and tournament != "men" or column not in rows or rows[column].isna().all():
             continue
-        sign = 1.0 if str(m["higher_is_better"]).lower() == "true" else -1.0
-        parts.append(sign * _z(rows[column].astype(float)))
-    return parts
+        found.append((name, m, column))
+    return found
+
+
+def _oriented_parts(rows: pd.DataFrame, tournament: str, names: tuple[str, ...]) -> list[pd.Series]:
+    return [(1.0 if str(m["higher_is_better"]).lower() == "true" else -1.0) * _z(rows[column].astype(float))
+            for _, m, column in _usable(rows, tournament, names)]
+
+
+def used_parts(rows: pd.DataFrame, tournament: str, axis: str) -> list[str]:
+    """Names of the measures that enter an axis in this tournament (the ones axis_parts reads)."""
+    groups = AXIS_GROUPS.get(axis, (AXES[axis],))
+    names = [name for group in groups for name, _, _ in _usable(rows, tournament, group)]
+    if not names and axis in LEGACY:
+        names = [name for name, _, _ in _usable(rows, tournament, LEGACY[axis])]
+    return names
 
 
 def match_scores(team_match: pd.DataFrame) -> pd.DataFrame:
@@ -214,9 +229,11 @@ def _effects(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return np.linalg.lstsq(design, y, rcond=None)[0][1:]
 
 
-def axis_effects(teams: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED) -> pd.DataFrame:
+def axis_effects(teams: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED,
+                 source: pd.DataFrame | None = None) -> pd.DataFrame:
     """Per tournament and score: joint effect on points above expectation per match per standard
-    deviation, with a bootstrap interval by team, and the Spearman correlation."""
+    deviation, with a bootstrap interval by team, and the Spearman correlation. `source` is the team-tournament table
+    the scores were built from; with it, `parts` lists only the measures the tournament has."""
     rng = np.random.default_rng(seed)
     rows = []
     for tournament, group in teams.groupby("tournament", sort=True):
@@ -232,7 +249,10 @@ def axis_effects(teams: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED) ->
         rho_boot = np.array([np.corrcoef(ranks[i].T)[-1, :-1] for i in idx])
         rho_low, rho_high = np.nanquantile(rho_boot, [(1 - LEVEL) / 2, (1 + LEVEL) / 2], axis=0)
         for k, axis in enumerate(AXES):
-            parts = [n for n in AXES[axis] if not (measure(n)["tier"] == "men" and tournament != "men")]
+            if source is None:
+                parts = [n for n in AXES[axis] if not (measure(n)["tier"] == "men" and tournament != "men")]
+            else:
+                parts = used_parts(source[source["tournament"] == tournament], tournament, axis)
             rows.append({
                 "tournament": tournament, "axis": axis, "label": AXIS_LABELS[axis][0],
                 "parts": ", ".join(str(measure(n)["label"]) for n in parts), "n_teams": len(data),
@@ -330,7 +350,7 @@ def tactical_profile_tables(team_tournament: pd.DataFrame, team_table: pd.DataFr
                             overperformance: pd.DataFrame | None = None,
                             n_boot: int = N_BOOT) -> dict[str, pd.DataFrame]:
     teams = team_profiles(team_tournament, team_table, summary)
-    axes = axis_effects(teams, n_boot)
+    axes = axis_effects(teams, n_boot, source=team_tournament)
     if team_match is not None:
         scores = match_scores(team_match)
         axes = axes.drop(columns=["r_sb", "repeatable"]).merge(pooled_axis_reliability(team_match),
