@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import { teamLink, tournamentsOf } from "@/lib/selection";
-import { useStored, writeStored } from "@/lib/store";
+import { useMedia, useStored, writeStored } from "@/lib/store";
 import { Flag } from "./Flag";
 import { Icon } from "./Icons";
 
@@ -57,5 +57,7 @@ function Panel() {
 }
 
 export function Browser() {
+  const wide = useMedia("(min-width: 1200px)");  // narrow screens hide the panel, so it loads nothing there
+  if (!wide) return null;
   return <aside className="browser" aria-label="Team browser"><Suspense fallback={<div className="browser-panel" />}><Panel /></Suspense></aside>;
 }

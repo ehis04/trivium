@@ -34,3 +34,12 @@ export function notifyStored(): void {
 export function useHydrated(): boolean {
   return useSyncExternalStore(() => () => undefined, () => true, () => false);
 }
+
+/** Whether a media query matches. False on the server and during hydration. */
+export function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    (callback) => { const m = window.matchMedia(query); m.addEventListener("change", callback); return () => m.removeEventListener("change", callback); },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
