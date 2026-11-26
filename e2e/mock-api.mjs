@@ -100,20 +100,26 @@ function route(url, method) {
       measures: [{ measure: "contests_share", label: "Contests won share", unit: "share", group: "dominance", team_a: 0.55, team_b: 0.45, z_good_a: 0.5, z_good_b: -0.5, higher_is_better: true }] };
   }
   if (p === "/methods") return {
-    measure_quality: [{ family: "senior", measure: "contests_share", role: "dominant", tournaments: 3, r_sb_median: 0.7, share_at_bar: 1, icc_median: 0.3 }],
-    measures: [{ measure: "contests_share", label: "Contests won share", unit: "share", higher_is_better: true, table: "team_match", group: "dominance", tier: "both", definition: "Share of contests won." }],
-    variant_search: [{ variant: "x" }], profile_axes: [] };
+    measure_quality: [["contests_share", 0.7], ["dominance_ls", 0.6], ["ppda", 0.4]].map(([measure, r]) => ({ family: "senior", measure, role: "dominant", tournaments: 3, r_sb_median: r, share_at_bar: 1, icc_median: 0.3 })),
+    measures: MEASURES.map(([measure, label, unit, group, , hib]) => ({ measure, label, unit, higher_is_better: hib, table: "team_match", group, tier: "both", definition: `Definition of ${label}.` })),
+    variant_search: [{ variant: "a_one", "senior men": 0.4, "senior women": 0.5 }, { variant: "b_two", "senior men": 0.7, "senior women": 0.6 }], profile_axes: [] };
   m = p.match(/^\/tables\/([^/]+)$/);
   if (m) {
     const name = m[1];
     if (name === "team_tournament_zone") return { name, total: 18, offset: 0, rows: Array.from({ length: 18 }, (_, k) => ({ zone_x: Math.floor(k / 3), zone_y: k % 3, team_actions: 10 + k, opponent_actions: 30 - k })) };
     if (name === "average_position_group") return { name, total: 6, offset: 0, rows: ["with_ball", "without_ball"].flatMap((st, a) => ["Defender", "Midfielder", "Forward"].map((g, b) => ({ state: st, position_group: g, mean_x_m: 30 + b * 15 + a * -6, mean_y_m: 34 }))) };
+    const valuesFor = (i) => Object.fromEntries(measuresFor(i, true).map((m) => [m.measure, m.value]));
+    if (name === "team_tournament") return { name, total: 4, offset: 0, rows: TEAMS.map((t, i) => ({ team: t, matches: 3, ...valuesFor(i) })) };
+    if (name === "team_match") { const only = url.searchParams.get("team"); return { name, total: 4, offset: 0, rows: [[100, "Alpha", "Bravo"], [100, "Bravo", "Alpha"], [101, "Charlie", "Delta"], [101, "Delta", "Charlie"]].filter((r) => !only || r[1] === only).map(([match_id, team, opponent]) => ({ match_id, team, opponent, ...valuesFor(TEAMS.indexOf(team) + (match_id - 100)) })) }; }
+    if (name === "shot_bins") return { name, total: 4, offset: 0, rows: [0, 15].flatMap((m) => ["Alpha", "Bravo"].map((team, k) => ({ match_id: 100, team, bin_start_min: m, shots: 2, xg: 0.3 + k * 0.1, goals: 0 }))) };
+    if (name === "team_match_zone") return { name, total: 18, offset: 0, rows: Array.from({ length: 18 }, (_, k) => ({ match_id: 100, zone_x: Math.floor(k / 3), zone_y: k % 3, team_actions: 10 + k, opponent_actions: 30 - k, contests_share: 0.5, territory_share: 0.3 + k / 60 })) };
     if (name === "character") return { name, total: 4, offset: 0, rows: TEAMS.map((t, i) => ({ team: t, patience_z: i - 1.5, press_z: 1.5 - i, character: "Mixed · Balanced" })) };
     if (name === "performance_team_tournament") return { name, total: 4, offset: 0, rows: TEAMS.map((t) => ({ team: t, matches: 3, earned: 1, deserved_more: 0, deserved_better: 1, fortunate: 0, held_on: 1, outplayed: 0, even: 0 })) };
-    if (name === "performance_team_match") return { name, total: 2, offset: 0, rows: [{ match_id: 100, team: "Bravo", verdict: "deserved better" }, { match_id: 101, team: "Charlie", verdict: "fortunate" }] };
+    if (name === "performance_team_match") return { name, total: 3, offset: 0, rows: [{ match_id: 100, team: "Alpha", verdict: "earned", margin: 0.8 }, { match_id: 100, team: "Bravo", verdict: "deserved better", margin: 0.1 }, { match_id: 101, team: "Charlie", verdict: "fortunate", margin: -0.4 }] };
+    if (name === "profile_team") return { name, total: 4, offset: 0, rows: TEAMS.map((team, i) => ({ team, matches: 3 + i })) };
     return { name, total: 0, offset: 0, rows: [] };
   }
-  if (p === "/tables") return [{ name: "character", rows: 4, levels: ["senior"], columns: ["tournament", "team"] }];
+  if (p === "/tables") return [{ name: "profile_team", rows: 4, levels: ["senior"], columns: ["team", "matches"] }, { name: "character", rows: 4, levels: ["senior"], columns: ["team", "character"] }];
   if (p === "/ask/status") return { available: false, reason: "no_key", month: "2030-06", cap_usd: 1, spent_usd: 0, reserved_usd: 0, remaining_usd: 1, calls: 0 };
   return undefined;
 }

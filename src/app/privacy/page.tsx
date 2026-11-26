@@ -5,20 +5,20 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function Privacy() {
   return (
     <div className="page">
-      <div className="stack">
+      <header className="masthead">
         <p className="eyebrow">Privacy</p>
         <h1>Privacy policy</h1>
         <p className="lede">Last updated 25 November 2026.</p>
-      </div>
-      <section className="stack">
+      </header>
+      <section className="section">
         <h2>What the app shows</h2>
         <p>Trivium shows tactical profiles of national teams at team and tournament level. It contains no information about individual players: no names, dates of birth, shirt numbers or player profiles.</p>
       </section>
-      <section className="stack">
+      <section className="section">
         <h2>What stays on your device</h2>
         <p>The view you choose (coach, analyst, fan or federation), the teams you follow, and saved copies of pages for offline use. This stays on your device and is never sent to us. Clearing the app’s storage removes it.</p>
       </section>
-      <section className="stack">
+      <section className="section">
         <h2>What is sent when you use the app</h2>
         <ul className="stack" style={{ paddingLeft: 18 }}>
           <li>To show data, the app asks our data service for team, match and tournament tables. These requests carry no account or personal details.</li>
@@ -27,15 +27,15 @@ export default function Privacy() {
           <li>Our hosting providers keep standard technical logs of requests, such as the address a request came from, for security and to keep the service running.</li>
         </ul>
       </section>
-      <section className="stack">
+      <section className="section">
         <h2>What we do not do</h2>
         <p>There are no accounts, no advertising, no analytics or tracking tools, and no sale or sharing of data. The app does not use your location, contacts, camera or microphone.</p>
       </section>
-      <section className="stack">
+      <section className="section">
         <h2>Children</h2>
         <p>The app is not directed at children and collects no personal information from anyone. The data it shows is aggregated to teams.</p>
       </section>
-      <section className="stack">
+      <section className="section">
         <h2>Contact</h2>
         <p>For privacy questions, contact the project owner at the address listed on the store page.</p>
       </section>

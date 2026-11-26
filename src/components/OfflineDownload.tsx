@@ -18,7 +18,7 @@ export function OfflineDownload() {
     }
   };
   return (
-    <div className="card">
+    <div className="stack">
       <h2>Use offline</h2>
       <p className="small">Save every team page, written for the {view.label} view, on this device. It takes a minute and is a few megabytes.</p>
       <div className="row">

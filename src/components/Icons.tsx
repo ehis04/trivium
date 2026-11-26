@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type IconName =
   | "home" | "teams" | "matches" | "matchup" | "pitch" | "graphs" | "ask" | "trophy" | "methods" | "tables" | "search"
-  | "menu" | "close" | "arrow" | "swap" | "shield" | "bolt" | "target" | "download" | "info";
+  | "fold" | "menu" | "close" | "arrow" | "swap" | "shield" | "bolt" | "target" | "download" | "info";
 
 const PATHS: Record<IconName, ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /></>,
@@ -17,6 +17,7 @@ const PATHS: Record<IconName, ReactNode> = {
   tables: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><path d="M3 10h18M9 10v9.5M15 10v9.5" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+  fold: <><rect x="3" y="4" width="18" height="16" rx="1" /><path d="M9 4v16M16 9l-3 3 3 3" /></>,
   close: <><path d="m6 6 12 12M18 6 6 18" /></>,
   arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
   swap: <><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></>,
@@ -40,7 +41,7 @@ export function BrandMark({ size = 34 }: { size?: number }) {
   return (
     <span className="brand-mark" style={{ width: size, height: size }} aria-hidden="true">
       <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 24 24" fill="#fff">
-        <rect x="3" y="12" width="5" height="9" rx="1.6" /><rect x="9.5" y="4" width="5" height="17" rx="1.6" /><rect x="16" y="9" width="5" height="12" rx="1.6" opacity="0.8" />
+        <rect x="3" y="12" width="5" height="9" /><rect x="9.5" y="3" width="5" height="18" /><rect x="16" y="8" width="5" height="13" opacity="0.75" />
       </svg>
     </span>
   );

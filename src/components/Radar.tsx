@@ -19,8 +19,8 @@ export function Radar({ series, size = 220, labels = true, dark = false }: { ser
   const c = size / 2;
   const R = size * (labels ? 0.3 : 0.42);
   const grid = [0.25, 0.5, 0.75, 1];
-  const stroke = dark ? "rgba(255,255,255,0.22)" : "#cfd7e6";
-  const text = dark ? "#dbe5ff" : "#3d4a63";
+  const stroke = dark ? "rgba(255,255,255,0.22)" : "#d9d9d3";
+  const text = dark ? "#e8f0eb" : "#0b0b0b";
   const summary = series.map((s) => `${s.name}: ${SCORE_ORDER.map((k) => `${SCORE_TITLES[k]} ${Math.round(100 * (percentile(s.scores[k]) ?? 0))}`).join(", ")}`).join("; ");
   return (
     <svg viewBox={`${labels ? -size * 0.12 : 0} 0 ${labels ? size * 1.24 : size} ${size}`} width="100%" style={{ maxWidth: labels ? size * 1.24 : size }} role="img" aria-label={`Profile triangle. ${summary}`}>

@@ -4,7 +4,7 @@ import { gzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-const BUDGET_KB = { firstLoadJs: 220, plotlyChunk: 1100 };
+const BUDGET_KB = { allJs: 440 };
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -13,13 +13,10 @@ function walk(dir: string): string[] {
   });
 }
 
-test("JavaScript budget (gzipped)", () => {
+test("JavaScript budget (gzipped, every page together)", () => {
   const files = walk("out/_next/static").filter((f) => f.endsWith(".js"));
-  const sizes = files.map((f) => ({ f, kb: gzipSync(readFileSync(f)).length / 1024, plotly: readFileSync(f, "utf8").includes("plotly.js") && statSync(f).size > 500_000 }));
-  const plotly = sizes.filter((s) => s.plotly);
-  const rest = sizes.filter((s) => !s.plotly).reduce((sum, s) => sum + s.kb, 0);
-  expect(plotly.every((s) => s.kb <= BUDGET_KB.plotlyChunk)).toBe(true);
-  expect(rest).toBeLessThanOrEqual(BUDGET_KB.firstLoadJs * 2);
+  const total = files.reduce((sum, f) => sum + gzipSync(readFileSync(f)).length / 1024, 0);
+  expect(total).toBeLessThanOrEqual(BUDGET_KB.allJs);
 });
 
 test("a team page is interactive quickly on a phone-class CPU", async ({ page }) => {

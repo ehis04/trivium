@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("pages already opened keep working with no connection", async ({ page, context }) => {
   test.skip(test.info().project.name === "desktop", "one browser is enough for the offline check");
   await page.goto("/?role=coach");
-  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === "activated");
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state), { timeout: 20_000 }).toBe("activated");
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await page.goto("/team/?level=senior&tournament=senior_men_demo2030&team=Alpha");

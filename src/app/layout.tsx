@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
 import { RoleProvider } from "@/lib/role-context";
 import { Shell } from "@/components/Shell";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f5c5c",
+  themeColor: "#0b0b0b",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

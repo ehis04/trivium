@@ -1,5 +1,5 @@
 /* Trivium service worker: keeps the app shell and every JSON answer the app has read, so it works with no connection. */
-const VERSION = "v1";
+const VERSION = "v3";
 const SHELL = `trivium-shell-${VERSION}`;
 const DATA = `trivium-data-${VERSION}`;
 const PAGES = ["/", "/teams/", "/team/", "/matches/", "/match/", "/compare/", "/matchup/", "/pitch/", "/graphs/", "/tournaments/", "/overview/", "/ask/", "/methods/", "/tables/", "/privacy/"];

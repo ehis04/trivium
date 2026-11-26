@@ -7,8 +7,8 @@ const MATCHUP = `/matchup/?level=senior&ta=${T}&a=Alpha&tb=${T}&b=Bravo`;
 
 const ROLES = {
   coach: { headline: "What to do against this team", firstTab: "Instructions", forYou: "Matchup lab" },
-  analyst: { headline: "Every measure, its repeatability and its source", firstTab: "Measures", forYou: "Graphs" },
-  fan: { headline: "How this team plays, and whether results were earned", firstTab: "Character", forYou: "Were results earned?" },
+  analyst: { headline: "Every measure, its repeatability and its source", firstTab: "Measures", forYou: "Methods" },
+  fan: { headline: "How this team plays, and whether results were earned", firstTab: "Character", forYou: "Matches" },
   federation: { headline: "Styles across teams, tournaments and levels", firstTab: "Profile", forYou: "Graphs" },
 } as const;
 
@@ -25,32 +25,29 @@ async function goTo(page: Page, label: string) {
 }
 
 test.describe("home", () => {
-  test("explains the idea and previews every tool", async ({ page }) => {
+  test("explains the idea and offers live tools", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("How does a team really play");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("How does a team");
     await expect(page.getByText("The research question.")).toBeVisible();
-    for (const h of ["Three questions describe how a team plays", "Tools to explore the profiles", "From public tournament data to a coach"]) {
-      await expect(page.getByRole("heading", { name: new RegExp(h) })).toBeVisible();
-    }
-    for (const name of ["Matchup lab", "Pitch view", "Graphs", "Ask", "Were results earned?"]) {
-      await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
+    for (const h of ["Three questions describe how a team plays", "Put any two measures against each other", "Was the result earned?", "Ask in plain English"]) {
+      await expect(page.getByRole("heading", { name: h })).toBeVisible();
     }
     await expect(page.getByRole("contentinfo")).toContainText("It is not a results predictor");
   });
 
   for (const [role, spec] of Object.entries(ROLES)) {
-    test(`${role}: the preview this role is pointed at is marked for them`, async ({ page }) => {
+    test(`${role}: its tools are marked for them`, async ({ page }) => {
       await setRole(page, role);
-      const card = page.locator(".tool", { has: page.getByRole("heading", { name: spec.forYou, level: 3 }) });
-      await expect(card.getByText("For you")).toBeVisible();
+      await expect(page.getByRole("link", { name: `Open ${spec.forYou}` }).getByText("For you")).toBeVisible();
     });
   }
 
-  test("the matchup preview changes when another matchup is chosen", async ({ page }) => {
+  test("the preview pitch and the chart can be changed", async ({ page }) => {
     await page.goto("/");
-    const group = page.getByRole("group", { name: "Try a matchup" });
-    await group.getByRole("button", { name: "Argentina v France" }).click();
-    await expect(page.getByRole("link", { name: /Open the Matchup lab/ }).first()).toHaveAttribute("href", /a=Argentina/);
+    await page.getByLabel("Try a matchup").selectOption({ index: 3 });
+    await expect(page.getByRole("link", { name: /Open in the Matchup lab/ })).toHaveAttribute("href", /a=Argentina/);
+    await page.getByLabel("Across").selectOption("ppda");
+    await expect(page.getByRole("group", { name: /Every team: Passes allowed/ })).toBeVisible();
   });
 
   test("a question typed on the home page opens Ask and is answered", async ({ page }) => {
@@ -101,14 +98,45 @@ test.describe("navigation", () => {
   });
 });
 
+test("the sidebar folds away and stays folded", async ({ page }) => {
+  test.skip(!isDesktop(page), "desktop only");
+  await page.goto("/");
+  const width = async () => (await page.locator(".rail").boundingBox())!.width;
+  const open = await width();
+  await page.getByRole("button", { name: "Fold the sidebar" }).click();
+  await expect.poll(width).toBeLessThan(open / 2);
+  await page.reload();
+  await expect(page.locator(".app")).toHaveAttribute("data-rail", "closed");
+  await page.getByRole("button", { name: "Open the sidebar" }).click();
+  await expect.poll(width).toBe(open);
+});
+
 test.describe("teams", () => {
-  test("filter and open a team", async ({ page }) => {
+  test("filter, switch to a table and sort", async ({ page }) => {
     await page.goto("/teams/");
     await expect(page.getByRole("heading", { name: "4 teams" })).toBeVisible();
     await page.getByLabel("Filter teams").fill("brav");
     await expect(page.getByRole("heading", { name: "1 teams" })).toBeVisible();
-    await page.getByRole("link", { name: /Bravo/ }).click();
-    await expect(page.getByRole("heading", { name: "Bravo" })).toBeVisible();
+    await page.getByLabel("Filter teams").fill("");
+    await page.getByRole("button", { name: "Table" }).click();
+    await page.getByRole("button", { name: /^Controls/ }).click();
+    await expect(page.getByRole("row").nth(1)).toContainText("Alpha");
+  });
+
+  test("a score slider narrows the list", async ({ page }) => {
+    await page.goto("/teams/");
+    await page.getByLabel(/Controls the game: ahead of at least/).fill("90");
+    await expect(page.getByRole("heading", { name: "1 teams" })).toBeVisible();
+  });
+
+  test("two teams can be sent to compare, and more added", async ({ page }) => {
+    await page.goto("/teams/");
+    await page.getByRole("button", { name: "Add to compare" }).first().click();
+    await page.getByRole("button", { name: "Add to compare" }).first().click();
+    await page.getByRole("link", { name: "Compare 2 teams" }).click();
+    await expect(page.getByRole("columnheader", { name: "Bravo" })).toBeVisible();
+    await page.getByRole("button", { name: "Add a team" }).click();
+    await expect(page.getByRole("columnheader", { name: "Charlie" })).toBeVisible();
   });
 
   for (const [role, spec] of Object.entries(ROLES)) {
@@ -125,6 +153,8 @@ test.describe("teams", () => {
     await setRole(page, "coach");
     await page.goto(TEAM);
     await expect(page.getByText("Instruction 3 against Alpha.")).toBeVisible();
+    await page.getByRole("button", { name: "Show the evidence" }).first().click();
+    await expect(page.getByText(/standard deviations/)).toBeVisible();
     await page.locator('select[aria-label="View as"]:visible').first().selectOption("fan");
     await expect(page.getByRole("tab").first()).toHaveText("Character");
     await page.getByRole("tab", { name: "Instructions" }).click();
@@ -132,104 +162,176 @@ test.describe("teams", () => {
     await expect(page.getByText("Instruction 2 against Alpha.")).toHaveCount(0);
   });
 
-  test("profile tab shows the triangle and the three scores", async ({ page }) => {
+  test("the profile wheel compares against another team", async ({ page }) => {
     await page.goto(TEAM + "&tab=profile");
     await expect(page.getByRole("img", { name: /Profile triangle/ })).toBeVisible();
-    await expect(page.getByText("Controls the game").first()).toBeVisible();
+    await page.getByLabel("Overlay another team").selectOption("Bravo");
+    await expect(page.getByText("The dashed outline is Bravo.")).toBeVisible();
+    await page.getByRole("button", { name: /^Own-third pass retention: ahead/ }).click();
+    await expect(page.getByRole("heading", { name: "Own-third pass retention" })).toBeVisible();
+  });
+
+  test("matches and measures tabs are explorable", async ({ page }) => {
+    await page.goto(TEAM + "&tab=matches");
+    await page.getByLabel("Measure").selectOption("ppda");
+    await expect(page.getByRole("group", { name: /Passes allowed per defensive action in each match/ })).toBeVisible();
+    await page.goto(TEAM + "&tab=measures");
+    await page.getByLabel("Search measures").fill("width");
+    await page.getByRole("button", { name: "Attacking width" }).click();
+    await expect(page.getByText("Definition of Attacking width.")).toBeVisible();
   });
 
   test("follow a team and see it on the teams page", async ({ page }) => {
     await page.goto(`/team/?level=senior&tournament=${T}&team=Charlie`);
-    await page.getByRole("button", { name: "Follow" }).click();
+    await page.getByRole("button", { name: "Follow", exact: true }).click();
     await expect(page.getByRole("button", { name: "Following" })).toBeVisible();
     await page.goto("/teams/");
-    await expect(page.getByRole("region", { name: "Followed teams" })).toContainText("Charlie");
-  });
-
-  test("the team page links into the tools with the team already chosen", async ({ page }) => {
-    await page.goto(TEAM);
-    await page.getByRole("link", { name: /Set up a matchup/ }).click();
-    await expect(page).toHaveURL(/matchup/);
-    await expect(page.getByText("Alpha").first()).toBeVisible();
+    await page.getByLabel(/Followed only/).check();
+    await expect(page.getByRole("heading", { name: "1 teams" })).toBeVisible();
   });
 });
 
 test.describe("matchup lab and pitch view", () => {
-  test("shows the duel, the pitch and the readings", async ({ page }) => {
+  test("shows the pitch, the readings and each coach's page", async ({ page }) => {
     await page.goto(MATCHUP);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("matchup");
     await expect(page.getByRole("img", { name: /Pitch: Alpha attack/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Build-up against the press" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Space in behind" })).toBeVisible();
     await expect(page.getByText("It is not a prediction of the result.")).toBeVisible();
-    await expect(page.getByText("Alpha's coach against Bravo")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Alpha's coach against Bravo" })).toBeVisible();
   });
 
-  test("changing the teams changes the pitch and the readings", async ({ page }) => {
+  test("changing teams, swapping and who attacks redraw the pitch", async ({ page }) => {
     await page.goto(MATCHUP);
-    await expect(page.getByRole("img", { name: /Pitch: Alpha attack/ })).toBeVisible();
     await page.getByLabel("Team B team").selectOption("Delta");
     await expect(page.getByRole("img", { name: /against Delta/ })).toBeVisible();
-    await expect(page).toHaveURL(/b=Delta/);
-  });
-
-  test("swapping the teams and who attacks redraws the pitch", async ({ page }) => {
-    await page.goto(MATCHUP);
     await page.getByRole("button", { name: "Swap the teams" }).click();
-    await expect(page.getByRole("img", { name: /Pitch: Bravo attack/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Pitch: Delta attack/ })).toBeVisible();
     await page.getByRole("button", { name: "Alpha attack" }).click();
     await expect(page.getByRole("img", { name: /Pitch: Alpha attack/ })).toBeVisible();
   });
 
-  test("layers can be switched on and off", async ({ page }) => {
+  test("a what-if slider changes the pitch and can be reset", async ({ page }) => {
     await page.goto(MATCHUP);
-    const press = page.getByRole("button", { name: "Press", exact: true });
-    await expect(press).toHaveAttribute("aria-pressed", "true");
-    await press.click();
-    await expect(press).toHaveAttribute("aria-pressed", "false");
+    const reset = page.getByRole("button", { name: /Reset what-if/ });
+    await expect(reset).toBeDisabled();
+    const pitch = page.getByRole("img", { name: /Pitch: Alpha attack/ });
+    const before = await pitch.getAttribute("aria-label");
+    await page.getByRole("slider", { name: "Back line height" }).focus();
+    for (let i = 0; i < 25; i++) await page.keyboard.press("ArrowRight");
+    await expect(pitch).not.toHaveAttribute("aria-label", before!);
+    await expect(page.getByText(/\(was /)).toBeVisible();
+    await reset.click();
+    await expect(pitch).toHaveAttribute("aria-label", before!);
   });
 
-  test("a featured matchup can be loaded", async ({ page }) => {
-    await page.goto("/matchup/");
-    await page.getByRole("button", { name: /England v Spain, Euro 2024/ }).click();
-    await expect(page).toHaveURL(/a=England/);
+  test("the defending line can be dragged", async ({ page }) => {
+    test.skip(!isDesktop(page), "pointer drag checked on desktop");
+    await page.goto(MATCHUP);
+    const handle = page.locator(".pitch-svg g.drag").first();
+    await handle.scrollIntoViewIfNeeded();
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x - 120, box.y + box.height / 2, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.getByRole("button", { name: "Reset what-if (1)" })).toBeEnabled();
+  });
+
+  test("a measure duel highlights both teams", async ({ page }) => {
+    await page.goto(MATCHUP);
+    await page.getByLabel("Measure", { exact: true }).selectOption("ppda");
+    await expect(page.getByRole("group", { name: /with Alpha and Bravo highlighted/ })).toBeVisible();
   });
 
   test("U-17 matchups use zones and positions", async ({ page }) => {
     await page.goto("/matchup/?level=u17&ta=u17_demo2030&a=Alpha&tb=u17_demo2030&b=Bravo");
     await expect(page.getByRole("button", { name: "Where play goes" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Average positions" })).toBeVisible();
     await expect(page.getByRole("img", { name: /Pitch:/ })).toBeVisible();
   });
 
-  test("the pitch view page works on its own", async ({ page }) => {
-    await page.goto(MATCHUP.replace("/matchup/", "/pitch/"));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("on the pitch");
-    await expect(page.getByRole("img", { name: /Pitch:/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Build-up against the press" })).toHaveCount(0);
+  test("the pitch view draws a team match by match", async ({ page }) => {
+    await page.goto(`/pitch/?level=senior&ta=${T}&a=Alpha`);
+    await expect(page.getByRole("img", { name: /Alpha shape: back line/ })).toBeVisible();
+    await page.getByLabel("Match", { exact: true }).selectOption("100");
+    await expect(page.getByRole("heading", { name: /Alpha v Bravo/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Shape against Bravo" })).toBeVisible();
+  });
+
+  test("the U-17 pitch view switches the area measure", async ({ page }) => {
+    await page.goto("/pitch/?level=u17&ta=u17_demo2030&a=Alpha");
+    await page.getByRole("button", { name: "Territory share" }).click();
+    await expect(page.getByRole("img", { name: /Alpha: Territory share by area/ })).toBeVisible();
   });
 });
 
-test.describe("graphs, matches and the rest", () => {
-  test("graphs show a chart per question with a text alternative", async ({ page }) => {
+test.describe("graphs", () => {
+  test("the scatter takes any measures, pins teams and offers a comparison", async ({ page }) => {
     await page.goto("/graphs/");
-    for (const name of ["Who controls games, and who builds cleanly?", "Does strength explain how a team plays?", "How do teams build and press?", "Were the results earned by the play?", "Which measures can we trust?"]) {
-      await expect(page.getByRole("region", { name })).toBeVisible();
-    }
-    await expect(page.getByRole("img", { name: /Scatter of 4 teams/ })).toBeVisible();
+    await page.getByLabel("Across").selectOption("ppda");
+    await expect(page.getByRole("group", { name: /Scatter of 4 teams: Passes allowed/ })).toBeVisible();
+    await page.getByRole("button", { name: /^Alpha:/ }).press("Enter");
+    await page.getByRole("button", { name: /^Bravo:/ }).press("Enter");
+    await expect(page.getByRole("link", { name: "Compare pinned" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear 2 pinned" }).click();
   });
 
-  test("matches list and a match page with verdicts", async ({ page }) => {
+  test("every view works", async ({ page }) => {
+    await page.goto("/graphs/");
+    await page.getByRole("tab", { name: "Rankings" }).click();
+    await expect(page.getByRole("list", { name: /Teams ranked by/ })).toBeVisible();
+    await page.getByRole("tab", { name: "Across tournaments" }).click();
+    await expect(page.getByRole("group", { name: /in every tournament/ })).toBeVisible();
+    await page.getByRole("tab", { name: "Heat table" }).click();
+    await expect(page.getByRole("region", { name: "Heat table of teams" })).toContainText("Alpha");
+    await page.getByRole("tab", { name: "Earned results" }).click();
+    await page.getByRole("button", { name: "Earned it" }).click();
+    await expect(page.getByRole("button", { name: "Earned it" })).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+test.describe("the other pages", () => {
+  test("the match ledger filters by verdict and opens a match", async ({ page }) => {
     await page.goto("/matches/");
-    await page.getByRole("link", { name: /Alpha/ }).first().click();
-    await expect(page.getByRole("heading", { name: "Alpha 2–1 Bravo" })).toBeVisible();
+    await page.getByRole("button", { name: /Fortunate/ }).click();
+    await expect(page.getByRole("heading", { name: "1 matches" })).toBeVisible();
+    await page.getByRole("button", { name: /Fortunate/ }).click();
+    await page.getByRole("link", { name: "Open Alpha against Bravo" }).click();
+    await expect(page.getByRole("heading", { name: "Alpha 2–1 Bravo" })).toBeAttached();
     await expect(page.getByText("Alpha: Earned it")).toBeVisible();
-    await expect(page.getByText("Bravo: Deserved better")).toBeVisible();
+    await page.getByRole("button", { name: "Shape", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Where each side stood" })).toBeVisible();
   });
 
-  test("compare still shows two teams", async ({ page }) => {
-    await page.goto(`/compare/?level=senior&tournament=${T}&a=Alpha&b=Charlie`);
-    await expect(page.getByRole("columnheader", { name: "Charlie" })).toBeVisible();
+  test("tournaments highlight a style", async ({ page }) => {
+    await page.goto("/tournaments/");
+    await page.getByRole("button", { name: "Direct · Low block" }).click();
+    await expect(page.getByText(/of 4/).first()).toBeVisible();
+  });
+
+  test("ask keeps a history and charts the answer", async ({ page }) => {
+    await page.goto("/ask/");
+    await page.getByRole("button", { name: "Which teams press highest?" }).click();
+    await expect(page.getByRole("img", { name: /Bar chart of Score/ })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Earlier questions" })).toContainText("Which teams press highest?");
+  });
+
+  test("the pass mark changes how many measures pass", async ({ page }) => {
+    await page.goto("/methods/");
+    await expect(page.getByText("2 of 3 pass")).toBeVisible();
+    await page.getByLabel("Pass mark").fill("0.65");
+    await expect(page.getByText("1 of 3 pass")).toBeVisible();
+  });
+
+  test("tables can be chosen, searched and trimmed", async ({ page }) => {
+    await page.goto("/tables/");
+    await page.getByLabel("Search rows").fill("Delta");
+    await expect(page.getByText("1 rows")).toBeVisible();
+    await page.getByText(/^Columns \(/).click();
+    await page.locator("details").getByRole("button", { name: "matches", exact: true }).click();
+    await expect(page.getByRole("columnheader", { name: "matches" })).toHaveCount(0);
+    await page.getByRole("button", { name: /^character/ }).click();
+    await expect(page.getByRole("heading", { name: "character" })).toBeVisible();
   });
 
   test("the old overview address opens the graphs", async ({ page }) => {
@@ -238,7 +340,7 @@ test.describe("graphs, matches and the rest", () => {
   });
 });
 
-const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/"];
+const PAGES = ["/", "/teams/", TEAM, TEAM + "&tab=profile", "/matches/", "/compare/", "/ask/", "/methods/", "/tables/", "/tournaments/", "/graphs/", MATCHUP, MATCHUP.replace("/matchup/", "/pitch/"), "/privacy/", "/graphs/?view=table", "/graphs/?view=ranking", TEAM + "&tab=matches", TEAM + "&tab=measures", "/match/?level=senior&tournament=" + T + "&id=100"];
 for (const path of PAGES) {
   test(`no accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -250,8 +352,9 @@ for (const path of PAGES) {
 }
 
 test("no horizontal scrolling at phone width", async ({ page }) => {
+  test.setTimeout(180_000);
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/teams/", TEAM + "&tab=measures", MATCHUP, "/graphs/", "/methods/", "/ask/"]) {
+  for (const path of PAGES) {
     await page.goto(path);
     await page.getByRole("main").waitFor();
     await page.waitForLoadState("networkidle");

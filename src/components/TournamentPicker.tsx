@@ -30,7 +30,7 @@ export function usePicked(): Picked & { set: (u: Record<string, string | undefin
 export function TournamentPicker({ picked }: { picked: ReturnType<typeof usePicked> }) {
   const list = tournamentsOf(picked.tournaments, picked.level);
   return (
-    <div className="row" role="group" aria-label="Choose tournament">
+    <div className="row" role="group" aria-label="Choose tournament" style={{ flex: "0 1 500px", alignItems: "flex-end" }}>
       <div className="filters">
         {(["senior", "u17"] as Level[]).map((l) => (
           <button key={l} className="pill" aria-pressed={picked.level === l}
@@ -40,7 +40,7 @@ export function TournamentPicker({ picked }: { picked: ReturnType<typeof usePick
         ))}
       </div>
       <label className="visually-hidden" htmlFor="tournament">Tournament</label>
-      <select id="tournament" className="field" style={{ maxWidth: 360 }} value={picked.tournament}
+      <select id="tournament" className="field" style={{ width: "auto", flex: "1 1 220px", maxWidth: 320 }} value={picked.tournament}
               onChange={(e) => picked.set({ tournament: e.target.value, team: undefined })}>
         {list.map((t) => <option key={t.tournament} value={t.tournament}>{t.label}</option>)}
       </select>

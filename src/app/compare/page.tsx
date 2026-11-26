@@ -1,88 +1,89 @@
 "use client";
 
-import { Suspense } from "react";
-import { api } from "@/lib/api";
-import { useLoad } from "@/lib/hooks";
-import { useRole } from "@/lib/role-context";
-import { measureValue, scoreText, SCORE_ORDER, SCORE_TITLES, signed } from "@/lib/words";
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { format, percentileOf, useTournamentData } from "@/lib/data";
+import { teamLink } from "@/lib/selection";
+import { SERIES } from "@/lib/palette";
+import { SCORE_ORDER, SCORE_TITLES } from "@/lib/words";
+import { Segmented, downloadCsv } from "@/components/Controls";
+import { Flag } from "@/components/Flag";
+import { Radar } from "@/components/Radar";
 import { LoadState } from "@/components/ui";
-import { Plot } from "@/components/Plot";
 import { TournamentPicker, usePicked } from "@/components/TournamentPicker";
 
 function Compare() {
   const picked = usePicked();
-  const { view, ready } = useRole();
-  const teams = useLoad(picked.ready ? `${picked.level}/${picked.tournament}` : null, () => api.teams(picked.level, picked.tournament));
-  const names = (teams.data ?? []).map((t) => t.team).sort();
-  const a = picked.get("a") && names.includes(picked.get("a")) ? picked.get("a") : names[0] ?? "";
-  const b = picked.get("b") && names.includes(picked.get("b")) ? picked.get("b") : names[1] ?? "";
-  const page = useLoad(ready && a && b && a !== b ? `${picked.level}/${picked.tournament}/${a}/${b}/${view.role}` : null,
-                       () => api.compare(picked.level, picked.tournament, a, b, view.role));
-  const d = page.data;
-  const gap = d ? SCORE_ORDER.map((k) => ({ k, a: d.team_a.profile[k], b: d.team_b.profile[k] })) : [];
+  const data = useTournamentData(picked.level, picked.tournament);
+  const names = data.teams.map((t) => t.team).sort();
+  const wanted = (picked.get("teams") || [picked.get("a"), picked.get("b")].filter(Boolean).join(",")).split(",").filter((t) => names.includes(t));
+  const chosen = (wanted.length >= 2 ? wanted : [...new Set([...wanted, ...names])].slice(0, 2)).slice(0, 4);
+  const setTeams = (list: string[]) => picked.set({ teams: list.join(","), a: undefined, b: undefined });
+  const [group, setGroup] = useState("all");
+  const [onlyGaps, setOnlyGaps] = useState(false);
+  const rows = chosen.map((n) => data.teams.find((t) => t.team === n)!).filter(Boolean);
+  const groups = [...new Set(data.measures.filter((m) => m.group !== "profile scores").map((m) => m.group))].sort();
+  const table = data.measures.filter((m) => m.group !== "profile scores" && (group === "all" || m.group === group)).map((m) => {
+    const column = data.teams.map((t) => t.values[m.key] ?? null);
+    const cells = rows.map((t) => ({ value: t.values[m.key] ?? null, pct: percentileOf(column, t.values[m.key] ?? null, m.higher ?? true) }));
+    const p = cells.map((c) => c.pct).filter((x): x is number => x !== null);
+    return { m, cells, gap: p.length > 1 ? Math.max(...p) - Math.min(...p) : 0 };
+  }).filter((r) => !onlyGaps || r.gap >= 40).sort((a, b) => (onlyGaps ? b.gap - a.gap : 0));
   return (
     <div className="page">
-      <div className="stack">
+      <header className="masthead">
         <p className="eyebrow">Compare</p>
-        <h1>Compare two teams</h1>
-        <p className="lede">Same tournament, same scale. Differences are in plain words first, numbers second.</p>
-      </div>
-      <TournamentPicker picked={picked} />
-      <div className="grid two">
-        {(["a", "b"] as const).map((slot) => (
-          <div key={slot}>
-            <label className="small" htmlFor={`team-${slot}`}>Team {slot.toUpperCase()}</label>
-            <select id={`team-${slot}`} className="field" value={slot === "a" ? a : b}
-                    onChange={(e) => picked.set({ [slot]: e.target.value })}>
-              {names.map((n) => <option key={n} value={n}>{n}</option>)}
-            </select>
+        <h1>Put up to four teams side by side</h1>
+        <p className="lede">Same tournament, same scale. Show only the big differences to see what really separates them.</p>
+      </header>
+      <div className="section tight"><div className="toolbar">
+        <TournamentPicker picked={picked} />
+        {chosen.map((n, i) => (
+          <div className="control" key={i} style={{ borderTop: `4px solid ${SERIES[i]}`, paddingTop: 4 }}>
+            <label htmlFor={`team-${i}`}>Team {i + 1}</label>
+            <div className="row" style={{ flexWrap: "nowrap" }}>
+              <select id={`team-${i}`} className="field" value={n} onChange={(e) => setTeams(chosen.map((x, k) => (k === i ? e.target.value : x)))}>{names.filter((x) => x === n || !chosen.includes(x)).map((x) => <option key={x}>{x}</option>)}</select>
+              {chosen.length > 2 && <button className="iconbtn" aria-label={`Remove ${n}`} onClick={() => setTeams(chosen.filter((_, k) => k !== i))}>×</button>}
+            </div>
           </div>
         ))}
-      </div>
-      {a === b && a && <p role="alert" className="small">Choose two different teams.</p>}
-      <LoadState loading={page.loading || teams.loading} error={page.error ?? teams.error}>
-        {d && (
-          <>
-            <section className="stack" aria-label="Scores">
-              <p className="eyebrow">The three scores</p>
-              <div className="card">
-                {gap.map(({ k, a: za, b: zb }) => (
-                  <div key={k} className="stack">
-                    <strong>{SCORE_TITLES[k]}</strong>
-                    <span className="small">
-                      {d.team_a.team}: {scoreText(view, k, za)} · {d.team_b.team}: {scoreText(view, k, zb)}
-                      {za !== null && zb !== null ? ` · gap ${signed(za - zb)}` : ""}
-                    </span>
-                  </div>
-                ))}
+        {chosen.length < 4 && names.length > chosen.length && <button className="btn secondary" onClick={() => setTeams([...chosen, names.find((x) => !chosen.includes(x))!])}>Add a team</button>}
+      </div></div>
+      <LoadState loading={data.loading || (!picked.ready && !picked.error)} error={data.error ?? picked.error}>
+        <div className="sheet main-side">
+          <div className="cell" style={{ alignItems: "center" }}>
+            <Radar size={380} series={rows.map((t, i) => ({ name: t.team, color: SERIES[i], scores: { dominant: t.profile.dominant, efficient: t.profile.efficient, resourceful: t.profile.resourceful } }))} />
+            <div className="row">{rows.map((t, i) => <Link key={t.team} className="teamline" href={teamLink(picked.level, picked.tournament, t.team)} style={{ color: "var(--ink)", borderBottom: `4px solid ${SERIES[i]}`, minHeight: 44 }}><Flag team={t.team} />{t.team}</Link>)}</div>
+            {rows.length >= 2 && <Link className="btn" href={`/matchup/?level=${picked.level}&ta=${picked.tournament}&a=${encodeURIComponent(rows[0].team)}&tb=${picked.tournament}&b=${encodeURIComponent(rows[1].team)}`}>Play {rows[0].team} against {rows[1].team}</Link>}
+          </div>
+          <div className="cell" style={{ gap: 18 }}>
+            {SCORE_ORDER.map((k) => (
+              <div key={k} className="stack" style={{ gap: 6 }}>
+                <h3>{SCORE_TITLES[k]}</h3>
+                {rows.map((t, i) => { const p = percentileOf(data.teams.map((x) => x.values[k] ?? null), t.values[k] ?? null) ?? 0; return (
+                  <div key={t.team} style={{ display: "grid", gridTemplateColumns: "110px 1fr 34px", gap: 8, alignItems: "center" }}>
+                    <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.team}</span>
+                    <span className="track" style={{ height: 10 }}><span style={{ display: "block", height: "100%", width: `${p}%`, background: SERIES[i], transition: "width 0.4s" }} /></span><strong className="num small">{p}</strong>
+                  </div>); })}
               </div>
-              <Plot summary={`Scores of ${d.team_a.team} and ${d.team_b.team}`} height={260}
-                    figure={{
-                      data: [d.team_a, d.team_b].map((t, i) => ({
-                        type: "bar", name: t.team, x: SCORE_ORDER.map((k) => SCORE_TITLES[k]),
-                        y: SCORE_ORDER.map((k) => t.profile[k]), marker: { color: i ? "#7a4a00" : "#0f5c5c" },
-                      })),
-                      layout: { barmode: "group", yaxis: { title: "Standard deviations from the tournament mean", zeroline: true },
-                                legend: { orientation: "h", y: -0.25 } },
-                    }} />
-            </section>
-            <section className="stack" aria-label="Measures">
-              <p className="eyebrow">Measures</p>
-              <div className="table-wrap" tabIndex={0} role="region" aria-label="Table, scrollable">
-                <table>
-                  <thead><tr><th className="num">{d.team_a.team}</th><th>Measure</th><th className="num">{d.team_b.team}</th></tr></thead>
-                  <tbody>
-                    {d.measures.map((m) => (
-                      <tr key={m.measure}>
-                        <td className="num">{measureValue(m.team_a, m.unit)}</td><td>{m.label}</td><td className="num">{measureValue(m.team_b, m.unit)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </>
-        )}
+            ))}
+          </div>
+        </div>
+        <section aria-label="Measures">
+          <div className="section tight"><div className="toolbar">
+            <div className="control"><label htmlFor="cg">Kind of measure</label><select id="cg" className="field" value={group} onChange={(e) => setGroup(e.target.value)}><option value="all">All</option>{groups.map((g) => <option key={g}>{g}</option>)}</select></div>
+            <Segmented<"all" | "gaps"> label="Show" value={onlyGaps ? "gaps" : "all"} options={[["all", "Everything"], ["gaps", "Big differences only"]]} onChange={(v) => setOnlyGaps(v === "gaps")} />
+            <button className="btn secondary" onClick={() => downloadCsv("trivium-compare", table.map((r) => ({ measure: r.m.label, ...Object.fromEntries(rows.map((t, i) => [t.team, r.cells[i].value])) })))}>Download CSV</button>
+          </div></div>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table">
+            <table>
+              <thead><tr><th>Measure</th>{rows.map((t, i) => <th key={t.team} className="num" style={{ borderBottom: `3px solid ${SERIES[i]}` }}>{t.team}</th>)}</tr></thead>
+              <tbody>{table.map((r) => { const best = Math.max(...r.cells.map((c) => c.pct ?? -1)); return (
+                <tr key={r.m.key} title={r.m.definition}><td>{r.m.label}</td>{r.cells.map((c, i) => <td key={i} className="num" style={c.pct !== null && c.pct === best && r.m.higher !== null && r.gap > 0 ? { background: "var(--forest-soft)", fontWeight: 800 } : undefined}>{format(r.m, c.value)}<span className="small"> · {c.pct ?? "–"}</span></td>)}</tr>); })}</tbody>
+            </table>
+          </div>
+          <p className="small section">Each cell shows the value and the share of teams it is ahead of. Shaded cells are the strongest of the chosen teams where a measure has a better direction.</p>
+        </section>
       </LoadState>
     </div>
   );

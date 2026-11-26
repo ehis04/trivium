@@ -9,6 +9,7 @@ import { FALLBACK_ROLES } from "@/lib/roles";
 import { useRole } from "@/lib/role-context";
 import { MOBILE_NAV, NAV, ROLE_PICKS, isActive } from "@/lib/nav";
 import { teamLink } from "@/lib/selection";
+import { useStored, writeStored } from "@/lib/store";
 import type { RoleKey } from "@/lib/types";
 import { ROLE_ORDER } from "@/lib/words";
 import { BrandMark, Icon } from "./Icons";
@@ -34,10 +35,10 @@ function RailNav({ onNavigate }: { onNavigate?: () => void }) {
         <nav key={g} className="navgroup" aria-label={g}>
           <h2>{g}</h2>
           {NAV.filter((n) => n.group === g).map((n) => (
-            <Link key={n.key} href={n.href} className="navlink" aria-current={isActive(pathname, n.href) ? "page" : undefined} onClick={onNavigate}>
-              <Icon name={n.icon} />
-              {n.label}
-              {picks.includes(n.key) && <span className="tag">For you</span>}
+            <Link key={n.key} href={n.href} title={n.label} className="navlink" aria-current={isActive(pathname, n.href) ? "page" : undefined} onClick={onNavigate}>
+              <Icon name={n.icon} size={20} />
+              <span className="label">{n.label}</span>
+              {picks.includes(n.key) && <span className="tag" title="Suggested for your role"><span className="visually-hidden">Suggested for you</span></span>}
             </Link>
           ))}
         </nav>
@@ -111,7 +112,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-in">
         <div className="stack">
-          <span className="teamline" style={{ color: "#fff", gap: 10 }}><BrandMark size={30} /><span style={{ fontSize: "1.15rem" }}>Trivium</span></span>
+          <span className="brand"><BrandMark size={28} /> Trivium</span>
           <p>Tactical profiles for national teams. Trivium describes how a team plays, what to do against it, and whether a result was earned by the play. It is not a results predictor.</p>
           <p>Every figure is at team and tournament level. No player is named or profiled.</p>
         </div>
@@ -128,8 +129,8 @@ function Footer() {
           <Link href="/methods/">Methods and limits</Link><Link href="/tables/">Download the tables</Link><Link href="/privacy/">Privacy</Link>
         </div>
         <p className="legal">
-          Senior tournament figures come from public sources: open event data, published match reports and public
-          rating tables. Scores are measured against the other teams of the same tournament.
+          Senior tournament figures come from public sources: open event data, published match reports and public rating tables. Every score is measured
+          against the other teams of the same tournament.
         </p>
       </div>
     </footer>
@@ -141,15 +142,22 @@ export function Shell({ children }: { children: ReactNode }) {
   const online = useOnline();
   const [drawer, setDrawer] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  const closed = useStored("trivium.rail") === "closed";
+  const toggleRail = () => writeStored("trivium.rail", closed ? "open" : "closed");
   if (lastPath !== pathname) {
     setLastPath(pathname);
     if (drawer) setDrawer(false);
   }
   return (
-    <div className="app">
+    <div className="app" data-rail={closed ? "closed" : "open"}>
       <a className="skip" href="#main">Skip to content</a>
       <aside className="rail" aria-label="Site">
-        <Link className="brand" href="/"><BrandMark /> Trivium</Link>
+        <div className="rail-head">
+          <Link className="brand" href="/"><BrandMark size={28} /> Trivium</Link>
+          <button className="collapse" onClick={toggleRail} aria-expanded={!closed} aria-label={closed ? "Open the sidebar" : "Fold the sidebar"}>
+            <Icon name={closed ? "menu" : "fold"} />
+          </button>
+        </div>
         <RailNav />
         <span className="spacer" />
         <div className="rail-foot">
@@ -178,9 +186,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <>
           <div className="drawer-back" onClick={() => setDrawer(false)} />
           <div className="drawer" role="dialog" aria-modal="true" aria-label="Menu">
-            <div className="row between">
-              <Link className="brand" href="/" style={{ display: "flex", alignItems: "center", gap: 10, color: "#fff", textDecoration: "none", fontWeight: 800 }}><BrandMark /> Trivium</Link>
-              <button className="iconbtn" style={{ background: "var(--rail-2)", color: "#fff", borderColor: "#243556" }} aria-label="Close menu" onClick={() => setDrawer(false)}><Icon name="close" /></button>
+            <div className="rail-head" style={{ justifyContent: "space-between" }}>
+              <Link className="brand" href="/"><BrandMark size={28} /> Trivium</Link>
+              <button className="iconbtn" style={{ background: "#141414", color: "#fff", borderColor: "#333" }} aria-label="Close menu" onClick={() => setDrawer(false)}><Icon name="close" /></button>
             </div>
             <RailNav onNavigate={() => setDrawer(false)} />
           </div>
