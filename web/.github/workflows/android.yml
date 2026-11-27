@@ -1,0 +1,29 @@
+name: android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: NEXT_PUBLIC_API_URL=${{ vars.API_URL }} npx cap sync android
+        env: { NEXT_PUBLIC_API_URL: "${{ vars.API_URL }}" }
+      - run: npm run build:native
+        env: { NEXT_PUBLIC_API_URL: "${{ vars.API_URL }}" }
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Build release bundle (unsigned unless signing secrets are set)
+        working-directory: android
+        run: ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: "android/app/build/outputs/**/*" }
