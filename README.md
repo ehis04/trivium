@@ -22,7 +22,7 @@ A measure is used only if it repeats: a team's value from half of its matches ha
 
 - A profile, a style label and up to three instructions for playing against each team.
 - A verdict on every match: whether the result was earned by the play.
-- A read-only data service and a question box over team-level tables, used by the web app (separate repository, `trivium-web`).
+- A read-only data service and a question box over team-level tables, used by the web app in [web/](web/README.md).
 - A local Streamlit dashboard, Excel tables and slide figures.
 
 ![Matchup lab](docs/images/matchup.jpg)
@@ -66,6 +66,7 @@ The question box uses the Anthropic API when `ANTHROPIC_API_KEY` is set and fall
 ```
 src/trivium/   pipeline: ingest, tracking, features, models, export, data service, query box
 app/           Streamlit dashboard
+web/           web and phone app
 deploy/        Cloud Run, spend ledger and monitoring scripts
 tests/         automated tests on made-up data
 docs/          findings

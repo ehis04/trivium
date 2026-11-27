@@ -10,8 +10,8 @@ export PROJECT_ID=your-project-id
 BILLING_ACCOUNT=XXXXXX-XXXXXX-XXXXXX ./deploy/gcp-setup.sh        # once
 ./deploy/set-anthropic-key.sh                                      # optional; paste the key when asked
 ./deploy/deploy-api.sh                                             # prints the API address
-cd ../trivium-web && API_URL=<that address> ./deploy/deploy-web.sh # prints the web address
-cd ../trivium && WEB_ORIGIN=<web address> ./deploy/deploy-api.sh  # lets the web app call the API
+cd web && API_URL=<that address> ./deploy/deploy-web.sh          # prints the web address
+cd .. && WEB_ORIGIN=<web address> ./deploy/deploy-api.sh          # lets the web app call the API
 ALERT_EMAIL=you@example.com ./deploy/monitoring.sh
 ```
 

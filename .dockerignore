@@ -4,6 +4,7 @@
 config.yaml
 data
 docs
+web
 slides
 tests
 notebooks

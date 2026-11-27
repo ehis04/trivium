@@ -1,5 +1,7 @@
 # Trivium web app
 
+Run the commands below from the `web/` folder.
+
 The web and phone app for Trivium: tactical profiles for national teams. It shows how a team plays, what to do against it and whether results were earned by the play. It does not predict results.
 
 Live: https://trivium-web-delta.vercel.app
@@ -23,7 +25,7 @@ Live: https://trivium-web-delta.vercel.app
 
 ## Build
 
-A static Next.js export that reads the Trivium data service (from the `trivium` repository). Charts and pitches are custom SVG. Pages keep their state in the address (`?level=&tournament=&team=`), so the export has no server routes.
+A static Next.js export that reads the Trivium data service (from the [main project](../README.md)). Charts and pitches are custom SVG. Pages keep their state in the address (`?level=&tournament=&team=`), so the export has no server routes.
 
 ```bash
 npm install

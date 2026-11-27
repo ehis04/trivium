@@ -3,6 +3,7 @@ workflows:
     name: iOS to TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 45
+    working_directory: web
     environment:
       groups: [trivium]          # holds API_URL and the App Store Connect API key
       node: 22
@@ -18,7 +19,7 @@ workflows:
       - xcode-project use-profiles
       - xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
     artifacts:
-      - build/ios/ipa/*.ipa
+      - web/build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
         auth: integration

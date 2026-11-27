@@ -9,6 +9,7 @@ downloads/
 *.zip
 *.jsonl
 *.json
+!web/**/*.json
 *.duckdb
 *.duckdb.wal
 *.db
