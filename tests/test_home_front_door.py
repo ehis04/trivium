@@ -79,7 +79,7 @@ def test_glossary_terms_and_filtering() -> None:
         assert f"**{term}**:" in all_text
 
 
-def test_home_front_door_and_captions() -> None:
+def test_home_front_door_and_captions(demo_data: Path) -> None:
     """Home acts as the front door with research question, verified links, and chart captions."""
     home_path = REPO_ROOT / "app" / "Home.py"
     app = AppTest.from_file(str(home_path), default_timeout=45).run()

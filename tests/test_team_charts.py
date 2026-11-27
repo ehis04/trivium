@@ -55,7 +55,7 @@ def test_phase_dot_plot_uses_order_and_skips_missing_phases() -> None:
     assert figure.data[0].y[0] == 0.07
 
 
-def test_team_report_includes_total_tournament_and_phase_sections() -> None:
+def test_team_report_includes_total_tournament_and_phase_sections(demo_data: Path) -> None:
     page = str(Path(__file__).resolve().parents[1] / "app" / "pages" / "2_Team_report.py")
     app = AppTest.from_file(page, default_timeout=60).run()
 

@@ -23,6 +23,15 @@ DATA_SUFFIXES = frozenset(
 )
 DATA_DIRS = frozenset({"data", "build", "raw", "downloads"})
 ALLOWED_DATA = {PurePosixPath("src/trivium/lookup"): frozenset({".csv"})}
+# Settings files of the web app in web/. Its own history was brought in without the prefix, so both forms are allowed.
+WEB_FILES = frozenset(
+    {
+        "package.json", "package-lock.json", "tsconfig.json", "vercel.json", "src/lib/credits.json",
+        "ios/App/App/Assets.xcassets/Contents.json",
+        "ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json",
+        "ios/App/App/Assets.xcassets/Splash.imageset/Contents.json",
+    }
+)
 LOCAL_FILES = frozenset({"config.yaml", ".env", "secrets.toml"})
 MAX_BYTES = 1_000_000
 SIZE_EXEMPT_SUFFIXES = frozenset({".pptx"})
@@ -77,7 +86,8 @@ def _problems(files: list[tuple[str, int]]) -> list[str]:
         suffix = p.suffix.lower()
         if p.parts[0] in DATA_DIRS and p.name != ".gitkeep":
             problems.append(f"{path}: inside data folder {p.parts[0]}/")
-        elif suffix in DATA_SUFFIXES and suffix not in ALLOWED_DATA.get(p.parent, ()):
+        elif suffix in DATA_SUFFIXES and suffix not in ALLOWED_DATA.get(p.parent, ()) \
+                and path.removeprefix("web/") not in WEB_FILES:
             problems.append(f"{path}: data file type {suffix}")
         elif p.name in LOCAL_FILES or p.name.startswith(".env."):
             problems.append(f"{path}: local config or secrets")

@@ -9,7 +9,12 @@ downloads/
 *.zip
 *.jsonl
 *.json
-!web/**/*.json
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!web/vercel.json
+!web/src/lib/credits.json
+!web/ios/**/Contents.json
 *.duckdb
 *.duckdb.wal
 *.db
