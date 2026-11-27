@@ -1,0 +1,96 @@
+TRIVIUM - 4 MINUTE PRESENTATION (WEB APP)
+Each step has SHOW (what is on screen and what to click) and SAY (what you speak).
+
+App: https://trivium-web-delta.vercel.app
+
+BEFORE YOU START
+- Open each of these in its own tab and let it load:
+    Tab 1  Home                 /
+    Tab 2  Team: Morocco        Search "Morocco", choose World Cup 2022
+    Tab 3  Matchup lab          /matchup/   (opens on Spain v Morocco)
+    Tab 4  Match: Germany v Japan, World Cup 2022   (Matches page)
+    Tab 5  How it was built     /how/
+
+
+STEP 1 - THE QUESTION                                       0:00 - 0:30
+SHOW   Tab 1, Home page.
+SAY    "A score tells you who won. It does not tell you how a team plays,
+       what to do against it, or whether the result was earned. A national
+       team gives you only a handful of matches to work that out. Trivium
+       asks how much can be said from those matches, and trusted. It is a
+       tool for describing play. It does not predict results."
+
+
+STEP 2 - A TEAM PROFILE                                     0:30 - 1:30
+SHOW   Tab 2, Morocco, World Cup 2022. Point at the three scores, the style
+       label, then the advice on playing against them.
+SAY    "Every team gets three scores against its own tournament: how much it
+       controls the game, how cleanly it builds and creates, and how
+       cheaply it defends. Then a style. Morocco were direct with a low
+       block. And then what to do about it. Only twenty-nine percent of
+       their regains came in the opponent's half, against an average of
+       thirty-eight, so be patient and use width. Every number is next to
+       the tournament average, so a coach can check the advice."
+
+
+STEP 3 - A MATCHUP                                          1:30 - 2:20
+SHOW   Tab 3, Spain v Morocco. Point at the pitch and the readings. Drag
+       Morocco's defensive line higher and show the reading change.
+SAY    "Put two teams on one pitch. Spain build patiently and press high.
+       Morocco sit deeper and go direct. The readings say where those two
+       styles meet. I can move a line or a slider and ask what changes.
+       These readings are fixed rules applied to the two profiles. They
+       have not been tested against how matches went, so they are questions
+       to explore, not forecasts."
+
+
+STEP 4 - WAS IT EARNED?                                     2:20 - 3:00
+SHOW   Tab 4, Germany v Japan. Point at the verdict, then the chances over
+       time.
+SAY    "Japan won. On control and clean play, Germany were clearly ahead,
+       so the match reads as fortunate for one side and deserved better for
+       the other. Every match in ten tournaments has this page. It judges
+       a performance by what the team did, not only by the score."
+
+
+STEP 5 - WHY TRUST IT                                       3:00 - 3:40
+SHOW   Tab 5, How it was built. Scroll to "What passed" and "What did not
+       work".
+SAY    "A measure only counts if it repeats: split a team's matches in two
+       and the halves have to agree. We compared a hundred and thirty-three
+       definitions. Passing from your own third repeats. Finishing does
+       not, so it is not scored. Playing-style clusters told us little, so
+       we dropped them. Repeatability is moderate, about point six, and we
+       say so."
+
+
+STEP 6 - CLOSE                                              3:40 - 4:00
+SHOW   Tab 1, Home page.
+SAY    "Ten senior tournaments, men's and women's, nearly five hundred
+       matches, 240 team campaigns. Any team, any match, in plain English,
+       on a phone. It will not tell you who wins. It tells you how they
+       play."
+
+
+IF THE DEMO FAILS
+- Reload the page once. The data service may take a few seconds to wake.
+- Pages already opened on this device keep working without a connection.
+
+
+NUMBERS YOU MAY BE ASKED ABOUT
+- 10 tournaments, 492 matches, 240 team-tournaments.
+- 133 definitions compared; pass mark 0.5 for repeatability.
+- Median repeatability: control 0.57, builds and creates 0.67, defends at a
+  low cost 0.58.
+- 233 of 240 team-tournaments have at least one instruction.
+- Verdicts: 65 team-matches were lost after a clear process margin.
+
+ANSWERS TO LIKELY QUESTIONS
+Is this just strong teams being good?
+  Partly: the three scores move together. A strength-adjusted view removes
+  the part a public rating explains.
+Can it predict results?
+  No, and it is not built to. Earlier tests showed a team's past play adds
+  about nothing to a public rating for senior results.
+What about the players?
+  Everything is at team or position-group level. No player is named.

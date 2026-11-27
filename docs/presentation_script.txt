@@ -1,0 +1,199 @@
+TRIVIUM - 4 MINUTE PRESENTATION
+Each step has SHOW (what is on screen and what to click) and SAY (what you speak).
+Only say the SAY text. Roughly 560 spoken words, about 4 minutes.
+
+Dashboard: http://localhost:8501
+Sidebar on every page: Tournament, Team, Match, and a "Presenter mode" tick box.
+
+BEFORE YOU START
+- Open the dashboard on the Home page. Tournament = men.
+- Open these in separate tabs so you only switch tabs, never wait:
+    Tab 1  Home
+    Tab 2  Match review (sidebar: men, Ireland, Panama 1-4 Ireland)
+    Tab 3  Ask
+    Tab 4  Coach view (sidebar: men, Ireland)
+    Tab 5  Method and limits
+- Tick Presenter mode if you want a cleaner screen.
+
+
+======================================================================
+STEP 1 - THE QUESTION                                   0:00 - 0:30
+======================================================================
+SHOW   Tab 1, Home page. Stay at the top: the research question and the
+       three-line description of Dominant, Efficient and Resourceful.
+
+SAY    "Every tournament has teams that go further than anyone expected.
+       We wanted to know why. So we gave every team a fair expectation
+       before a ball was kicked, using its senior Elo rating, and then
+       measured who beat that expectation. Then we asked what those teams
+       did differently. We describe every team with three scores:
+       Dominant, how much of the match it controlled. Efficient, whether
+       that control became chances. And Resourceful, how cheaply it got
+       that control in running and defending."
+
+
+======================================================================
+STEP 2 - WHAT WE BUILT, AND WHY YOU CAN TRUST IT        0:30 - 1:30
+======================================================================
+SHOW   Tab 1, Home page. Scroll down to "Actual against expected points"
+       and "Every team ranked against its strength". Point at a team that
+       sits well above the line. Keep this on screen for the whole step.
+
+SAY    "Behind this page is a pipeline that turns three raw sources into
+       one answer: StatsBomb match events for all 156 matches, FIFA
+       tracking data that follows every player 25 times a second for the
+       men's games, and FIFA's physical and match reports. One command
+       rebuilds all of it, so another analyst can run the whole thing and
+       get the same pages.
+
+       Three technical details matter, because each one is a place the
+       answer could have gone wrong.
+
+       First, tracking data is huge, over a gigabyte per match. We stream
+       it straight out of the zip file, one match at a time, so it fits on
+       a laptop and nothing is copied around.
+
+       Second, we checked it. Our distances from tracking match FIFA's
+       official figures to within two percent for every team.
+
+       Third, the tracking and the match events run on different clocks.
+       Without fixing that, a pass would appear several yards from the
+       ball. We found the offset for each half of each match
+       automatically. After that, the ball and the event line up to about
+       three and a half yards in nearly every half."
+
+
+======================================================================
+STEP 3 - THE FINDING                                    1:30 - 2:15
+======================================================================
+SHOW   Tab 1, Home page. Scroll to "The pattern in one picture" and
+       "What separates teams once strength is accounted for". If these
+       are hard to find, use the Tactical profiles page instead (sidebar
+       link) and show "Results by team style".
+
+SAY    "Here is the answer. In the men's tournament, teams that were
+       dominant and resourceful went further than their strength
+       predicted. The twenty-three teams that were dominant, efficient
+       and resourceful averaged almost a quarter of a point more per
+       match than expected, and fifteen of them beat expectation.
+
+       And one detail changes how a coach should think about it:
+       dominance pays off through the chances, not the duels. Winning
+       more contests made no clear difference. Creating more of the
+       chances did. What a team spends in running doesn't matter either.
+       What matters is what each point of control costs."
+
+
+======================================================================
+STEP 4 - LIVE DEMO                                      2:15 - 3:15
+======================================================================
+SHOW   Switch to Tab 2, Match review, Panama 1-4 Ireland.
+       Point at: "Which team had more match control?" (the bars), then
+       scroll to "Chances created through the match", then
+       "Territory and contests by pitch zone".
+
+SAY    "Take Ireland, who were debutants. They beat Panama four-one while
+       having only thirty-seven percent of the territory. But they created
+       sixty-three percent of the chances. That is the whole idea on one
+       page: control isn't possession, it's what you do with it. Every
+       match in the tournament has this page."
+
+SHOW   Switch to Tab 3, Ask. Type: "Why did Ireland beat their
+       expectation?" and press enter. Wait for the text, table and chart.
+
+SAY    "Anyone can also just ask. The question box doesn't write its own
+       database queries. It picks one function from a fixed list, our
+       code runs it, and the AI only writes up the numbers that come
+       back. Only team-level results ever reach the AI, never raw
+       rows, and never a named player. These are under-17s."
+
+
+======================================================================
+STEP 5 - WHAT A COACH DOES WITH IT                      3:15 - 3:40
+======================================================================
+SHOW   Switch to Tab 4, Coach view (Ireland). Point at the Scouting card,
+       then "Three things to do against them".
+
+SAY    "For any team, the coach view gives a plain-English profile and
+       three things to do against them. For your own team, check the
+       three scores after each group match. Dominant at a low cost is the
+       profile that goes further. If your control is costing too much
+       running and defending, fix how you win the ball before the
+       knockouts."
+
+
+======================================================================
+STEP 6 - LIMITS                                         3:40 - 4:00
+======================================================================
+SHOW   Switch to Tab 5, Method and limits. Scroll to "Limits" at the
+       bottom, or stay on "Checks on the data and analysis".
+
+SAY    "We tried to break our own result. We kept only what repeated from
+       match to match and what held with the strongest teams removed. One
+       score, efficiency, didn't repeat, so we say so. The women's
+       tournament points the same way but isn't clear, and we only have
+       tracking for the men. Senior Elo stands in for youth strength, and
+       this shows association, not cause. The code is there for the next
+       team to build on."
+
+
+======================================================================
+STEP 7 - CLOSING                                        3:50 - 4:10
+======================================================================
+SHOW   Stay on Tab 5, or go back to Tab 1, Home page, with the ranked
+       chart on screen. Look at the audience, not the screen.
+
+SAY    "To finish: this is more than a dashboard. It brings together nearly
+       half a million match events and tracking of every player, 25 times a
+       second, across 103 men's matches. We aligned two data providers that
+       run on different clocks, checked our distances against FIFA's own
+       to within two percent, and tested our expectation model on ten senior
+       World Cups. Every finding had to survive tests we set before we saw
+       the results, and the one that failed, we told you about. All of it
+       rebuilds from one command, and a coach can open any team or any match
+       and get an answer in plain English."
+
+NOTE   If you run over time, cut the two sentences on limits in Step 6 down
+       to "the women's result isn't clear and this shows association, not
+       cause", then give the closing in full.
+
+
+======================================================================
+IF THE DEMO FAILS
+======================================================================
+- Dashboard won't load: run in a terminal
+    cd ~/projects/trivium && .venv/bin/python -m streamlit run app/Home.py
+- Ask page API error: it falls back to an offline matcher automatically;
+  keep talking, the answer still appears.
+- Use the screen recording of Steps 4 and 5.
+
+
+======================================================================
+NUMBERS YOU MAY BE ASKED ABOUT
+======================================================================
+- Men 48 teams, women 24 teams; 156 matches.
+- Dominant and Resourceful both clearly go with beating expectation in the
+  men's tournament, and both repeat from match to match.
+- 23 teams dominant, efficient and resourceful: +0.22 points per match
+  above expectation, 15 of 23 above it.
+- Chances share is the part of dominance that carries the result; contests
+  won show no clear difference.
+- Ireland: 8 points against 4.24 expected, reached the round of 16.
+- Tracking distance within 2% of FIFA for every team.
+
+ANSWERS TO LIKELY QUESTIONS
+Is this just strong teams being good?
+  No. Every result is measured against the team's own expectation, and it
+  holds with the strongest quarter of teams removed.
+Is it luck?
+  The scores repeat from match to match, and a team's first matches
+  predict its later ones.
+Why not just possession?
+  Ireland beat Panama 4-1 with 37% of the territory and 63% of the
+  chances.
+Why Elo for youth teams?
+  It picked the winner in 41 of 58 decisive men's group matches and 26 of
+  33 women's; youth record was checked as an alternative.
+What about the players?
+  Shown by team or position group only. No dates of birth, no named
+  profiles.
