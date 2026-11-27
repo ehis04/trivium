@@ -27,11 +27,22 @@ A measure is used only if it repeats: a team's value from half of its matches ha
 
 ![Matchup lab](docs/images/matchup.jpg)
 
+## What has been tested
+
+| Question | Result |
+|---|---|
+| Do the matchup readings show up in a held-out match? | The side given the edge was on that side of average in 70 to 78% of cases (chance 50%) |
+| Do two event providers agree? | 10 of 16 measures and all three scores; Euro 2016 uses only those |
+| Can match reports stand in for event data? | Two of three scores; the 2026 World Cup shows them as estimates and leaves control unscored |
+| Does adjusting for opponents help? | No, apart from one marginal case, so scores are not adjusted |
+
 ## Data
 
-The repository holds code and small public lookup files only. Data lives in a folder outside it, set by `data_root` in `config.yaml`. Senior tournaments are built from public sources: StatsBomb open data, FIFA and UEFA published reports, and public international results. Check each source's terms before reusing its data.
+The repository holds code and small public lookup files only. Data lives in a folder outside it, set by `data_root` in `config.yaml`. Senior tournaments are built from public sources: StatsBomb open data, Wyscout public data (Pappalardo et al. 2019, CC BY 4.0), FIFA and UEFA published reports, and public international results. Check each source's terms before reusing its data.
 
 Every output is at team, tournament or position-group level. No player is named or profiled.
+
+Most downloads are automatic. For Euro 2016, put the three Wyscout files listed in `src/trivium/ingest/wyscout.py` into the `external/wyscout/` folder of the data folder. Steps that need a person are listed in [docs/manual_steps.md](docs/manual_steps.md).
 
 ## Run it
 
@@ -43,6 +54,7 @@ python3 -m venv .venv
 cp config.example.yaml config.yaml      # set data_root
 .venv/bin/trivium check-config          # shows which inputs are found
 .venv/bin/trivium build                 # builds every table, then checks them
+.venv/bin/trivium senior-check          # senior tournaments and the checks on the profiles
 .venv/bin/streamlit run app/Home.py     # local dashboard
 ```
 

@@ -108,16 +108,15 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
     out.push({ id: "territory", title: "Field position", attLabel: `${an} territory`, defLabel: `${dn} territory`, attScore: pc(t), defScore: pc(o), edge: e, text });
   }
 
-  // 4. Width (senior shape)
+  // 4. Width (senior shape). Checked on held-out matches: how wide a side attacks follows its own habit, and the
+  // opponent's defensive width adds nothing, so only the attacking side is read.
   if (hasShape(A) && hasShape(D)) {
     const wide = zOf(A, "att_width"), narrow = neg(zOf(D, "def_width"));
-    e = gap(wide, narrow === null ? null : -narrow, 0.5);
-    text = "Width is unlikely to decide the contest.";
-    if (wide !== null && narrow !== null) {
-      if (wide >= 0.5 && narrow >= 0.5) text = `${an} stretch the pitch and ${dn} defend narrow: expect play out wide and crosses.`;
-      else if (wide >= 0.5) text = `${an} spread wide; ${dn} have to shift as a unit to cover the width.`;
-      else if (narrow >= 0.5) text = `${dn} defend narrow and ${an} attack narrow: the centre will be crowded.`;
-      else if (wide <= -0.5) text = `${an} attack through the middle; ${dn} must keep the half-spaces closed.`;
+    e = "even";
+    text = `${an} attack with about the usual width.`;
+    if (wide !== null) {
+      if (wide >= 0.5) { e = "a"; text = `${an} usually spread wide; ${dn} have to shift as a unit to cover the width.`; }
+      else if (wide <= -0.5) { e = "b"; text = `${an} usually attack through the middle; ${dn} must keep the half-spaces closed.`; }
     }
     out.push({ id: "width", title: "Width", attLabel: `${an} attacking width`, defLabel: `${dn} narrowness`, attScore: pc(wide), defScore: pc(narrow), edge: e, text });
   }
@@ -141,11 +140,13 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
     else if (e !== "even") text = e === "a" ? `${an} create a little more than ${dn} usually allow.` : `${dn} are a little harder to create against than ${an} are creative.`;
   }
   out.push({ id: "chances", title: "Chances created and allowed", attLabel: `${an} create`, defLabel: `${dn} prevent`, attScore: pc(create), defScore: pc(neg(allow)), edge: e, text });
-  return out;
+  // a theme neither side has a measure for is left out
+  return out.filter((r) => r.attScore !== null || r.defScore !== null);
 }
 
 /** One sentence on the likely shape of the game, from control and press. It describes play, not the result. */
 export function headline(a: TeamData, b: TeamData): string {
+  if (zOf(a.page, "dominance_ls") === null || zOf(b.page, "dominance_ls") === null) return `Control is not measured for ${a.team} against ${b.team}, so who has more of the game is left open.`;
   const da = zOf(a.page, "dominance_ls") ?? 0, db = zOf(b.page, "dominance_ls") ?? 0;
   const pa = mean([zOf(a.page, "high_regain_share"), neg(zOf(a.page, "ppda"))]) ?? 0;
   const pb = mean([zOf(b.page, "high_regain_share"), neg(zOf(b.page, "ppda"))]) ?? 0;

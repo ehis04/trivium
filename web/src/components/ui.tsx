@@ -20,6 +20,30 @@ export function LoadState({ loading, error, onRetry, children }: {
   return <>{children}</>;
 }
 
+/** Says what a tournament rests on when it is not built from the full event data. */
+export function BasisNote({ note }: { note: string | null | undefined }) {
+  if (!note) return null;
+  return <div className="banner warn" role="note"><strong>Narrower source</strong><span>{note}</span></div>;
+}
+
+/** How far a score moves when the team's matches are drawn again: a bar from low to high around the average line. */
+export function RangeBar({ value, range }: { value: number | null; range: { low: number; high: number; above_share: number; matches: number } | undefined }) {
+  if (!range || value === null) return null;
+  const at = (z: number) => `${Math.min(100, Math.max(0, ((z + 3) / 6) * 100))}%`;
+  const share = Math.round(100 * range.above_share);
+  const text = `Redrawing its ${range.matches} matches, the score is above the tournament average ${share}% of the time.`;
+  return (
+    <div className="range">
+      <div className="range-track" aria-hidden="true">
+        <i className="range-mid" style={{ left: "50%" }} />
+        <i className="range-span" style={{ left: at(range.low), right: `calc(100% - ${at(range.high)})` }} />
+        <i className="range-value" style={{ left: at(value) }} />
+      </div>
+      <span className="small">{text}{range.low <= 0 && range.high >= 0 ? " Too close to call either side." : ""}</span>
+    </div>
+  );
+}
+
 export function VerdictChip({ verdict }: { verdict: string | null }) {
   if (!verdict) return null;
   const text = VERDICT_TEXT[verdict]?.label ?? verdict;

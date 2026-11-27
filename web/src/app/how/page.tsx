@@ -13,7 +13,7 @@ const SCORES: Array<[string, string, string]> = [
 ];
 
 const STEPS: Array<[string, string]> = [
-  ["Collect", "Open event data for 10 senior tournaments (492 matches, men and women), published match reports and public rating tables. Goals are checked against every final score."],
+  ["Collect", "Open event data for 10 senior tournaments (492 matches, men and women), published match reports and public rating tables, with two more tournaments from narrower sources. Goals are checked against every final score."],
   ["Measure", "Each idea is counted per team and match, added up over the tournament and compared with the other teams of the same tournament."],
   ["Test", "Split a team's matches into two random halves. A measure is a team trait only if the two halves agree (0.5 or more on a 0 to 1 scale)."],
   ["Choose", "133 definitions of build-up, progression, creation and defending were compared. The senior men's tournaments chose; the senior women's tournaments confirmed."],
@@ -32,6 +32,8 @@ const DROPPED: Array<[string, string, string]> = [
   ["Build-up as a sequence", "0.45 at best", "Tried in 36 forms. The best stayed below the pass mark for senior men; forward passes from the own third repeat and are used instead."],
   ["More parts in one score", "0.54 against 0.61", "A seven-part efficiency score repeated less well than a four-part one."],
   ["Playing-style clusters", "One small group", "Grouping teams by possession, pressing and phases separated very little."],
+  ["Adjusting for the opponent", "1 of 11", "It made measures look far more repeatable, but only one of eleven then predicted a held-out match better, and by 3%. The rise came from teammates in a group sharing a schedule, so scores are not adjusted."],
+  ["Most set-piece and transition measures", "2 pass", "Corner conversion, set-piece chance quality, counter-attacks and winning the ball straight back did not repeat. Throw-ins kept (0.59) and time on the ball after winning it (0.55) did and are shown beside the scores, not in them."],
   ["Forecasting results", "About no gain", "A team's earlier play added almost nothing to a public rating for senior results. Trivium describes play and does not forecast."],
 ];
 
@@ -42,6 +44,17 @@ const LIMITS: Array<[string, string]> = [
   ["Description, not cause", "A profile shows how a team played. It cannot show that playing this way caused its results."],
   ["Events only for most", "Open senior data records actions on the ball. Shape and running figures exist only where the source published them."],
   ["Teams, not players", "Every figure is at team or tournament level. No player is named or profiled."],
+];
+
+// Theme, share of held-out matches where the side given the edge was on that side of average, correlation.
+const MATCHUP: Array<[string, number, string]> = [
+  ["Control of the game", 78, "0.59"], ["Build-up against the press", 72, "0.51"], ["Getting forward", 71, "0.49"],
+  ["Chances created and allowed", 70, "0.45"], ["Width (attacking side only)", 69, "0.42"],
+];
+
+const NARROW: Array<[string, string, string]> = [
+  ["Euro 2016", "A second source of event data", "Both sources cover the 2018 World Cup, so each measure was compared match by match and team by team. 10 of 16 agreed (0.7 or more), and all three scores agreed over teams (0.96, 0.87, 0.81). Only agreeing measures are used."],
+  ["World Cup 2026", "Published match reports", "A model learned the event measures from the 2022 men's reports and was tested on unseen 2022 matches and on the 2023 women's tournament. Efficient (0.88, 0.92) and resourceful (0.78, 0.86) passed and are shown as estimates. Control failed (0.65 on one test), so it is not scored and there are no match verdicts."],
 ];
 
 export default function HowItWasBuilt() {
@@ -89,14 +102,37 @@ export default function HowItWasBuilt() {
         <h2>What is tested and what is a rule of thumb</h2>
         <div className="banner">
           <strong>Tested</strong>
-          <span>The measures behind the three scores are checked for repeatability. Advice on a team page appears only when that team stands well apart from its tournament on a measure that passed, and the same rule fires again on the other half of its matches about twice as often as chance would.</span>
+          <span>The measures behind the three scores are checked for repeatability. Advice on a team page appears only when that team stands well apart from its tournament on a measure that passed, and for the event-data rules the same rule fires again on the other half of its matches about twice as often as chance would. The bar under each score shows how far it moves when the team&apos;s matches are drawn again: with so few matches, many teams cannot be placed clearly above or below average.</span>
         </div>
         <div className="banner warn">
-          <strong>Not tested against match outcomes</strong>
-          <span>The matchup readings, the headline sentence, the pitch projection and the what-if sliders in the Matchup lab are fixed rules applied to two profiles. They have not been checked against how matches between those teams went. Read them as questions to explore, not as forecasts.</span>
+          <strong>Not tested</strong>
+          <span>The wording of the matchup readings, the &ldquo;space in behind&rdquo; reading, the headline sentence, the pitch projection and the what-if sliders in the Matchup lab have not been checked against how matches went. The advice written from match reports has not been checked this way either. Read them as questions to explore, not as forecasts.</span>
         </div>
         <p className="small">The verdict on a match compares the two teams&apos; control and clean play in that match with the score. It is not a claim about what the score should have been.</p>
       </section>
+
+      <div className="sheet main-side">
+        <section className="cell" aria-label="Matchup readings tested" style={{ gap: 0 }}>
+          <h2>Do the matchup readings show up?</h2>
+          <p className="small" style={{ marginBottom: 8 }}>Each of 492 matches was held out, both teams were described from their other matches in that tournament, and the held-out match was checked for the pattern the rule named. Chance is 50%. This tests how a match was played, not who won.</p>
+          {MATCHUP.map(([name, hit, r]) => (
+            <div key={name} className="reading">
+              <div className="row between"><span>{name}</span><span><strong className="num">{hit}%</strong> <span className="small">r {r}</span></span></div>
+              <span aria-hidden="true" style={{ height: 6, borderRadius: 3, background: "var(--panel-3)" }}><span style={{ display: "block", width: `${hit}%`, height: 6, borderRadius: 3, background: "var(--forest)" }} /></span>
+            </div>
+          ))}
+          <p className="small" style={{ paddingTop: 10 }}>For the first four, knowing the opponent described the match better than knowing the attacking side alone. For width, a rule using both sides did much worse (57%), so the reading now uses the attacking side only.</p>
+        </section>
+        <section className="cell" aria-label="Narrower sources" style={{ gap: 0 }}>
+          <h2>Two tournaments from narrower sources</h2>
+          {NARROW.map(([name, source, text]) => (
+            <div key={name} className="reading">
+              <div className="row between"><strong>{name}</strong><span className="chip plain">{source}</span></div>
+              <span className="small">{text}</span>
+            </div>
+          ))}
+        </section>
+      </div>
 
       <section aria-label="Limits">
         <div className="section tight"><h2>What the profiles cannot tell you</h2></div>

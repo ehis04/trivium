@@ -99,7 +99,15 @@ def _z(df: pd.DataFrame, col: str) -> pd.Series:
 def _fmt(value: float, kind: str) -> str:
     if kind == "yards":
         return f"{value:.0f} yards" if value >= 20 else f"{value:.1f} yards"
-    return f"{100 * value:.0f}%" if kind == "pct" else f"{value:.1f}"
+    if kind == "pct":
+        return f"{100 * value:.0f}%"
+    if kind == "percent":  # already a percentage
+        return f"{value:.0f}%"
+    if kind == "metres":
+        return f"{value:.1f} m"
+    if kind == "seconds":
+        return f"{value:.1f} seconds"
+    return f"{value:.1f}"
 
 
 def team_character(team_tournament: pd.DataFrame) -> pd.DataFrame:
@@ -124,19 +132,22 @@ def team_character(team_tournament: pd.DataFrame) -> pd.DataFrame:
     return d[CHARACTER_COLUMNS]
 
 
-def instructions(team_tournament: pd.DataFrame, n: int = N_INSTRUCTIONS) -> pd.DataFrame:
-    """The strongest `n` instructions against each team, one per topic."""
-    z = {m: _z(team_tournament, m) for m in FORMAT if m in team_tournament}
+def instructions(team_tournament: pd.DataFrame, n: int = N_INSTRUCTIONS, rules: list | None = None,
+                 formats: dict[str, str] | None = None) -> pd.DataFrame:
+    """The strongest `n` instructions against each team, one per topic. `rules` and `formats` default to the
+    event-data rules above."""
+    rules, formats = RULES if rules is None else rules, FORMAT if formats is None else formats
+    z = {m: _z(team_tournament, m) for m in formats if m in team_tournament}
     mean = {m: team_tournament.groupby("tournament")[m].transform("mean") for m in z}
     rows = []
     for i, r in team_tournament[["tournament", "team"]].iterrows():
         fired = []
-        for measure, direction, topic, template in RULES:
+        for measure, direction, topic, template in rules:
             if measure not in z or pd.isna(z[measure].loc[i]):
                 continue
             score = direction * z[measure].loc[i]
             if score >= FIRE_AT:
-                kind = FORMAT[measure]
+                kind = formats[measure]
                 fired.append((score, topic, template.format(v=_fmt(team_tournament.loc[i, measure], kind),
                                                             m=_fmt(mean[measure].loc[i], kind)),
                               measure, float(team_tournament.loc[i, measure]), float(mean[measure].loc[i]),

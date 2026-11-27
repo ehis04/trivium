@@ -5,7 +5,7 @@ import { Suspense, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
 import { LEVEL_LABEL, asLevel, matchLink, tournamentsOf, useQueryState } from "@/lib/selection";
-import { format, useRows, useTournamentData, type Row } from "@/lib/data";
+import { format, useRows, useTournamentData, type Row, availableKey } from "@/lib/data";
 import type { Level } from "@/lib/types";
 import { MeasureSelect, Segmented } from "@/components/Controls";
 import { TeamSelect } from "@/components/TeamSelect";
@@ -64,7 +64,8 @@ function PitchStudio() {
   const hasShapeData = shape.att_line_height !== null && shape.def_line_height !== null;
   const zonesFor = (id?: number) => (zoneRows.data ?? []).filter((z) => id === undefined || Number(z.match_id) === id);
   const zoneFormat = (v: number) => (metric.endsWith("share") ? `${Math.round(v * 100)}%` : v.toFixed(0));
-  const stepKey = level === "u17" && (timeline === "att_line_height") ? "territory_share_ls" : timeline;
+  const choices = field.measures.filter((m) => m.group !== "profile scores" && m.key !== "elo");
+  const stepKey = availableKey(choices, level === "u17" && timeline === "att_line_height" ? "territory_share_ls" : timeline, "dominance_ls", "rep_possession");
   const stepMeta = field.meta.get(stepKey);
   const avgStep = field.teams.map((t) => t.values[stepKey]).filter((v): v is number => v !== null && v !== undefined);
   return (
@@ -106,12 +107,12 @@ function PitchStudio() {
             ) : hasShapeData ? (
               <TeamPitch shape={shape} average={average} show={show} label={`${team} shape: back line ${shape.def_line_height?.toFixed(0)} yards, attacking line ${shape.att_line_height?.toFixed(0)} yards`} />
             ) : (
-              <p className="banner">Shape data is not available for this tournament. Choose a men&apos;s or women&apos;s tournament from 2020 to 2025 with camera-frame data, such as World Cup 2022.</p>
+              <p className="banner">The pitch drawing needs player positions from camera frames, which this tournament does not have. Choose one that does, such as World Cup 2022. The match-by-match figures below still apply.</p>
             )}
             <p className="small">{level === "u17" ? `${ZONE_METRICS.find((z) => z[0] === metric)![2]} The team attacks to the right.` : "Green circles: the four most advanced players with the ball. White squares: the back line without it. Grey dashes: the tournament average."}</p>
             {current && <Link className="more" href={matchLink(level, tid, current.game.match_id)}>Open the match →</Link>}
           </div>
-          <div className="cell">
+          {(level === "u17" || hasShapeData) && <div className="cell">
             <h2>Numbers behind the picture</h2>
             {level === "senior" && hasShapeData ? (
               <div className="table-wrap" tabIndex={0} role="region" aria-label="Shape numbers">
@@ -134,16 +135,16 @@ function PitchStudio() {
                 </table>
               </div>
             ) : null}
-          </div>
+          </div>}
         </div>
         <section className="section" aria-label="Match by match">
           <div className="sechead"><div><p className="eyebrow">Match by match</p><h2>Pick a match to draw it above</h2></div>
-            <MeasureSelect label="Track a measure" measures={field.measures.filter((m) => m.group !== "profile scores" && m.key !== "elo")} value={stepKey} onChange={setTimeline} /></div>
+            <MeasureSelect label="Track a measure" measures={choices} value={stepKey} onChange={setTimeline} /></div>
           <Timeline summary={`${stepMeta?.label ?? stepKey} in each match`} format={(v) => format(stepMeta, v)} selected={picked} onSelect={(id) => set({ match: id === picked ? undefined : id })}
                     average={avgStep.length ? avgStep.reduce((a, b) => a + b, 0) / avgStep.length : null}
                     steps={order.map((o) => { const v = typeof o.row?.[stepKey] === "number" ? (o.row[stepKey] as number) : null; return { id: String(o.game.match_id), label: o.opponent, sub: o.score, value: v, text: format(stepMeta, v) }; })} />
         </section>
-        <div className="sheet c4">
+        {(level === "u17" || hasShapeData) && <div className="sheet c4">
           {order.map((o) => (
             <button key={o.game.match_id} className="cell" aria-pressed={String(o.game.match_id) === picked} onClick={() => set({ match: String(o.game.match_id) === picked ? undefined : String(o.game.match_id) })}
                     style={{ border: 0, textAlign: "left", cursor: "pointer", background: String(o.game.match_id) === picked ? "var(--forest-soft)" : "var(--paper)" }}>
@@ -153,7 +154,7 @@ function PitchStudio() {
               <span className="small">{o.game.competition_stage} · {o.game.match_date}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </LoadState>
     </div>
   );

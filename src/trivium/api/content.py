@@ -18,6 +18,7 @@ LABELS = {
     "senior_men_afcon2023": "Africa Cup of Nations 2023 (men)", "senior_men_copa2024": "Copa America 2024 (men)",
     "senior_women_wc2019": "Women's World Cup 2019", "senior_women_wc2023": "Women's World Cup 2023",
     "senior_women_euro2022": "Women's Euro 2022", "senior_women_euro2025": "Women's Euro 2025",
+    "senior_men_euro2016": "Euro 2016 (men)", "senior_men_wc2026": "World Cup 2026 (men)",
 }
 PROFILE_COLUMNS = ["dominant", "efficient", "resourceful", "profile", "dominant_adj", "efficient_adj", "resourceful_adj",
                    "profile_adjusted", "matches", "elo", "actual_stage_name", "overperformance_per_match"]
@@ -27,7 +28,8 @@ SECTIONS = ("profile", "character", "instructions", "matches", "measures")
 LIMITS = [
     "Profiles describe how teams play; they are not forecasts, and a result can differ from the performance.",
     "Scores are standardised within each tournament: they say above or below that tournament's average.",
-    "Senior tournaments have event data only: no running, no phases of play.",
+    "Most senior tournaments have event data only: no running, no phases of play.",
+    "Euro 2016 and the 2026 World Cup rest on narrower sources; their pages say what is measured, estimated or missing.",
     "Repeatability is moderate (about 0.6 for senior profile scores); few teams per tournament make intervals wide.",
     "Instructions describe an opponent's measured tendencies in this tournament; they were not tested against later matches.",
 ]
@@ -49,10 +51,14 @@ def _pick(df: pd.DataFrame, **where: Any) -> pd.DataFrame:
 
 def tournaments(b: Bundle) -> list[dict[str, Any]]:
     prof, matches = b.maybe("profile_team"), b.maybe("matches")
+    basis = b.maybe("tournament_basis")
     out = []
     for (level, t), g in prof.groupby(["level", "tournament"], sort=True):
         m = _pick(matches, level=level, tournament=t)
+        narrow = _pick(basis, level=level, tournament=t)
         out.append({"level": level, "tournament": t, "label": LABELS.get(t, t), "teams": int(len(g)),
+                    "basis": str(narrow.iloc[0]["basis"]) if len(narrow) else "full",
+                    "note": str(narrow.iloc[0]["note"]) if len(narrow) else None,
                     "matches": int(len(m)),
                     "first_match": str(m["match_date"].min()) if len(m) else None,
                     "last_match": str(m["match_date"].max()) if len(m) else None})
@@ -106,6 +112,22 @@ def matches_for(b: Bundle, level: str, tournament: str, team: str) -> list[dict[
     return records(m[cols].sort_values(["match_date", "match_id"]))
 
 
+def ranges_for(b: Bundle, level: str, tournament: str, team: str) -> dict[str, dict[str, Any]]:
+    """Per score, the likely range over redrawn matches; empty for a tournament without one."""
+    rows = _pick(b.maybe("score_range"), level=level, tournament=tournament, team=team)
+    return {str(r.score): {"low": _py(r.low), "high": _py(r.high), "above_share": _py(r.above_share),
+                           "matches": _py(r.matches)} for r in rows.itertuples(index=False)} if len(rows) else {}
+
+
+def basis_for(b: Bundle, level: str, tournament: str) -> dict[str, Any] | None:
+    """What a tournament built from a narrower source rests on; None for one built from the full event data."""
+    rows = _pick(b.maybe("tournament_basis"), level=level, tournament=tournament)
+    if not len(rows):
+        return None
+    r = rows.iloc[0]
+    return {"basis": str(r["basis"]), "note": str(r["note"]), "verdicts": bool(r["verdicts"])}
+
+
 def team_page(b: Bundle, level: str, tournament: str, team: str, role: str = "coach") -> dict[str, Any]:
     prof = _profile_row(b, level, tournament, team)
     char = _pick(b.maybe("character"), level=level, tournament=tournament, team=team)
@@ -120,6 +142,8 @@ def team_page(b: Bundle, level: str, tournament: str, team: str, role: str = "co
         "character": records(char)[0] if len(char) else None,
         "instructions": records(ins[["rank", "topic", "instruction", "measure", "team_value", "tournament_mean", "z"]])[:shown],
         "verdicts": records(perf)[0] if len(perf) else None,
+        "ranges": ranges_for(b, level, tournament, team),
+        "basis": basis_for(b, level, tournament),
         "matches": matches_for(b, level, tournament, team),
         "measures": measures_for(b, level, tournament, team),
         "provenance": {"profile": _prov(b, "profile_team"), "matches": _prov(b, "overperformance"),
@@ -169,13 +193,18 @@ def match_page(b: Bundle, level: str, tournament: str, match_id: int) -> dict[st
     tm = tm[tm["match_id"] == match_id]
     keep = [c for c in ("team", "dominance_ls", "territory_share_ls", "chances_share_ls", "contests_share_ls",
                         "own_third_retention", "progressive_pass_rate", "final_third_pass_share", "np_xg", "np_xg_against",
-                        "possession_share", "passes_per_possession", "long_forward_share") if c in tm]
+                        "possession_share", "passes_per_possession", "long_forward_share", "rep_possession", "rep_passes",
+                        "rep_pass_completion", "rep_line_breaks", "rep_final_third_receptions", "rep_mid_block_height",
+                        "rep_high_block", "rep_low_block", "rep_final_third_phase", "rep_recovery_time")
+            if c in tm and tm[c].notna().any()]
     zone = _pick(b.maybe("team_match_zone"), level=level, tournament=tournament)
     zone = zone[zone["match_id"] == match_id] if len(zone) else zone
     bins = _pick(b.maybe("shot_bins"), level=level, tournament=tournament)
     bins = bins[bins["match_id"] == match_id] if len(bins) else bins
     return {"level": level, "tournament": tournament, "match": {k: _py(row[k]) for k in row.index},
-            "teams": records(tm[keep]), "verdicts": records(perf), "expectation": records(over),
+            "basis": basis_for(b, level, tournament),
+            "teams": records(tm[keep]), "verdicts": records(perf.dropna(subset=["verdict"]) if len(perf) else perf),
+            "expectation": records(over),
             "zones": records(zone) if len(zone) else [], "shot_bins": records(bins) if len(bins) else []}
 
 

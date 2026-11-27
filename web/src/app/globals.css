@@ -225,6 +225,12 @@ input[type="checkbox"] { accent-color: var(--forest-fill); width: 18px; height: 
 .sechead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 0.8rem; min-height: 44px; }
 
+.range { display: flex; flex-direction: column; gap: 4px; }
+.range-track { position: relative; height: 12px; }
+.range-track i { position: absolute; top: 0; bottom: 0; }
+.range-span { background: var(--forest-soft); border-radius: 6px; }
+.range-mid { width: 1px; background: var(--line-strong); }
+.range-value { width: 4px; margin-left: -2px; border-radius: 2px; background: var(--forest); }
 .scoreside { display: flex; align-items: center; gap: 10px; }
 .scoreside.home { justify-content: flex-end; text-align: right; }
 @media (max-width: 720px) { .scoreside, .scoreside.home { flex-direction: column; justify-content: center; text-align: center; } .scoreside.home { flex-direction: column-reverse; } }

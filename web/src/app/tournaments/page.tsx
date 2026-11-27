@@ -52,6 +52,7 @@ export default function Tournaments() {
                 <div className="cell">
                   <h2><Link href={`/teams/?level=${level}&tournament=${t.tournament}`} style={{ color: "var(--ink)" }}>{t.label}</Link></h2>
                   <p className="small">{t.teams} teams · {t.matches} matches{t.first_match ? ` · ${t.first_match.slice(0, 4)}` : ""}</p>
+                  {t.note && <p className="small">{t.note}</p>}
                   <div className="row"><Link className="btn secondary sm" href={`/graphs/?level=${level}&tournament=${t.tournament}`}>Graphs</Link><Link className="btn secondary sm" href={`/matches/?level=${level}&tournament=${t.tournament}`}>Matches</Link></div>
                 </div>
                 <div className="cell">
@@ -60,6 +61,7 @@ export default function Tournaments() {
                   </div>
                   {character && <div className="row"><strong>{matching.length} of {field.length}</strong><span className="small">{character}:</span>{matching.map((m) => <Link key={m.team} className="teamline small" href={teamLink(level, t.tournament, m.team)} style={{ minHeight: 44 }}><Flag team={m.team} />{m.team}</Link>)}</div>}
                   <div className="row" style={{ gap: 20 }}><span className="eyebrow">Top three: {SCORE_TITLES[score]}</span>
+                    {leaders.length === 0 && <span className="small">Not scored for this tournament</span>}
                     {leaders.map((l, i) => <Link key={l.team} className="teamline" href={teamLink(level, t.tournament, l.team)} style={{ color: "var(--ink)", minHeight: 44 }}><strong>{i + 1}</strong><Flag team={l.team} />{l.team}</Link>)}</div>
                 </div>
               </section>

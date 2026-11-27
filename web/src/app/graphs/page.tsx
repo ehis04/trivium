@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
-import { format, useRows, useTournamentData, useMeta, type TeamStat } from "@/lib/data";
+import { format, useRows, useTournamentData, useMeta, type TeamStat, availableKey } from "@/lib/data";
 import { teamLink, useQueryState } from "@/lib/selection";
 import { VERDICTS, heat } from "@/lib/palette";
 import type { Level } from "@/lib/types";
@@ -50,7 +50,9 @@ function Graphs() {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
 
   const has = (k: string) => data.measures.some((m) => m.key === k);
-  const xk = has(x) ? x : "dominant", yk = has(y) ? y : "efficient", rk = has(rank) ? rank : "dominant";
+  const xk = availableKey(data.measures, x, "dominant", "efficient");
+  const yk = has(y) && (y !== xk || has(x)) ? y : availableKey(data.measures.filter((m) => m.key !== xk), y, "efficient", "resourceful");
+  const rk = availableKey(data.measures, rank, "dominant", "efficient");
   const characters = useMemo(() => [...new Set(data.teams.map((t) => t.profile.character).filter(Boolean))].sort() as string[], [data.teams]);
   const filtered = data.teams.filter((t) => !character || t.profile.character === character);
   const found = query ? filtered.filter((t) => t.team.toLowerCase().includes(query.toLowerCase())).map((t) => t.team) : [];

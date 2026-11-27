@@ -29,7 +29,7 @@ SENIOR_QUESTION = re.compile(
     r"\b(senior|euros?\s*(20\d\d)?|afcon|africa cup|copa|(world cup|wc)\s*(2018|2019|2022|2023)|"
     r"(2018|2019|2022|2023)\s*(world cup|wc)|women'?s (world cup|euro))\b", re.I)
 SCOPE = ("The Ask box answers from the U-17 World Cup 2025 data (men and women). ")
-SENIOR_ANSWER = (SCOPE + "Senior tournaments (World Cups 2018, 2019, 2022 and 2023, Euros 2020, 2022, 2024 and 2025, "
+SENIOR_ANSWER = (SCOPE + "Senior tournaments (World Cups 2018, 2019, 2022, 2023 and 2026, Euros 2016, 2020, 2022, 2024 and 2025, "
                  "the Africa Cup of Nations 2023 and Copa America 2024) are on the team pages: open a team to see its "
                  "profile, how it plays, what to do against it and whether its results were earned.")
 CONTEXT_KEYS = ("team", "tournament")

@@ -47,7 +47,7 @@ function Leaders({ tid, tour, setTour, list }: { tid: string; tour: string; setT
       <label className="visually-hidden" htmlFor="home-tour">Leaders from</label>
       <select id="home-tour" className="field" value={tid || tour} onChange={(e) => setTour(e.target.value)}>{list.map((s) => <option key={s.tournament} value={s.tournament}>{s.label}</option>)}</select>
       <div className="filters" role="group" aria-label="Rank by">{QUESTIONS.map((q) => <button key={q.key} className="pill" aria-pressed={key === q.key} onClick={() => setKey(q.key)}>{q.tab}</button>)}</div>
-      <div>{leaders.map((l, i) => (
+      <div>{!field.loading && leaders.length === 0 && <p className="small">Not scored for this tournament.</p>}{leaders.map((l, i) => (
         <Link key={l.team} className="listrow" href={teamLink("senior", tid, l.team)}>
           <strong className="num" style={{ width: 14, color: "var(--muted)" }}>{i + 1}</strong><Flag team={l.team} />
           <span style={{ flex: 1, minWidth: 0 }}><strong>{l.team}</strong><span className="track" style={{ display: "block", marginTop: 4 }}><span className="fill" style={{ display: "block", width: `${Math.max(4, ((l.profile[key] ?? 0) / top) * 100)}%` }} /></span></span>

@@ -174,11 +174,11 @@ function Footer() {
         </div>
         <div>
           <h2>About</h2>
-          <Link href="/how/">How it was built</Link><Link href="/methods/">Methods and limits</Link><Link href="/tables/">Download the tables</Link><Link href="/privacy/">Privacy</Link><Link href="/credits/">Photo credits</Link>
+          <Link href="/how/">How it was built</Link><Link href="/methods/">Methods and limits</Link><Link href="/tables/">Download the tables</Link><Link href="/privacy/">Privacy</Link><Link href="/credits/">Data and photo credits</Link>
         </div>
         <p className="legal">
-          Senior tournament figures come from public sources: open event data, published match reports and public rating tables. Every score is measured
-          against the other teams of the same tournament.
+          Senior tournament figures come from public sources: open event data, published match reports and public rating tables, each listed on the credits
+          page. Every score is measured against the other teams of the same tournament.
         </p>
       </div>
     </footer>

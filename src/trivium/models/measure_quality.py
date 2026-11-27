@@ -34,6 +34,8 @@ ROLES = {
     "def_line_height": "shape (defending)", "def_length": "shape (defending)", "def_width": "shape (defending)",
     "closing_distance": "shape (defending)", "att_line_height": "shape (attacking)", "att_width": "shape (attacking)",
     "space_on_ball": "shape (attacking)",
+    "throw_in_retention": "descriptor (set pieces)",
+    "regain_hold_seconds": "descriptor (transitions)",
 }
 COLUMNS = ["family", "measure", "role", "tournaments", "r_sb_median", "share_at_bar", "icc_median"]
 

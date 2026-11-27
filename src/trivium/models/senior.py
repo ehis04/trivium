@@ -165,6 +165,25 @@ def checks_senior(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def run_narrower_sources(cfg: Config) -> None:
+    """The tournaments built from a second event provider or from match reports (models/extra_tournaments.py).
+    The report pages are read once (several minutes); the second provider is used when its files are present."""
+    from trivium.ingest import report_pages, wyscout
+    from trivium.models import (extra_tournaments, matchup_check, opponent_adjustment, provider_agreement,
+                                report_estimates, score_ranges)
+
+    if not table_exists(cfg, "report_pages_team_match"):
+        report_pages.run(cfg)
+    if all((cfg.external_dir / wyscout.FOLDER / name).is_file() for name in wyscout.FILES):
+        wyscout.run(cfg)
+        provider_agreement.run(cfg)
+    report_estimates.run(cfg)
+    extra_tournaments.run(cfg)
+    score_ranges.run(cfg)
+    matchup_check.run(cfg)
+    opponent_adjustment.run(cfg)
+
+
 def run(cfg: Config) -> None:
     results_paths = ex.download_results(cfg)
     shootout_paths = download_shootouts(cfg)
@@ -200,17 +219,23 @@ def run(cfg: Config) -> None:
 
     from trivium.models import measure_quality, performance, tactics, variant_search
 
+    from trivium.models import set_piece_quality
+
+    set_piece_quality.run(cfg)
     pooled.run(cfg)
     senior_profiles.run(cfg)
     performance.run(cfg, families=("senior",))
     tactics.run_family(cfg, "senior")
     measure_quality.run(cfg)
     variant_search.run(cfg)
+    run_narrower_sources(cfg)
     sheets = ["variant_search", "measure_quality", "senior_tactical_character", "senior_tactical_instructions",
               "senior_performance_team_tournament", "pooled_effects", "senior_tactical_profile_team", "senior_tactical_profile_summary",
               "senior_tactical_profile_axes", "senior_tactical_profile_sensitivity", "proxy_validation",
               "senior_report_team_match", "uefa_tournament_physical", "uefa_team_physical", "uefa_final_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
-              "checks_senior_profiles"]
+              "checks_senior_profiles", "provider_agreement", "provider_score_agreement", "report_measure_validation",
+              "report_score_validation", "report_measure_quality", "checks_extra_tournaments", "set_piece_quality",
+              "matchup_check", "opponent_adjustment", "senior_score_range"]
     results = {name: read_table(cfg, name) for name in sheets if table_exists(cfg, name)}
     if results:
         xp.write_excel(cfg.build_dir / "senior_results.xlsx", results)

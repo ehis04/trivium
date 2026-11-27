@@ -114,12 +114,60 @@ tournament average. Senior: 233 of 240 team-tournaments have at least one instru
 
 Example, Morocco at the 2022 World Cup (Direct and Low block): "They defend deep: only 29% of their regains come in your half (average 38%). Be patient and use width to find gaps." "Stay compact in the middle third: only 13% of their passes are made in the final third (average 17%). Limited attacking presence."
 
+## Added on 27 November 2026
+
+Everything below keeps the same bars as before; each rule was set before its result was seen unless stated.
+
+**Euro 2016, from a second event provider (Wyscout public data, CC BY 4.0).** Both providers cover the 2018 World Cup
+(128 team-matches paired). A measure agrees when it correlates 0.7 or more per match and per team: 10 of 16 do
+(field tilt 0.98, chances share 0.92, level-score dominance 0.96, final-third pass share 0.88, own-third retention
+0.70, progressive pass success 0.74, defensive work per point 0.81, passes per possession 0.91, long forward share
+0.88, passes allowed per defensive action 0.84). Contests won (0.48), forward completion from the own third (0.63),
+the opponent's reach rate (0.67), high regain share (0.65), progressive pass share (0.66) and entries (0.64) do not and
+are left out. Scores built from the agreeing measures match the first provider's scores over teams: dominant 0.96,
+efficient 0.87, resourceful 0.81. Match verdicts, checked the same way: margin 0.92, same verdict in 80% of
+team-matches, opposite side in 2%. Chances use an expected-goals model fitted on the open-data open-play shots.
+
+**World Cup 2026, from the published match reports (104 of 104; scores equal a public results list).** Team pages of
+the 2022, 2023 and 2026 reports are read (key figures, phases, line breaks, line heights and widths, pressure, set
+plays). A ridge model learns each event measure from both teams' report figures on the 2022 men's tournament and is
+tested on held-out 2022 matches and on the 2023 women's tournament (bar 0.7 on both, per match). Eight measures pass;
+level-score dominance (0.65, 0.79), final-third pass share (0.69, 0.81), the opponent's reach rate (0.69, 0.91) and
+high regain share (0.65, 0.77) do not. Scores from the passing measures: efficient 0.88 and 0.92, resourceful 0.78 and
+0.86; control is not scored and there are no verdicts. Efficient and resourceful estimates correlate strongly with each
+other within 2026. The report figures shown on team pages are the reports' own and repeat at 0.5 or more over the three
+tournaments (20 figures, for example midfield build-up length 0.75, passes 0.73, mid-block line height 0.59). Advice
+for 2026 uses only these figures and has not been tested against later matches.
+
+**Matchup readings on held-out matches (492 senior matches).** Both teams are described from their other matches in the
+tournament, including later ones, and the held-out match is checked for the pattern the rule names. Share of called
+edges on the predicted side of the tournament average (95% interval) and correlation: control 78% (73 to 82), 0.59;
+build-up against the press 72% (68 to 75), 0.51; getting forward 71% (67 to 74), 0.49; chances created and allowed 70%
+(67 to 74), 0.45. In all four the opponent's profile adds to the attacking side's own (correlation up by 0.10 to 0.25).
+Width read from both sides reached 57% and 0.22, worse than the attacking side alone (69%, 0.42); the rule now reads
+the attacking side only, a change made after seeing the result. The sentences, "space in behind", the pitch projection
+and the sliders are not tested. Strong teams tend to score high on several themes, so part of each figure is strength.
+
+**Likely ranges.** A team's matches are redrawn with replacement and each score placed on the tournament's own scale.
+The middle 80% spans a median 1.1 standard deviations for senior teams (0.9 U-17); 58% of senior team scores are
+clearly above or below average.
+
+**Opponent adjustment: not adopted.** Removing the opponent's usual effect raised split-half reliability by up to 0.24,
+but predicting a held-out match from the adjusted average was worse or no better for 10 of 11 measures (21 of 22
+settings). The rise comes from a shared schedule within groups. One setting passed (defensive work per point, half
+strength, error down 3%); with 22 settings tried it is not enough to change a score.
+
+**Set pieces and transitions.** Of 12 measures defined first, only throw-ins kept repeated (0.59). About 35 further
+definitions found one more: time on the ball after winning it in open play (0.55 overall; 0.49 men, 0.62 women, so
+marginal). Corner conversion, set-piece chance quality, counter-attack share, shots after winning the ball and winning
+it straight back did not repeat (-0.10 to 0.40). The two that pass are shown as descriptors and enter no score.
+
 ## Publishing the results
 
 `trivium export` writes an allow-listed bundle of team, tournament and position-group tables outside the repository.
 A read-only data service serves it to the web app. The question box answers from the same tables, with one monthly
 spend cap for the whole service. The matchup readings, pitch projection and what-if sliders in the web app are fixed
-rules applied to two profiles; they have not been tested against match outcomes.
+rules applied to two profiles; see "Matchup readings on held-out matches" for what has been tested.
 
 ## Context: results against Elo expectation (not the goal)
 

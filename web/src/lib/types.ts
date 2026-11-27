@@ -21,6 +21,22 @@ export interface TournamentRow {
   matches: number;
   first_match: string | null;
   last_match: string | null;
+  /** "full" event data, or a narrower source: "partial" or "estimated"; `note` says what that means. */
+  basis?: string;
+  note?: string | null;
+}
+
+export interface Basis {
+  basis: string;
+  note: string;
+  verdicts: boolean;
+}
+
+export interface ScoreRange {
+  low: number;
+  high: number;
+  above_share: number;
+  matches: number;
 }
 
 export interface TeamRow {
@@ -109,6 +125,8 @@ export interface TeamPage {
   character: { build_up: string | null; press: string | null; character: string | null } | null;
   instructions: Instruction[];
   verdicts: Verdicts | null;
+  ranges?: Record<string, ScoreRange>;
+  basis?: Basis | null;
   matches: TeamMatch[];
   measures: MeasureRow[];
   provenance: Record<string, Record<string, string>>;
@@ -131,6 +149,7 @@ export interface MatchPage {
   level: Level;
   tournament: string;
   match: MatchHeader;
+  basis?: Basis | null;
   teams: Array<Record<string, number | string | null> & { team: string }>;
   verdicts: Array<{ team: string; opponent: string; verdict: string; result_label: string; margin: number }>;
   expectation: Array<Record<string, number | string | boolean | null>>;

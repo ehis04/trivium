@@ -25,6 +25,11 @@ export function format(meta: Meta | undefined, value: number | null | undefined)
   return measureValue(value, meta.unit);
 }
 
+/** The wanted measure when the list has it, otherwise the first of the fallbacks it has, otherwise its first. */
+export function availableKey(measures: Array<{ key: string }>, wanted: string, ...fallbacks: string[]): string {
+  return [wanted, ...fallbacks].find((k) => measures.some((m) => m.key === k)) ?? measures[0]?.key ?? wanted;
+}
+
 /** Share of teams below this value (0 to 100); flipped when lower is better, so higher always reads as stronger. */
 export function percentileOf(values: Array<number | null>, v: number | null, higher: boolean | null = true): number | null {
   if (v === null || v === undefined) return null;

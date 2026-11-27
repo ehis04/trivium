@@ -8,7 +8,7 @@ import { useLoad } from "@/lib/hooks";
 import { shareLink } from "@/lib/native";
 import { SECTION_LABEL } from "@/lib/roles";
 import { useRole } from "@/lib/role-context";
-import { format, percentileOf, useRows, useTournamentData, type TeamStat } from "@/lib/data";
+import { format, percentileOf, useRows, useTournamentData, type TeamStat, availableKey } from "@/lib/data";
 import { asLevel, matchLink, useQueryState } from "@/lib/selection";
 import type { Level, RoleView, TeamPage } from "@/lib/types";
 import { SCORE_ORDER, SCORE_TITLES, TOPIC_TEXT, VERDICT_TEXT, band, num, signed, type ScoreKey } from "@/lib/words";
@@ -18,7 +18,7 @@ import { Radar } from "@/components/Radar";
 import { Strip } from "@/components/charts/Strip";
 import { Timeline } from "@/components/charts/Timeline";
 import { Wheel } from "@/components/charts/Wheel";
-import { LoadState, Provenance, VerdictChip } from "@/components/ui";
+import { LoadState, Provenance, VerdictChip, BasisNote, RangeBar } from "@/components/ui";
 
 const WHEEL_SETS: Record<string, string[]> = {
   "Profile": ["dominance_ls", "territory_share_ls", "chances_share_ls", "own_third_retention", "own_third_forward_completion", "progressive_pass_rate", "final_third_pass_share", "defensive_work_per_dominance", "opp_final_third_reach_rate"],
@@ -147,7 +147,8 @@ function Profile(ctx: Ctx) {
             <div key={k} className="reading">
               <div className="row between"><h3>{SCORE_TITLES[k]}</h3><span className="big" style={{ color: "var(--forest)" }}>{ahead ?? "–"}</span></div>
               <div className="track"><div className="fill" style={{ width: `${ahead ?? 0}%` }} /></div>
-              <span className="small">{role.wording.scores === "standard deviations" ? `${signed(scores[k])} SD` : band(scores[k])}{r ? ` · rank ${r.rank} of ${r.of}` : ""}{role.wording.profile === "story" ? ` · ${page.team} ${page.score_words[k]}` : ""}</span>
+              <span className="small">{scores[k] === null ? "Not scored for this tournament" : <>{role.wording.scores === "standard deviations" ? `${signed(scores[k])} SD` : band(scores[k])}{r ? ` · rank ${r.rank} of ${r.of}` : ""}{role.wording.profile === "story" ? ` · ${page.team} ${page.score_words[k]}` : ""}</>}</span>
+              {!adjusted && <RangeBar value={scores[k]} range={page.ranges?.[k]} />}
             </div>); })}
           <p className="small" style={{ paddingTop: 10 }}>The large number is the share of teams in this tournament that the team is ahead of.</p>
         </div>
@@ -159,9 +160,11 @@ function Profile(ctx: Ctx) {
 
 function Matches({ page, field, level, tournament }: Ctx) {
   const rows = useRows("team_match", { level, tournament, team: page.team });
-  const [measure, setMeasure] = useState("dominance_ls");
+  const [wanted, setMeasure] = useState("dominance_ls");
   const [picked, setPicked] = useState<string | null>(null);
   const [verdict, setVerdict] = useState("");
+  const choices = field.measures.filter((m) => m.group !== "profile scores" && m.key !== "elo");
+  const measure = availableKey(choices, wanted, "rep_possession");
   const meta = field.meta.get(measure);
   const byId = new Map((rows.data ?? []).map((r) => [Number(r.match_id), r]));
   const games = [...page.matches].sort((a, b) => a.match_date.localeCompare(b.match_date));
@@ -172,7 +175,7 @@ function Matches({ page, field, level, tournament }: Ctx) {
     <section aria-label="Matches">
       <div className="section">
         <div className="sechead"><div><p className="eyebrow">Match by match</p><h2>How the numbers moved</h2></div>
-          <MeasureSelect label="Measure" measures={field.measures.filter((m) => m.group !== "profile scores" && m.key !== "elo")} value={measure} onChange={setMeasure} /></div>
+          <MeasureSelect label="Measure" measures={choices} value={measure} onChange={setMeasure} /></div>
         <Timeline summary={`${meta?.label} in each match`} format={(x) => format(meta, x)} selected={picked} onSelect={(id) => setPicked(id === picked ? null : id)}
                   average={all.length ? all.reduce((a, b) => a + b, 0) / all.length : null}
                   steps={games.map((g) => { const x = byId.get(g.match_id)?.[measure]; const value = typeof x === "number" ? x : null; return { id: String(g.match_id), label: g.opponent, sub: `${g.goals_for}–${g.goals_against}`, value, text: format(meta, value) }; })} />
@@ -295,6 +298,7 @@ function Team() {
                 {shareNote && <span role="status" className="small" style={{ color: "#fff" }}>{shareNote}</span>}
               </div>
             </header>
+            <BasisNote note={page.data.basis?.note} />
             <div role="tablist" aria-label="Team sections" className="tabs">
               {sections.map((s) => <button key={s} role="tab" id={`tab-${s}`} aria-selected={tab === s} aria-controls={`panel-${s}`} onClick={() => set({ tab: s })}>{SECTION_LABEL[s] ?? s}</button>)}
             </div>

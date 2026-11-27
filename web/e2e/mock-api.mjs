@@ -19,6 +19,9 @@ const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const TEAMS = ["Alpha", "Bravo", "Charlie", "Delta"];
 const T = "senior_men_demo2030";
 const U = "u17_demo2030";
+// A tournament built from a narrower source: no control score, no event measures, no match verdicts.
+const NARROW = "senior_men_narrow2031";
+const BASIS = { basis: "estimated", note: "Built from demo reports. Control is not scored.", verdicts: false };
 
 const teamRow = (level, tournament, team, i) => ({
   level, tournament, team, dominant: 1 - i * 0.7, efficient: 0.5 - i * 0.4, resourceful: -0.6 + i * 0.5,
@@ -60,6 +63,9 @@ const teamPage = (level, tournament, team, role) => {
       result: 1, actual_points: 3, expected_points: 1.9, overperformance: 1.1, verdict: "earned", margin: 0.8, performance: 0.7 }],
     measures: measuresFor(i, level === "senior"),
     provenance: { profile: { dominant: "derived" } }, role,
+    ranges: Object.fromEntries(["dominant", "efficient", "resourceful"].map((k) => [k, { low: -0.4, high: 1.2, above_share: 0.81, matches: 3 }])),
+    ...(tournament === NARROW ? { basis: BASIS, profile: { ...teamRow(level, tournament, team, i), dominant: null, dominant_adj: null }, ranges: {},
+      measures: [], matches: [], verdicts: null } : {}),
   };
 };
 const match = (level, tournament, id) => ({
@@ -93,7 +99,10 @@ function route(url, method) {
   if (m) return teamPage(m[1], decodeURIComponent(m[2]), decodeURIComponent(m[3]), q.get("role") ?? "coach");
   if (p === "/matches") return matchesFor(q.get("level") ?? "senior", q.get("tournament") ?? T);
   m = p.match(/^\/matches\/([^/]+)\/([^/]+)\/(\d+)$/);
-  if (m) return match(m[1], decodeURIComponent(m[2]), Number(m[3]));
+  if (m) {
+    const found = match(m[1], decodeURIComponent(m[2]), Number(m[3]));
+    return m[2] === NARROW ? { ...found, basis: BASIS, verdicts: [], teams: [{ team: "Alpha", rep_possession: 58 }, { team: "Bravo", rep_possession: 31 }] } : found;
+  }
   if (p === "/compare") {
     const a = teamPage("senior", T, q.get("team_a"), "coach"), b = teamPage("senior", T, q.get("team_b"), "coach");
     return { level: "senior", tournament: T, team_a: a, team_b: b,

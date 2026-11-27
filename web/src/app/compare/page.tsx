@@ -60,10 +60,10 @@ function Compare() {
             {SCORE_ORDER.map((k) => (
               <div key={k} className="stack" style={{ gap: 6 }}>
                 <h3>{SCORE_TITLES[k]}</h3>
-                {rows.map((t, i) => { const p = percentileOf(data.teams.map((x) => x.values[k] ?? null), t.values[k] ?? null) ?? 0; return (
+                {rows.map((t, i) => { const q = percentileOf(data.teams.map((x) => x.values[k] ?? null), t.values[k] ?? null), p = q ?? 0; return (
                   <div key={t.team} style={{ display: "grid", gridTemplateColumns: "110px 1fr 34px", gap: 8, alignItems: "center" }}>
                     <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.team}</span>
-                    <span className="track" style={{ height: 10 }}><span style={{ display: "block", height: "100%", width: `${p}%`, background: SERIES[i], transition: "width 0.4s" }} /></span><strong className="num small">{p}</strong>
+                    <span className="track" style={{ height: 10 }}><span style={{ display: "block", height: "100%", width: `${p}%`, background: SERIES[i], transition: "width 0.4s" }} /></span><strong className="num small">{q ?? "–"}</strong>
                   </div>); })}
               </div>
             ))}

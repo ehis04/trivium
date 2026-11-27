@@ -209,6 +209,37 @@ test.describe("teams", () => {
   });
 });
 
+test.describe("a tournament from a narrower source", () => {
+  const N = "senior_men_narrow2031";
+
+  test("the team page says what it rests on and what is not scored", async ({ page }) => {
+    await page.goto(`/team/?level=senior&tournament=${N}&team=Alpha&tab=profile`);
+    await expect(page.getByRole("note")).toContainText("Control is not scored.");
+    await expect(page.getByText("Not scored for this tournament")).toBeVisible();
+    await expect(page.getByRole("img", { name: /Controls the game not scored/ })).toBeVisible();
+  });
+
+  test("a match there has no verdict", async ({ page }) => {
+    await page.goto(`/match/?level=senior&tournament=${N}&id=100`);
+    await expect(page.getByRole("note")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Side by side" })).toBeVisible();
+    await expect(page.getByText("Process verdict")).toHaveCount(0);
+  });
+
+  test("the matchup lab leaves out readings it cannot make", async ({ page }) => {
+    await page.goto(`/matchup/?level=senior&ta=${N}&a=Alpha&tb=${N}&b=Bravo`);
+    await expect(page.getByText(/The readings need measures from event data/)).toBeVisible();
+    await expect(page.getByText(/Control is not measured/)).toBeVisible();
+    await expect(page.getByText(/pitch and the what-if sliders need measures/)).toBeVisible();
+    await expect(page.getByRole("img", { name: /Pitch:/ })).toHaveCount(0);
+  });
+});
+
+test("a score shows how far it could move", async ({ page }) => {
+  await page.goto(TEAM + "&tab=profile");
+  await expect(page.getByText(/above the tournament average 81% of the time/).first()).toBeVisible();
+});
+
 test.describe("matchup lab and pitch view", () => {
   test("shows the pitch, the readings and each coach's page", async ({ page }) => {
     await page.goto(MATCHUP);

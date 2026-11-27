@@ -35,7 +35,7 @@ export function percentile(z: number | null | undefined): number | null {
 }
 
 export function band(z: number | null | undefined): string {
-  if (z === null || z === undefined || Number.isNaN(z)) return "not available";
+  if (z === null || z === undefined || Number.isNaN(z)) return "not scored";
   if (z >= 1) return "well above average";
   if (z >= 0.5) return "above average";
   if (z > -0.5) return "around average";
@@ -71,6 +71,10 @@ export function measureValue(value: number | null, unit: string): string {
   if (value === null || Number.isNaN(value)) return "n/a";
   if (unit === "share") return pct(value);
   if (unit.includes("yards")) return `${value.toFixed(1)} yd`;
+  if (unit === "percent") return `${value.toFixed(0)}%`;
+  if (unit === "metres") return `${value.toFixed(1)} m`;
+  if (unit === "seconds") return `${value.toFixed(1)} s`;
+  if (unit === "per match") return value.toFixed(value >= 100 ? 0 : 1);
   return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2);
 }
 

@@ -13,15 +13,15 @@ import { Flag } from "@/components/Flag";
 import { Segmented } from "@/components/Controls";
 import { TeamPitch, ZonePitch, type Shape } from "@/components/TeamPitch";
 import { Strip } from "@/components/charts/Strip";
-import { LoadState } from "@/components/ui";
+import { BasisNote, LoadState } from "@/components/ui";
 import { ticks, useWidth } from "@/components/charts/useWidth";
 
 const GROUPS: Record<string, string[]> = {
-  "Control": ["dominance", "dominance_ls", "territory_share", "contests_share", "chances_share", "possession_share"],
+  "Control": ["dominance", "dominance_ls", "territory_share", "contests_share", "chances_share", "possession_share", "rep_possession"],
   "Chances": ["np_xg", "np_xg_against", "xa", "conversion", "final_third_actions", "entries_per_100_poss"],
-  "Build-up": ["own_third_retention", "own_third_forward_completion", "progressive_pass_rate", "final_third_pass_share", "passes_per_possession", "long_forward_share"],
-  "Defending": ["high_regain_share", "ppda", "defensive_actions", "pressures", "opp_final_third_reach_rate", "security"],
-  "Shape": ["att_line_height", "att_width", "def_line_height", "def_length", "def_width", "closing_distance", "space_on_ball"],
+  "Build-up": ["own_third_retention", "own_third_forward_completion", "progressive_pass_rate", "final_third_pass_share", "passes_per_possession", "long_forward_share", "rep_passes", "rep_pass_completion", "rep_line_breaks", "rep_final_third_receptions"],
+  "Defending": ["high_regain_share", "ppda", "defensive_actions", "pressures", "opp_final_third_reach_rate", "security", "rep_high_block", "rep_low_block", "rep_recovery_time"],
+  "Shape": ["att_line_height", "att_width", "def_line_height", "def_length", "def_width", "closing_distance", "space_on_ball", "rep_mid_block_height", "rep_attack_width"],
 };
 const num = (row: Row | undefined, k: string) => (row && typeof row[k] === "number" ? (row[k] as number) : null);
 const shapeOf = (row: Row | undefined): Shape => ({ att_line_height: num(row, "att_line_height"), att_width: num(row, "att_width"), def_line_height: num(row, "def_line_height"), def_length: num(row, "def_length"), def_width: num(row, "def_width") });
@@ -71,7 +71,8 @@ function Match() {
   const names = d ? [d.match.home_team, d.match.away_team] : [];
   const mine = names.map((n) => (rows.data ?? []).find((r) => Number(r.match_id) === id && r.team === n));
   const usable = Object.entries(GROUPS).filter(([, keys]) => keys.some((k) => mine.some((r) => num(r, k) !== null))).map(([k]) => k);
-  const keys = (GROUPS[group] ?? []).filter((k) => mine.some((r) => num(r, k) !== null));
+  const shownGroup = usable.includes(group) ? group : usable[0] ?? "Control";
+  const keys = (GROUPS[shownGroup] ?? []).filter((k) => mine.some((r) => num(r, k) !== null));
   const focusKey = keys.includes(focus) ? focus : keys[0];
   const meta = focusKey ? field.meta.get(focusKey) : undefined;
   const hasShapes = mine.every((r) => num(r, "def_line_height") !== null);
@@ -93,7 +94,8 @@ function Match() {
               </div>
               {d.match.shootout && <p className="small" style={{ color: "#fff" }}>{d.match.shootout_winner} won the penalty shootout.</p>}
             </header>
-            <div className="sheet c2">
+            <BasisNote note={d.basis?.note} />
+            {d.basis?.verdicts !== false && <div className="sheet c2">
               {names.map((team) => { const v = d.verdicts.find((x) => x.team === team); return (
                 <div className="cell" key={team}>
                   <p className="eyebrow">Process verdict</p>
@@ -101,8 +103,8 @@ function Match() {
                   <p className="small">{v ? VERDICT_TEXT[v.verdict]?.plain : ""}</p>
                   <Link className="more" href={teamLink(level, tournament, team)}>Open {team} →</Link>
                 </div>); })}
-            </div>
-            <div className="section tight"><div className="toolbar"><Segmented label="Compare on" value={usable.includes(group) ? group : usable[0] ?? "Control"} options={usable.map((g) => [g, g])} onChange={(g) => { setGroup(g); setFocus(""); }} /></div></div>
+            </div>}
+            <div className="section tight"><div className="toolbar"><Segmented label="Compare on" value={shownGroup} options={usable.map((g) => [g, g])} onChange={(g) => { setGroup(g); setFocus(""); }} /></div></div>
             <div className="sheet main-side">
               <section className="cell" aria-label="Side by side" style={{ gap: 0 }}>
                 <div className="row between" style={{ paddingBottom: 8 }}><span className="key"><i />{names[0]}</span><span className="small">Select a measure to see it against the tournament</span><span className="key b"><i />{names[1]}</span></div>

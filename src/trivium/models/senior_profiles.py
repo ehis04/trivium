@@ -27,7 +27,7 @@ from trivium.features import tables
 from trivium.models import tactical_profiles as tp
 from trivium.storage import read_table, write_table
 
-STAGE_ORDER = ["Group Stage", "Round of 16", "Quarter-finals", "Semi-finals", "3rd Place Final", "Final"]
+STAGE_ORDER = ["Group Stage", "Round of 32", "Round of 16", "Quarter-finals", "Semi-finals", "3rd Place Final", "Final"]
 
 
 def stage_reached(over: pd.DataFrame) -> pd.DataFrame:

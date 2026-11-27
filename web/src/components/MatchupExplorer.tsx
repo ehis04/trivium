@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/hooks";
-import { FEATURED, headline, readings, hasShape, type TeamData } from "@/lib/matchup";
+import { FEATURED, headline, readings, hasShape, zOf, type TeamData } from "@/lib/matchup";
 import { LEVEL_LABEL, asLevel, useQueryState } from "@/lib/selection";
 import type { Level, MeasureRow } from "@/lib/types";
 import { SCORE_ORDER, SCORE_TITLES, TOPIC_TEXT, measureValue, percentile } from "@/lib/words";
 import { useRole } from "@/lib/role-context";
 import { useTeamData } from "@/lib/useTeamData";
-import { useTournamentData, format } from "@/lib/data";
+import { useTournamentData, format, availableKey } from "@/lib/data";
 import { shareLink } from "@/lib/native";
 import { Flag } from "./Flag";
 import { PitchBoard, type Layer } from "./PitchBoard";
@@ -18,7 +18,7 @@ import { Radar } from "./Radar";
 import { TeamSelect, type Pick } from "./TeamSelect";
 import { MeasureSelect, Segmented } from "./Controls";
 import { Strip } from "./charts/Strip";
-import { LoadState } from "./ui";
+import { BasisNote, LoadState } from "./ui";
 
 const LAYER_LABEL: Record<Layer, string> = { shape: "Team shape", press: "Press", buildup: "Build-up", zones: "Where play goes", positions: "Average positions" };
 const LAYER_HELP: Record<Layer, string> = {
@@ -50,10 +50,12 @@ function adjust(team: TeamData, side: "a" | "b", tweaks: Tweaks): TeamData {
 }
 
 export function Tug({ label, a, b }: { label: string; a: number | null; b: number | null }) {
-  const pa = a ?? 0.5, pb = b ?? 0.5, total = pa + pb || 1;
+  const pa = a ?? 0, pb = b ?? 0, total = pa + pb || 1;
+  const show = (v: number | null) => (v === null ? "–" : String(Math.round(v * 100)));
+  const said = (v: number | null) => (v === null ? "not available" : show(v));
   return (
-    <div className="tug" role="img" aria-label={`${label}: ${Math.round(pa * 100)} against ${Math.round(pb * 100)}`}>
-      <div className="labels"><span style={{ color: "var(--forest)" }}>{Math.round(pa * 100)}</span><span>{label}</span><span>{Math.round(pb * 100)}</span></div>
+    <div className="tug" role="img" aria-label={`${label}: ${said(a)} against ${said(b)}`}>
+      <div className="labels"><span style={{ color: "var(--forest)" }}>{show(a)}</span><span>{label}</span><span>{show(b)}</span></div>
       <div className="bar"><i className="a" style={{ width: `${(pa / total) * 100}%` }} /><i className="b" style={{ width: `${(pb / total) * 100}%` }} /></div>
     </div>
   );
@@ -114,7 +116,10 @@ export function MatchupExplorer() {
     setNote(r === "copied" ? "Link copied." : r === "failed" ? "Sharing was not possible." : "");
   };
   const changed = Object.keys(values).length;
-  const duelMeta = field.meta.get(duel);
+  const duelKey = availableKey(field.measures, duel, "dominant", "efficient");
+  const duelMeta = field.meta.get(duelKey);
+  // The pitch and the sliders are drawn from event measures; a tournament read from reports alone has none.
+  const drawable = !both || [both.a, both.b].every((t) => hasShape(t.page) || zOf(t.page, "passes_per_possession") !== null);
   return (
     <div className="page">
       <header className="masthead">
@@ -146,7 +151,7 @@ export function MatchupExplorer() {
         <div className="cell">
           <TeamSelect level={level} tournaments={tours.data} value={pa} onChange={(p) => setPick("a", p)} label="Team A" accent="a" />
           <TeamSelect level={level} tournaments={tours.data} value={pb} onChange={(p) => setPick("b", p)} label="Team B" accent="b" />
-          {both && att && def && (
+          {both && att && def && drawable && (
             <>
               <p className="eyebrow">What if</p>
               <Sliders team={attacker === "a" ? A.data! : B.data!} side={attacker} measures={ATTACK_SLIDERS} tweaks={values} onChange={change} title={`${att.team} with the ball`} />
@@ -158,6 +163,8 @@ export function MatchupExplorer() {
           <LoadState loading={!ready || A.loading || B.loading} error={A.error ?? B.error}>
             {both && att && def && (
               <>
+                {!drawable && <p className="small">The pitch and the what-if sliders need measures from event data, which one of these teams does not have.</p>}
+                {drawable && <>
                 <div className="toolbar" style={{ justifyContent: "space-between" }}>
                   <div className="control"><span className="label">Who attacks</span>
                     <div className="filters" role="group" aria-label="Who attacks">
@@ -177,11 +184,13 @@ export function MatchupExplorer() {
                   {available.filter((l) => active.has(l)).map((l) => <span key={l}><strong>{LAYER_LABEL[l]}:</strong> {LAYER_HELP[l]}</span>)}
                   {!u17 && !(hasShape(both.a.page) && hasShape(both.b.page)) && <span>Shape data is not available for this tournament, so only styles are drawn.</span>}
                 </div>
+                </>}
                 <div className="banner">
                   <span className="eyebrow">How the styles meet</span>
                   <strong style={{ fontSize: "1.05rem" }}>{headline(both.a, both.b)}</strong>
-                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile, written by fixed rules that have not been tested against match outcomes. It is not a prediction of the result. <Link href="/how/" style={{ textDecoration: "underline" }}>How this is built</Link></span>
+                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile, written by fixed rules. Five of the readings were checked on held-out matches; the sentences, the pitch drawing and the sliders have not been. It is not a prediction of the result. <Link href="/how/" style={{ textDecoration: "underline" }}>How this is built</Link></span>
                 </div>
+                {[...new Set([both.a.page.basis?.note, both.b.page.basis?.note])].map((n) => <BasisNote key={n ?? "full"} note={n} />)}
               </>
             )}
           </LoadState>
@@ -198,6 +207,7 @@ export function MatchupExplorer() {
               </div>
               {SCORE_ORDER.map((k) => <Tug key={k} label={SCORE_TITLES[k]} a={percentile(both.a.page.profile[k])} b={percentile(both.b.page.profile[k])} />)}
               <div>
+                {rows.length === 0 && <p className="small">The readings need measures from event data, which {pa.tournament === pb.tournament ? "this tournament does" : "these tournaments do"} not have. Compare the scores and the advice instead.</p>}
                 {rows.map((r) => {
                   const winner = r.edge === "even" ? null : r.edge === "a" ? att : def;
                   return (
@@ -218,10 +228,10 @@ export function MatchupExplorer() {
           <section className="section" aria-label="Where they stand">
             <div className="sechead">
               <div><p className="eyebrow">Measure duel</p><h2>Where the two stand among every team</h2></div>
-              <MeasureSelect label="Measure" measures={field.measures} value={duel} onChange={setDuel} />
+              <MeasureSelect label="Measure" measures={field.measures} value={duelKey} onChange={setDuel} />
             </div>
-            <Strip summary={`${duelMeta?.label ?? duel} for every team, with ${both.a.team} and ${both.b.team} highlighted`} format={(v) => format(duelMeta, v)} highlight={new Set([both.a.team, both.b.team])}
-                   rows={[{ id: "field", label: field.teams.length ? "This tournament" : "Loading", points: field.teams.filter((t) => (t.values[duel] ?? null) !== null).map((t) => ({ id: t.team, label: t.team, value: t.values[duel]! })) }]} />
+            <Strip summary={`${duelMeta?.label ?? duelKey} for every team, with ${both.a.team} and ${both.b.team} highlighted`} format={(v) => format(duelMeta, v)} highlight={new Set([both.a.team, both.b.team])}
+                   rows={[{ id: "field", label: field.teams.length ? "This tournament" : "Loading", points: field.teams.filter((t) => (t.values[duelKey] ?? null) !== null).map((t) => ({ id: t.team, label: t.team, value: t.values[duelKey]! })) }]} />
             {duelMeta && <p className="small">{duelMeta.definition}</p>}
           </section>
           <section aria-label="What to expect">

@@ -82,3 +82,25 @@ att_width,Attacking width,yards,,senior_team_match,att_width,both,shape,,Average
 space_on_ball,Space on the ball,yards,true,senior_team_match,space_on_ball,both,shape,,Average distance from the team's player on the ball to the nearest opponent: how much time and space the team's carriers are given.
 distance_per_out_possession,Running per point of opponent possession,m per point,false,senior_team_match,distance_per_out_possession,both,resources,,Total distance covered per percentage point of the match the opponent has the ball: how much running the team spends while defending.
 hsr_share,High-speed share of running,share,,senior_team_match,hsr_share,men,resources,,Share of the team's total distance covered at high speed.
+rep_possession,Possession (match reports),percent,,senior_team_match,rep_possession,both,style,,Share of the match the team had the ball.
+rep_passes,Passes attempted,per match,,senior_team_match,rep_passes,both,style,,Passes attempted per 90 minutes.
+rep_pass_completion,Pass completion,percent,true,senior_team_match,rep_pass_completion,both,efficiency,,Share of passes completed.
+rep_final_third_receptions,Receptions in the final third,per match,true,senior_team_match,rep_final_third_receptions,both,efficiency,,"Times a player received the ball in the final third, per 90 minutes."
+rep_ball_progressions,Ball progressions,per match,true,senior_team_match,rep_ball_progressions,both,efficiency,,"Carries that moved the ball forward significantly, per 90 minutes."
+rep_line_breaks,Completed line breaks,per match,true,senior_team_match,rep_line_breaks,both,efficiency,,"Passes or carries that took the ball past an opposition line, per 90 minutes."
+rep_breaks_around,Line breaks around the outside,per match,,senior_team_match,rep_breaks_around,both,style,,"Completed line breaks that went around the outside, per 90 minutes."
+rep_build_height,Rear line height building up,metres,,senior_team_match,rep_build_height,both,shape,,Distance of the rear line from its own goal when building up in midfield.
+rep_build_width,Width building from the back,metres,,senior_team_match,rep_build_width,both,shape,,Team width when building up from deep.
+rep_attack_height,Rear line height attacking,metres,,senior_team_match,rep_attack_height,both,shape,,Distance of the rear line from its own goal in the final-third phase.
+rep_attack_width,Width in the final third,metres,,senior_team_match,rep_attack_width,both,shape,,Team width in the final-third phase.
+rep_high_block_height,High block line height,metres,,senior_team_match,rep_high_block_height,both,shape,,Distance of the rear line from its own goal in a high block or press.
+rep_mid_block_height,Mid block line height,metres,,senior_team_match,rep_mid_block_height,both,shape,,Distance of the rear line from its own goal in a mid block.
+rep_mid_block_width,Mid block width,metres,,senior_team_match,rep_mid_block_width,both,shape,,Team width in a mid block.
+rep_high_block,Time in a high block,percent,,senior_team_match,rep_high_block,both,style,,Share of defending phases spent in a high block.
+rep_low_block,Time in a low block,percent,,senior_team_match,rep_low_block,both,style,,Share of defending phases spent in a low block.
+rep_final_third_phase,Final-third phase,percent,,senior_team_match,rep_final_third_phase,both,style,,Share of possession phases that were sustained play in the final third.
+rep_transition,Attacking transition,percent,,senior_team_match,rep_transition,both,style,,Share of possession phases that were attacking transitions.
+rep_long_ball,Long-ball phase,percent,,senior_team_match,rep_long_ball,both,style,,Share of possession phases that were long balls.
+rep_recovery_time,Time to win the ball back,seconds,false,senior_team_match,rep_recovery_time,both,resources,,Average time taken to recover the ball.
+throw_in_retention,Throw-ins kept,share,true,senior_team_match,throw_in_retention,both,set pieces,,Share of throw-ins that reach a team-mate.
+regain_hold_seconds,Time on the ball after winning it,seconds,,senior_team_match,regain_hold_seconds,both,transitions,,Average length of the possessions that begin by winning the ball in open play.

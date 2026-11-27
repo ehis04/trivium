@@ -57,7 +57,7 @@ ALLOWED_TEXT = frozenset({
     "role", "beyond_luck", "outcome", "term", "parts", "teams", "tournaments", "tournaments_positive", "provenance", "metric",
     "check", "target", "value", "level_note", "stage_label", "formation_changes", "back_line", "confederation",
     "best_finish_before_2025", "collection_status", "zone", "outcome_name", "side", "style", "profile_label",
-    "cost_measure", "n_tournaments_note", "group_label", "measure_group", "higher_is_better_note", "note", "result",
+    "theme", "cost_measure", "n_tournaments_note", "basis", "group_label", "measure_group", "higher_is_better_note", "note", "result",
 })
 ESTIMATED = re.compile(r"^(expected_|p_win$|p_draw$|p_loss$|p_actual|p_reach|p_upper$|overperformance|beyond_luck|"
                        r"band_|progress_over_expectation|path_easier_by|elo_gap$|luck|calibration|coef|ci_low|ci_high|"
@@ -81,6 +81,7 @@ PAIRED = {
     "instructions": ("tactical_instructions", "senior_tactical_instructions"),
     "performance_team_match": ("performance_team_match", "senior_performance_team_match"),
     "performance_team_tournament": ("performance_team_tournament", "senior_performance_team_tournament"),
+    "score_range": ("score_range", "senior_score_range"),
 }
 U17_ONLY = {
     "team_summary": "team_summary", "expected_progress": "expected_progress", "elo_pre_tournament": "elo_pre_tournament",
@@ -90,8 +91,13 @@ U17_ONLY = {
     "formation_listed": "formation_listed", "formation_team_match": "formation_team_match",
     "sustainability": "sustainability", "drivers_summary": "drivers_summary",
 }
-BOTH_LEVELS = {"measure_quality": "measure_quality", "variant_search": "variant_search", "pooled_effects": "pooled_effects"}
-AGGREGATED = ("team_tournament", "running_position_group", "average_position_group", "shot_bins", "measures")
+# Senior tournaments built from narrower sources (models/extra_tournaments.py): their extra_ tables join the senior
+# rows of the same public table, and tournament_basis says what each rests on.
+BASIS_TABLE = "tournament_basis"
+BOTH_LEVELS = {"measure_quality": "measure_quality", "variant_search": "variant_search", "pooled_effects": "pooled_effects",
+               "matchup_check": "matchup_check"}
+AGGREGATED = ("team_tournament", "running_position_group", "average_position_group", "shot_bins", "measures",
+              BASIS_TABLE)
 PUBLIC_TABLES = tuple(PAIRED) + tuple(U17_ONLY) + tuple(BOTH_LEVELS) + AGGREGATED
 NEVER = frozenset({"events", "senior_events", "fifa_events", "physical_player_match", "player_lookup",
                    "player_match_minutes", "running_player_match", "positions_window", "formation_team_window"})
@@ -194,8 +200,12 @@ def build_tables(cfg: Config) -> tuple[dict[str, pd.DataFrame], dict[str, dict[s
     raw: dict[str, pd.DataFrame | None] = {}
     sources: dict[str, list[str]] = {}
     for name, (u17, senior) in PAIRED.items():
-        raw[name] = _stack({"u17": _read(cfg, u17), "senior": _read(cfg, senior)})
-        sources[name] = [t for t in (u17, senior) if t and table_exists(cfg, t)]
+        extra = f"extra_{senior.removeprefix('senior_')}" if senior else None
+        parts = [f for f in (_read(cfg, senior), _read(cfg, extra)) if f is not None]
+        raw[name] = _stack({"u17": _read(cfg, u17), "senior": pd.concat(parts, ignore_index=True) if parts else None})
+        sources[name] = [t for t in (u17, senior, extra) if t and table_exists(cfg, t)]
+    raw[BASIS_TABLE] = _stack({"senior": _read(cfg, BASIS_TABLE)})
+    sources[BASIS_TABLE] = [BASIS_TABLE]
     for name, src in U17_ONLY.items():
         raw[name] = _stack({"u17": _read(cfg, src)})
         sources[name] = [src]
