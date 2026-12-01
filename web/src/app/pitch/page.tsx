@@ -109,7 +109,7 @@ function PitchStudio() {
             ) : (
               <p className="banner">The pitch drawing needs player positions from camera frames, which this tournament does not have. Choose one that does, such as World Cup 2022. The match-by-match figures below still apply.</p>
             )}
-            <p className="small">{level === "u17" ? `${ZONE_METRICS.find((z) => z[0] === metric)![2]} The team attacks to the right.` : "Green circles: the four most advanced players with the ball. White squares: the back line without it. Grey dashes: the tournament average."}</p>
+            <p className="small">{level === "u17" ? `${ZONE_METRICS.find((z) => z[0] === metric)![2]} The team attacks to the right.` : "Green circles: the four most advanced players with the ball. White squares: the back line without it. Grey dashes: the tournament average. Line heights, attacking width and defensive length agree well with full tracking; defensive width is approximate."}</p>
             {current && <Link className="more" href={matchLink(level, tid, current.game.match_id)}>Open the match →</Link>}
           </div>
           {(level === "u17" || hasShapeData) && <div className="cell">

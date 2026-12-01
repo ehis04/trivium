@@ -65,7 +65,7 @@ _ENDINGS = {"_m": "metres", "_pct": "percent", "_s": "seconds"}
 REPORT_FORMAT = {name: next((kind for end, kind in _ENDINGS.items() if source.endswith(end)), "num")
                  for source, name in CANDIDATES.items()}
 REPORT_RULES = [
-    ("rep_mid_block_height", +1, "block", "Their mid block starts {v} from their own goal (average {m}). Look to play in behind it."),
+    ("rep_mid_block_height", +1, "block", "Their mid block starts {v} from their own goal (average {m}), higher than most: there is more room behind it than usual."),
     ("rep_mid_block_height", -1, "block", "Their mid block sits only {v} from their own goal (average {m}). Expect little space behind: circulate and use width."),
     ("rep_high_block", +1, "press", "They spend {v} of their defending in a high block (average {m}). Prepare to play through the first line."),
     ("rep_low_block", +1, "low block", "They defend in a low block {v} of the time without the ball (average {m}). Be patient and shift them side to side."),

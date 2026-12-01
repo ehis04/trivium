@@ -7,12 +7,12 @@ import pandas as pd
 
 from trivium.features import set_pieces
 from trivium.features.tables import team_tournament
-from trivium.ingest import pff_shape
+from trivium.ingest import camera_features, pff_shape
 from trivium.ingest import report_pages as pages
 from trivium.ingest import wyscout
 from trivium.ingest.three_sixty import frame_shape
 from trivium.models import extra_tournaments as extra
-from trivium.models import matchup_check, opponent_adjustment, report_estimates, score_ranges
+from trivium.models import matchup_check, opponent_adjustment, report_estimates, score_ranges, shape_calibration
 from trivium.models import tactical_profiles as tp
 
 RNG = np.random.default_rng(11)
@@ -184,3 +184,31 @@ def test_tracking_moments_are_turned_to_attack_one_way_and_leave_out_the_keeper(
     # The defending home outfield players average x = -3.5 m for their four most advanced, seen from the away attack.
     deepest = np.mean(sorted((x for _, x, _ in home[1:]))[:4])
     assert np.isclose(shape["def_line_height"], (deepest + 52.5) * 120 / 105)
+
+
+def test_visible_extent_clips_to_the_pitch() -> None:
+    square = [40.0, -5.0, 100.0, -5.0, 100.0, 60.0, 40.0, 60.0]
+    extent, low, high = camera_features.visible_extent(square, 0, 70.0)
+    assert (extent, low, high) == (60.0, 0.0, 60.0)
+    assert camera_features.visible_extent(square, 0, 20.0) == (0.0, 0.0, 0.0)
+
+
+def test_a_camera_measure_is_used_only_when_it_matches_tracking() -> None:
+    rows = [{"tournament": t, "match_id": 100 * k + m, "team_id": k * 2 + s} for t, k0 in (("a", 0),)
+            for k in range(8) for m in range(8) for s in range(2)]
+    features = pd.DataFrame(rows)
+    n = len(features)
+    team = features["team_id"].map(dict(enumerate(RNG.normal(scale=2.0, size=16))))
+    signal = team + RNG.normal(size=n)
+    features["att_width_all"] = signal + RNG.normal(scale=0.2, size=n)
+    features["att_frames"], features["def_length_frames"] = 200, 60
+    features["def_length_reading"] = RNG.normal(size=n)  # unrelated to the tracked length
+    truth = features[["tournament", "match_id", "team_id"]].assign(
+        att_width=55 + signal, def_length=30 + RNG.normal(size=n))
+    validation, estimates = shape_calibration.calibrate(features, truth)
+    passed = validation.set_index("measure")["passes"]
+    assert passed["att_width"] and not passed["def_length"]
+    assert "att_width" in estimates and "def_length" not in estimates
+    out = shape_calibration.replace_measures(
+        features[["tournament", "match_id", "team_id"]].assign(att_width=1.0, def_length=2.0), estimates)
+    assert out["def_length"].isna().all() and out["att_width"].between(40, 70).all()

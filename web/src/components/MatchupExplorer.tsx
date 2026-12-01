@@ -22,7 +22,7 @@ import { BasisNote, LoadState } from "./ui";
 
 const LAYER_LABEL: Record<Layer, string> = { shape: "Team shape", press: "Press", buildup: "Build-up", zones: "Where play goes", positions: "Average positions" };
 const LAYER_HELP: Record<Layer, string> = {
-  shape: "Lines, width and the gap between the lines. Drag either line to test a change.",
+  shape: "Lines, width and the gap between the lines. Defensive width is approximate. Drag either line to test a change.",
   press: "How high the defending side wins the ball back.",
   buildup: "Short passing against long balls; the stronger drawing is the one used more.",
   zones: "Where the attack is likely to go, 100 being the busiest area.",
@@ -188,7 +188,7 @@ export function MatchupExplorer() {
                 <div className="banner">
                   <span className="eyebrow">How the styles meet</span>
                   <strong style={{ fontSize: "1.05rem" }}>{headline(both.a, both.b)}</strong>
-                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile, written by fixed rules. Five of the readings were checked on held-out matches; the sentences, the pitch drawing and the sliders have not been. It is not a prediction of the result. <Link href="/how/" style={{ textDecoration: "underline" }}>How this is built</Link></span>
+                  <span className="small">{changed ? "Includes your what-if changes. " : ""}A description of the likely pattern of play from each side&apos;s profile, written by fixed rules. The patterns behind six readings were checked on held-out matches; the wording, the pitch drawing and the sliders have not been. It is not a prediction of the result. <Link href="/how/" style={{ textDecoration: "underline" }}>How this is built</Link></span>
                 </div>
                 {[...new Set([both.a.page.basis?.note, both.b.page.basis?.note])].map((n) => <BasisNote key={n ?? "full"} note={n} />)}
               </>
@@ -212,7 +212,7 @@ export function MatchupExplorer() {
                   const winner = r.edge === "even" ? null : r.edge === "a" ? att : def;
                   return (
                     <div key={r.id} className="reading">
-                      <div className="row between"><h3>{r.title}</h3><span className={`edge ${winner === null ? "even" : winner === both.a ? "a" : "b"}`}>{winner ? `Edge: ${winner.team}` : "Even"}</span></div>
+                      <div className="row between"><h3>{r.title}</h3><span className={`edge ${r.chip || winner === null ? "even" : winner === both.a ? "a" : "b"}`}>{r.chip ?? (winner ? `Edge: ${winner.team}` : "Even")}</span></div>
                       <Tug label={r.title} a={r.attScore} b={r.defScore} />
                       <p>{r.text}</p>
                     </div>

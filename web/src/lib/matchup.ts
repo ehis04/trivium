@@ -24,6 +24,7 @@ export interface Reading {
   defScore: number | null;   // 0..1 where the defending side stands
   edge: Edge;                // "a" = the attacking side, "b" = the defending side
   text: string;
+  chip?: string;             // shown instead of the edge when the reading names a pattern, not an advantage
 }
 
 export const meas = (page: TeamPage, name: string): MeasureRow | undefined => page.measures.find((m) => m.measure === name);
@@ -85,21 +86,20 @@ export function readings(att: TeamData, def: TeamData): Reading[] {
   }
   out.push({ id: "progress", title: "Getting forward", attLabel: `${an} progress the ball`, defLabel: `${dn} hold their ground`, attScore: pc(progress), defScore: pc(neg(concede)), edge: e, text });
 
-  // 3. Space in behind (senior shape) or territory
+  // 3. Going long (senior shape) or territory. Checked on held-out matches: a high line facing a direct side means more
+  // long balls, and a deep line facing a patient side fewer. It does not mean they pay off: against high lines they
+  // arrive less often, so nothing here calls them a danger.
   if (hasShape(A) && hasShape(D)) {
     const direct = zOf(A, "long_forward_share");
     const line = zOf(D, "def_line_height");
     const lineVal = valOf(D, "def_line_height");
     e = line === null || direct === null ? "even" : line >= 0.4 && direct >= 0 ? "a" : line <= -0.4 && direct <= 0 ? "b" : "even";
     text = `${dn}'s back line stands about ${lineVal?.toFixed(0)} yards from their goal.`;
-    if (line !== null && direct !== null) {
-      if (line >= 0.4 && direct >= 0.3) text = `${dn} defend with a high line and ${an} play direct: balls over the top are the main risk for ${dn}.`;
-      else if (line >= 0.4) text = `${dn} defend with a high line. ${an} mostly build patiently, but one quick ball in behind could decide a moment.`;
-      else if (line <= -0.4 && direct <= 0) text = `${dn} defend deep against a patient side: expect ${an} to circle the block and look for shots from range and set pieces.`;
-      else if (line <= -0.4) text = `${dn} defend deep, so long balls have little space to run into.`;
-      else text += ` ${an} are ${direct !== null && direct > 0.3 ? "more direct than most" : "not especially direct"}.`;
-    }
-    out.push({ id: "behind", title: "Space in behind", attLabel: `${an} play direct`, defLabel: `${dn} line height`, attScore: pc(direct), defScore: pc(line), edge: e, text });
+    if (e === "a") text = `${dn} hold a high line and ${an} are on the direct side: expect ${an} to go long more often than usual. Long balls tend to arrive less often against a high line.`;
+    else if (e === "b") text = `${dn} defend deep and ${an} are on the patient side: expect fewer long balls than usual.`;
+    else if (direct !== null) text += ` ${an} are ${direct > 0.3 ? "more direct than most" : direct < -0.3 ? "more patient than most" : "about average for long passing"}.`;
+    out.push({ id: "behind", title: "Going long", attLabel: `${an} play direct`, defLabel: `${dn} line height`, attScore: pc(direct), defScore: pc(line), edge: e, text,
+      chip: e === "a" ? "More long balls" : e === "b" ? "Fewer long balls" : "No clear pull" });
   } else {
     const t = zOf(A, "territory_share_ls");
     const o = zOf(D, "territory_share_ls");

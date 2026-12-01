@@ -34,6 +34,8 @@ const DROPPED: Array<[string, string, string]> = [
   ["Playing-style clusters", "One small group", "Grouping teams by possession, pressing and phases separated very little."],
   ["Adjusting for the opponent", "1 of 11", "It made measures look far more repeatable, but only one of eleven then predicted a held-out match better, and by 3%. The rise came from teammates in a group sharing a schedule, so scores are not adjusted."],
   ["Most set-piece and transition measures", "2 pass", "Corner conversion, set-piece chance quality, counter-attacks and winning the ball straight back did not repeat. Throw-ins kept (0.59) and time on the ball after winning it (0.55) did and are shown beside the scores, not in them."],
+  ["Balls over the top against a high line", "Contradicted", "Sides do go long more against a high line, but those passes arrive less often, even for the same team. The claim was removed from the matchup reading and the advice."],
+  ["Plain camera readings of width", "0.67", "Camera frames show only part of a team. Against full tracking, attacking width and defensive length were replaced by calibrated estimates (0.74 and 0.84 on matches held out). Line height already agreed (0.91 and 0.94). Defending width and distances to opponents stay approximate."],
   ["Forecasting results", "About no gain", "A team's earlier play added almost nothing to a public rating for senior results. Trivium describes play and does not forecast."],
 ];
 
@@ -49,7 +51,7 @@ const LIMITS: Array<[string, string]> = [
 // Theme, share of held-out matches where the side given the edge was on that side of average, correlation.
 const MATCHUP: Array<[string, number, string]> = [
   ["Control of the game", 78, "0.59"], ["Build-up against the press", 72, "0.51"], ["Getting forward", 71, "0.49"],
-  ["Chances created and allowed", 70, "0.45"], ["Width (attacking side only)", 69, "0.42"],
+  ["Chances created and allowed", 70, "0.45"], ["Width (attacking side only)", 74, "0.51"], ["Going long", 85, "0.53"],
 ];
 
 const NARROW: Array<[string, string, string]> = [
@@ -102,11 +104,11 @@ export default function HowItWasBuilt() {
         <h2>What is tested and what is a rule of thumb</h2>
         <div className="banner">
           <strong>Tested</strong>
-          <span>The measures behind the three scores are checked for repeatability. Advice on a team page appears only when that team stands well apart from its tournament on a measure that passed, and for the event-data rules the same rule fires again on the other half of its matches about twice as often as chance would. The bar under each score shows how far it moves when the team&apos;s matches are drawn again: with so few matches, many teams cannot be placed clearly above or below average.</span>
+          <span>The measures behind the three scores are checked for repeatability. Advice on a team page appears only when that team stands well apart from its tournament on a measure that passed, and the same rule fires again on the other half of its matches about twice as often as chance would, for advice from event data and from match reports alike. The bar under each score shows how far it moves when the team&apos;s matches are drawn again: with so few matches, many teams cannot be placed clearly above or below average.</span>
         </div>
         <div className="banner warn">
           <strong>Not tested</strong>
-          <span>The wording of the matchup readings, the &ldquo;space in behind&rdquo; reading, the headline sentence, the pitch projection and the what-if sliders in the Matchup lab have not been checked against how matches went. The advice written from match reports has not been checked this way either. Read them as questions to explore, not as forecasts.</span>
+          <span>The wording of the matchup readings, the headline sentence, the pitch projection and the what-if sliders in the Matchup lab have not been checked against how matches went. Nor has what any piece of advice tells you to do. Read them as questions to explore, not as forecasts.</span>
         </div>
         <p className="small">The verdict on a match compares the two teams&apos; control and clean play in that match with the score. It is not a claim about what the score should have been.</p>
       </section>
@@ -121,7 +123,7 @@ export default function HowItWasBuilt() {
               <span aria-hidden="true" style={{ height: 6, borderRadius: 3, background: "var(--panel-3)" }}><span style={{ display: "block", width: `${hit}%`, height: 6, borderRadius: 3, background: "var(--forest)" }} /></span>
             </div>
           ))}
-          <p className="small" style={{ paddingTop: 10 }}>For the first four, knowing the opponent described the match better than knowing the attacking side alone. For width, a rule using both sides did much worse (57%), so the reading now uses the attacking side only.</p>
+          <p className="small" style={{ paddingTop: 10 }}>Except for width, knowing the opponent described the match better than knowing the attacking side alone. For width, a rule using both sides did much worse (61%), so the reading uses the attacking side only.</p>
         </section>
         <section className="cell" aria-label="Narrower sources" style={{ gap: 0 }}>
           <h2>Two tournaments from narrower sources</h2>

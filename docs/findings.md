@@ -144,9 +144,21 @@ tournament, including later ones, and the held-out match is checked for the patt
 edges on the predicted side of the tournament average (95% interval) and correlation: control 78% (73 to 82), 0.59;
 build-up against the press 72% (68 to 75), 0.51; getting forward 71% (67 to 74), 0.49; chances created and allowed 70%
 (67 to 74), 0.45. In all four the opponent's profile adds to the attacking side's own (correlation up by 0.10 to 0.25).
-Width read from both sides reached 57% and 0.22, worse than the attacking side alone (69%, 0.42); the rule now reads
-the attacking side only, a change made after seeing the result. The sentences, "space in behind", the pitch projection
-and the sliders are not tested. Strong teams tend to score high on several themes, so part of each figure is strength.
+Width read from both sides did worse than the attacking side alone, so the rule reads the attacking side only, a
+change made after seeing the result (with the calibrated width below: 61% and 0.32 against 74% and 0.51). The
+sentences, the pitch projection and the sliders are not tested. Strong teams tend to score high on several themes, so
+part of each figure is strength.
+
+**Space in behind: contradicted and replaced (1 December 2026).** The reading said a high line facing a direct side was
+at risk from balls over the top. Against high lines the same attacking team played a much larger share of long forward
+passes (+0.62 standard deviations against deep lines, 95% interval 0.49 to 0.74) but fewer of them arrived (-0.42,
+-0.57 to -0.28; 203 and 174 team-matches). Ten outcomes under three rules found support only for how often the ball
+goes long. The reading is now "Going long": 85% of 168 calls on the predicted side (79 to 90), correlation 0.53, with
+the opponent adding 0.11. The two line-height instructions say what the data shows. It was chosen after looking, and
+confirmed on a random half of the matches (82%).
+
+**Advice from match reports.** A report-based rule that fires on one half of a team's matches fires again on the other
+half 43% of the time against 22% by chance (2022, 2023 and 2026 reports together), the same standard as the event rules.
 
 **Likely ranges.** A team's matches are redrawn with replacement and each score placed on the tournament's own scale.
 The middle 80% spans a median 1.1 standard deviations for senior teams (0.9 U-17); 58% of senior team scores are
@@ -274,8 +286,8 @@ are not estimated for senior teams. The tracking test was first run on 21 matche
 
 **Shape.** Seven of the ten tournaments have open camera-frame data (the positions of the players in view at each
 event). Six defending and attacking shape measures are built from it; defending line height, defending width,
-attacking line height and attacking width repeat at the 0.5 bar (0.56, 0.57, 0.62, 0.62). Defending length (0.44),
-closing distance and space on the ball (0.47) do not and are shown as descriptors only.
+attacking line height and attacking width repeat at the 0.5 bar (0.56, 0.57, 0.62, 0.69), as does the calibrated
+defending length (0.60). Closing distance and space on the ball (0.47) do not and are shown as descriptors only.
 
 **Shape against full tracking (checked 1 December 2026, World Cup 2022, 64 matches, 128 team-matches).** The same
 function was run on the PFF tracking, which holds all 22 players, at the moments of on-ball events by the side in
@@ -294,8 +306,19 @@ itself estimated for players off the broadcast picture.
 
 Against tracking sampled once a second over all possession time the results are the same (line heights 0.89 and 0.92
 per match). Line height is therefore a sound measure; the widths and length rank teams roughly but read narrower and
-shorter than the full picture and are weak for a single match. The attacking-width advice and the Matchup lab's width
-reading rest on a measure that did not pass this check.
+shorter than the full picture and are weak for a single match. The calibrated estimates below replace the attacking-width and
+defensive-length readings.
+
+**Camera measures calibrated (1 December 2026).** Attacking width: about 53,000 definitions of frame choice, statistic
+and summary were scored on a random half of the matches; the best reached 0.81 there and only 0.68 on the other half.
+A ridge model of tracked width from a fixed set of camera readings reaches 0.74 per match and 0.86 per team on matches
+held out (mean over 20 splits; lowest 0.72), error 2.5 yards against a spread of 3.8. Defensive length: a reading chosen
+from the same search (90th percentile, during passes beyond the defence's own third, adjusted for visibility) reaches
+0.82 on the held-out half and, on a straight line to the tracking scale, 0.84 per match and 0.90 per team. Both repeat
+(0.69, 0.60). Against the published reports, an independent source, they do better than the plain readings in both World
+Cups, including the 2023 women's, which has no tracking: width 0.88 against 0.83, length 0.64 against 0.25. Both replace
+the plain readings; they are fitted on one men's tournament. Defending width did not pass by either route (0.54 held
+out, 0.58 modelled) and, with the distances to opponents, is marked approximate.
 
 **Running.** The published match reports of the 2022 men's and 2023 women's World Cups give distance covered, so in
 those two tournaments the resourceful score also counts running per point of opponent possession (repeatability

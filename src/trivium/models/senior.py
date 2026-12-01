@@ -210,11 +210,12 @@ def run(cfg: Config) -> None:
 
     uefa_reports.run(cfg)
     from trivium.ingest import pff, pff_shape
-    from trivium.models import proxy
+    from trivium.models import proxy, shape_calibration
 
     if pff.pff_dir(cfg).is_dir():
         pff.run(cfg)
         pff_shape.run(cfg)
+    shape_calibration.run(cfg)
     proxy.run(cfg)
     from trivium.models import pooled, senior_profiles
 
@@ -236,7 +237,7 @@ def run(cfg: Config) -> None:
               "senior_report_team_match", "uefa_tournament_physical", "uefa_team_physical", "uefa_final_match", "pff_team_match", "checks_proxy", "checks_pff", "checks_senior_reports",
               "checks_senior_profiles", "provider_agreement", "provider_score_agreement", "report_measure_validation",
               "report_score_validation", "report_measure_quality", "checks_extra_tournaments", "set_piece_quality",
-              "matchup_check", "opponent_adjustment", "senior_score_range"]
+              "matchup_check", "opponent_adjustment", "senior_score_range", "shape_agreement", "shape_calibration"]
     results = {name: read_table(cfg, name) for name in sheets if table_exists(cfg, name)}
     if results:
         xp.write_excel(cfg.build_dir / "senior_results.xlsx", results)

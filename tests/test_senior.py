@@ -100,6 +100,9 @@ def test_run_builds_open_data_only_when_missing(tmp_path: Path, monkeypatch: pyt
 
     monkeypatch.setattr(senior_reports, "run", lambda c: None)
     monkeypatch.setattr(pff, "run", lambda c: None)
+    from trivium.models import shape_calibration
+
+    monkeypatch.setattr(shape_calibration, "run", lambda c: None)
     monkeypatch.setattr(proxy, "run", lambda c: None)
     from trivium.models import pooled, senior_profiles
 

@@ -11,14 +11,20 @@ and the held-out match is checked for the matching pattern of play:
 - width: how wide the building team attacked (tournaments with shape data), read once from both sides and once from
   the attacking side alone. The two-sided rule did worse, so the Matchup lab reads the attacking side alone.
 
-"Space in behind" has no measure in the event data that would confirm it, so it is not tested.
+- going long: how large a share of the building team's passes were long forward passes, called when the opponent's
+  line is high and the team is on the direct side (more than usual), or deep and the team patient (fewer).
+
+An earlier "space in behind" reading said that a high line facing a direct side was at risk from balls over the top.
+long_ball_check tests that: it compares the same team's long forward passes against high-line and deep-line opponents.
+Against high lines they were far more frequent and arrived far less often, so the claim was dropped and the reading
+now describes only how often the ball goes long.
 
 For each theme: how often the side given the edge was on that side of the tournament's average in the held-out match
 (50% by chance), the correlation of the rule's score difference with the match value, and the same correlation using
 the building team's side alone, which shows whether the opponent's profile adds anything. Intervals are 95%,
 bootstrapped by match.
 
-Output tables: matchup_check, checks_matchup_check.
+Output tables: matchup_check, long_ball_check, checks_matchup_check.
 """
 
 from __future__ import annotations
@@ -45,7 +51,10 @@ THEMES = {
                                     (("np_xg_against", -1), ("opp_final_third_reach_rate", -1)), 0.4, "np_xg"),
     "width": ((("att_width", 1),), (("def_width", 1),), 0.5, "att_width"),
     "width, attacking side only": ((("att_width", 1),), (), 0.5, "att_width"),
+    "going long": ((("long_forward_share", 1),), (("def_line_height", -1),), 0.0, "long_forward_share"),
 }
+LINE_MARGIN = 0.4
+LONG_GAIN = 30.0
 
 
 def profile_values(team_match: pd.DataFrame) -> pd.DataFrame:
@@ -112,7 +121,49 @@ def pairs(team_match: pd.DataFrame) -> pd.DataFrame:
     out = pd.concat(rows, ignore_index=True)
     out["difference"] = out["attack"] - out["defend"]
     out["edge"] = np.where(out["difference"] > out["margin"], 1, np.where(out["difference"] < -out["margin"], -1, 0))
+    # Going long is called only when both the line and the attacking habit point the same way.
+    long, line = out["theme"] == "going long", -out["defend"]
+    gate = np.where((line >= LINE_MARGIN) & (out["attack"] >= 0), 1,
+                    np.where((line <= -LINE_MARGIN) & (out["attack"] <= 0), -1, 0))
+    out.loc[long, "edge"] = gate[long.to_numpy()]
     return out
+
+
+def long_ball_check(events: pd.DataFrame, team_match: pd.DataFrame, n_boot: int = N_BOOT,
+                    seed: int = SEED) -> pd.DataFrame:
+    """The same team's long forward passes against opponents with high and with deep lines (from the opponents' other
+    matches): the difference, in standard deviations of team-matches, of how often they were played and how often they
+    arrived, each relative to the team's own average. 95% interval bootstrapped by match."""
+    held = held_out_profiles(team_match)[["tournament", "team", "match_id", "def_line_height"]]
+    passes = events[events["period"].isin([1, 2]) & (events["type"] == "Pass")
+                    & (events["team_id"] == events["possession_team_id"])]
+    gain = passes["pass_end_location_x"] - passes["location_x"]
+    keys = ["tournament", "match_id", "team_id"]
+    counts = pd.concat({"passes": passes.groupby(keys).size(), "long": passes[gain >= LONG_GAIN].groupby(keys).size(),
+                        "arrived": passes[(gain >= LONG_GAIN) & passes["pass_outcome"].isna()].groupby(keys).size()},
+                       axis=1).fillna(0).reset_index()
+    d = team_match[["tournament", "match_id", "team", "team_id", "opponent"]].merge(counts, on=keys)
+    d = d.merge(held.rename(columns={"team": "opponent", "def_line_height": "line"}),
+                on=["tournament", "match_id", "opponent"]).dropna(subset=["line"])
+    values = {"share of passes that were long": d["long"] / d["passes"],
+              "long passes that arrived": d["arrived"] / d["long"].where(d["long"] >= 5)}
+    rng = np.random.default_rng(seed)
+    rows = []
+    for name, value in values.items():
+        k = d.assign(v=value).dropna(subset=["v"])
+        g = k.groupby("tournament")["v"]
+        k["z"] = (k["v"] - g.transform("mean")) / g.transform("std")
+        k["own"] = k["z"] - k.groupby(["tournament", "team"])["z"].transform("mean")
+        k["high"], k["deep"] = k["line"] >= LINE_MARGIN, k["line"] <= -LINE_MARGIN
+        sums = k.assign(h=k["own"].where(k["high"], 0.0), dp=k["own"].where(k["deep"], 0.0)).groupby(
+            ["tournament", "match_id"])[["h", "high", "dp", "deep"]].sum().to_numpy(float)
+        total = sums[rng.integers(0, len(sums), size=(n_boot, len(sums)))].sum(axis=1)
+        draws = total[:, 0] / total[:, 1] - total[:, 2] / total[:, 3]
+        low, high = np.nanquantile(draws, [0.025, 0.975])
+        rows.append({"measure": name, "against_high": int(k["high"].sum()), "against_deep": int(k["deep"].sum()),
+                     "high_minus_deep": float(k.loc[k["high"], "own"].mean() - k.loc[k["deep"], "own"].mean()),
+                     "low": float(low), "high": float(high)})
+    return pd.DataFrame(rows)
 
 
 def _boot(frame: pd.DataFrame, statistic, rng: np.random.Generator, n_boot: int) -> tuple[float, float]:
@@ -156,9 +207,11 @@ def summarise(rows: pd.DataFrame, n_boot: int = N_BOOT, seed: int = SEED) -> pd.
 
 
 def run(cfg: Config) -> None:
-    rows = pairs(read_table(cfg, "senior_team_match"))
-    out = summarise(rows)
+    team_match = read_table(cfg, "senior_team_match")
+    out = summarise(pairs(team_match))
     write_table(cfg, "matchup_check", out)
+    long_balls = long_ball_check(read_table(cfg, "senior_events"), team_match)
+    write_table(cfg, "long_ball_check", long_balls)
     checks = pd.DataFrame([
         {"check": "matchup themes whose edge shows up in the held-out match (hit rate and r above chance)",
          "target": "listed", "value": ", ".join(out.loc[out["describes"], "theme"]) or "none", "passed": None},
@@ -168,4 +221,5 @@ def run(cfg: Config) -> None:
     write_table(cfg, "checks_matchup_check", checks)
     with pd.option_context("display.width", 250, "display.max_colwidth", 160):
         print(out.round(3).to_string(index=False))
+        print(long_balls.round(3).to_string(index=False))
         print(checks.to_string(index=False))
