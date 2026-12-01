@@ -209,11 +209,12 @@ def run(cfg: Config) -> None:
     from trivium.ingest import uefa_reports
 
     uefa_reports.run(cfg)
-    from trivium.ingest import pff
+    from trivium.ingest import pff, pff_shape
     from trivium.models import proxy
 
     if pff.pff_dir(cfg).is_dir():
         pff.run(cfg)
+        pff_shape.run(cfg)
     proxy.run(cfg)
     from trivium.models import pooled, senior_profiles
 

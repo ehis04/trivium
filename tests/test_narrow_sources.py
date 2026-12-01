@@ -7,8 +7,10 @@ import pandas as pd
 
 from trivium.features import set_pieces
 from trivium.features.tables import team_tournament
+from trivium.ingest import pff_shape
 from trivium.ingest import report_pages as pages
 from trivium.ingest import wyscout
+from trivium.ingest.three_sixty import frame_shape
 from trivium.models import extra_tournaments as extra
 from trivium.models import matchup_check, opponent_adjustment, report_estimates, score_ranges
 from trivium.models import tactical_profiles as tp
@@ -165,3 +167,20 @@ def test_2026_matches_take_extra_time_and_shootouts_from_the_results_list() -> N
                            "passes": [800.0], "possession_pct": [70.0]})
     tm = extra.team_match_2026(report, matches, ["passes", "possession_pct"])
     assert tm["rep_passes"].iloc[0] == 600 and tm["rep_possession"].iloc[0] == 70
+
+
+def test_tracking_moments_are_turned_to_attack_one_way_and_leave_out_the_keeper() -> None:
+    def team(shift: float, keeper_x: float) -> list[tuple[str, float, float]]:
+        return [("1", keeper_x, 0.0), *[(str(i), shift + i, float(i * 4 - 20)) for i in range(2, 12)]]
+
+    home, away = team(-10.0, -50.0), team(5.0, 50.0)
+    positions = {(side, 1, j): [x, 1.0] for side, players in (("home", home), ("away", away)) for j, x, _ in players}
+    setup = pff_shape.keepers_and_directions(positions, home_starts_left=True)
+    assert setup["home", 1] == ("1", 1.0) and setup["away", 1] == ("1", -1.0)
+    moment = ("events", "away", 1, (8.0, 0.0), home, away)  # the away side has the ball, attacking toward -x
+    frame = pff_shape.freeze_frame(moment, setup, 105.0, 68.0)
+    shape = frame_shape(frame)
+    assert sum(p["actor"] for p in frame) == 1 and sum(p["keeper"] for p in frame) == 2
+    # The defending home outfield players average x = -3.5 m for their four most advanced, seen from the away attack.
+    deepest = np.mean(sorted((x for _, x, _ in home[1:]))[:4])
+    assert np.isclose(shape["def_line_height"], (deepest + 52.5) * 120 / 105)

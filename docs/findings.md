@@ -277,6 +277,26 @@ event). Six defending and attacking shape measures are built from it; defending 
 attacking line height and attacking width repeat at the 0.5 bar (0.56, 0.57, 0.62, 0.62). Defending length (0.44),
 closing distance and space on the ball (0.47) do not and are shown as descriptors only.
 
+**Shape against full tracking (checked 1 December 2026, World Cup 2022, 64 matches, 128 team-matches).** The same
+function was run on the PFF tracking, which holds all 22 players, at the moments of on-ball events by the side in
+possession. Bar, set before the run: correlation 0.7 or more per match and per team (32 teams). Part of the tracking is
+itself estimated for players off the broadcast picture.
+
+| Measure | r per match | r per team | Camera frames, mean (yards) | Tracking, mean (yards) | Agrees |
+|---|---|---|---|---|---|
+| Defending line height | 0.91 | 0.95 | 38.3 | 40.5 | yes |
+| Attacking line height | 0.94 | 0.96 | 71.3 | 74.7 | yes |
+| Attacking width | 0.67 | 0.79 | 51.8 | 55.3 | no |
+| Defending width | 0.61 | 0.71 | 39.9 | 43.9 | no |
+| Defending length | 0.58 | 0.75 | 25.1 | 31.8 | no |
+| Distance to the nearest defender | 0.45 | 0.63 | 6.4 | 7.1 | no |
+| Space on the ball | 0.45 | 0.43 | 6.4 | 7.1 | no |
+
+Against tracking sampled once a second over all possession time the results are the same (line heights 0.89 and 0.92
+per match). Line height is therefore a sound measure; the widths and length rank teams roughly but read narrower and
+shorter than the full picture and are weak for a single match. The attacking-width advice and the Matchup lab's width
+reading rest on a measure that did not pass this check.
+
 **Running.** The published match reports of the 2022 men's and 2023 women's World Cups give distance covered, so in
 those two tournaments the resourceful score also counts running per point of opponent possession (repeatability
 0.72). The UEFA physical reports for the 2024 and 2025 European Championships are read for tournament-level and
