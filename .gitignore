@@ -22,6 +22,9 @@ downloads/
 *.xlsx
 
 # Secrets and local settings
+*.jks
+*.keystore
+keystore.properties
 config.yaml
 .env
 .env.*

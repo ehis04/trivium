@@ -21,8 +21,18 @@ jobs:
       - name: Build debug APK
         working-directory: web/android
         run: ./gradlew assembleDebug
-      - name: Build release bundle (unsigned unless signing secrets are set)
+      - name: Build release bundle (signed when the upload key secrets are set)
         working-directory: web/android
-        run: ./gradlew bundleRelease
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          TRIVIUM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TRIVIUM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TRIVIUM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export TRIVIUM_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          fi
+          ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         with: { name: android, path: "web/android/app/build/outputs/**/*" }

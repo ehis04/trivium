@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // The upload key is read from the environment, never from the repository.
+        release {
+            def file = System.getenv("TRIVIUM_KEYSTORE_FILE")
+            if (file) {
+                storeFile new File(file)
+                storePassword System.getenv("TRIVIUM_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("TRIVIUM_KEY_ALIAS")
+                keyPassword System.getenv("TRIVIUM_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("TRIVIUM_KEYSTORE_FILE")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
