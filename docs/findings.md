@@ -254,7 +254,7 @@ efficient in 9, resourceful in 8.
 
 **Proxy for running and phases (events to FIFA report and PFF tracking figures).** Trained on U-17 men's matches,
 tested on the World Cup 2022 men's and 2023 women's FIFA post-match reports (no extra time; 118 and 120
-team-matches) and the PFF tracking of 21 World Cup 2022 matches (38 team-matches). Standardised within the
+team-matches) and the PFF tracking of all 64 World Cup 2022 matches (118 team-matches, no extra time). Standardised within the
 tournament; passes when correlation is at least 0.5 and out-of-sample R-squared above zero on every test set.
 
 | Measure | World Cup 2022 report | Women's World Cup 2023 report | Passes |
@@ -265,11 +265,12 @@ tournament; passes when correlation is at least 0.5 and out-of-sample R-squared 
 | Phases: build-up opposed / high press | r 0.57 / 0.54 | r 0.70 / 0.52 | yes |
 | Phase: counter-attack | r 0.62 | r 0.48 | no |
 | Forced turnovers | r 0.28 | r 0.33 | no |
-| Total distance | r 0.15 (PFF 0.22) | r 0.48 | no |
-| High-speed running; high-speed running without the ball (PFF) | r 0.16; 0.15 | not in report | no |
+| Total distance | r 0.15 (PFF 0.18) | r 0.48 | no |
+| High-speed running; high-speed running without the ball | r 0.16 (PFF 0.10); PFF 0.21 | not in report | no |
 
 U-17 cross-validated R-squared for distance 0.24, high-speed running 0.00, without the ball 0.23. Running measures
-are not estimated for senior teams.
+are not estimated for senior teams. The tracking test was first run on 21 matches (38 team-matches; r 0.22, 0.16,
+0.15) and repeated on all 64 on 1 December 2026: no running measure passes either time.
 
 **Shape.** Seven of the ten tournaments have open camera-frame data (the positions of the players in view at each
 event). Six defending and attacking shape measures are built from it; defending line height, defending width,
@@ -283,9 +284,9 @@ position-group figures; their team charts are images and are not read.
 
 **Reports and tracking.** FIFA post-match reports read for 64 of 64 matches at the men's World Cup 2022 and 64 of
 64 at the women's World Cup 2023 (goals match every score). Their fast-running figure is not the U-17 zone 4
-(20-25 km/h): report "high speed" averages 15.2 km per team-match against 5.3 km for U-17 zone 4 and 3.2 km for PFF
-20-25 km/h. The 2023 women's reports give "Zone 4, 19-23 km/h". PFF broadcast tracking (21 of 64 matches in the
-download) reads 16% below FIFA total distance (r 0.70 over 42 team-matches), so it ranks and tests but sets no level.
+(20-25 km/h): report "high speed" averages 15.2 km per team-match against 5.3 km for U-17 zone 4 and 3.4 km for PFF
+20-25 km/h. The 2023 women's reports give "Zone 4, 19-23 km/h". PFF broadcast tracking (64 of 64 matches) reads 16%
+below FIFA total distance (r 0.78 over 128 team-matches), so it ranks and tests but sets no level.
 
 ## The three points (A, B and C test the answer)
 
