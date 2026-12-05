@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Enforces Conventional Commit headers and blocks AI attribution lines.
+# Enabled by scripts/setup-agent-kit.sh (git config core.hooksPath .githooks).
+# Keep TYPES in sync with AGENTS.md, .githooks/pre-push and .github/workflows/pr-title.yml.
+set -euo pipefail
+
+TYPES="feat|fix|chore|refactor|docs|test|perf|build|ci|style|revert"
+MAX_HEADER=72
+msg_file="$1"
+
+# Ignore comment lines (editor commits) and leading blank lines.
+body=$(grep -v '^#' "$msg_file" || true)
+header=$(printf '%s\n' "$body" | sed '/^[[:space:]]*$/d' | head -n1)
+
+# Let git's own generated messages through.
+case "$header" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+fail() {
+  echo "✖ commit-msg: $1" >&2
+  echo "  header: \"$header\"" >&2
+  echo "  expected: <type>(<optional-scope>): <lowercase imperative description>" >&2
+  echo "  e.g.      feat: add retry logic to network client" >&2
+  echo "  types:    ${TYPES//|/, }" >&2
+  exit 1
+}
+
+if ! printf '%s' "$header" | grep -Eq "^(${TYPES})(\([a-z0-9._-]+\))?!?: [^ ]"; then
+  fail "header must start with a Conventional Commit type"
+fi
+
+description="${header#*: }"
+if ! printf '%s' "$description" | grep -Eq '^[a-z0-9`]'; then
+  fail "description must start with a lowercase letter"
+fi
+if printf '%s' "$description" | grep -Eq '\.$'; then
+  fail "description must not end with a full stop"
+fi
+if [ "${#header}" -gt "$MAX_HEADER" ]; then
+  fail "header is ${#header} characters (max $MAX_HEADER)"
+fi
+
+# Block AI/agent attribution anywhere in the message.
+if printf '%s\n' "$body" | grep -Eiq \
+  '^co-authored-by:.*(claude|anthropic|copilot|openai|codex|chatgpt|gemini|cursor|devin|aider)|generated (with|by) .*(claude|copilot|codex|chatgpt|gemini|cursor|ai\b)|^claude-session:'; then
+  echo "✖ commit-msg: remove AI/agent attribution lines (Co-Authored-By, 'Generated with…', session links)" >&2
+  exit 1
+fi
+
+exit 0
