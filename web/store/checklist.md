@@ -27,9 +27,20 @@ Android (Google Play)
 7. Each later release needs a higher `versionCode` in `android/app/build.gradle`.
 
 iPhone (App Store)
-1. In App Store Connect, **Apps**, **+**, New App: iOS, name Trivium, English, bundle id `app.trivium.profiles` (register it first under Certificates, Identifiers & Profiles if it is not listed), SKU `trivium`.
-2. Users and Access, Integrations, App Store Connect API, create a key with App Manager access; download the `.p8` file once and note the Key ID and Issuer ID.
-3. At codemagic.io sign in with GitHub, add the repository, and under Teams, Integrations add the App Store Connect key with those three values. Name it anything and select it for the workflow.
-4. In Codemagic create the environment group `trivium` with the variable `API_URL` = the data service address.
-5. Start the `ios-testflight` workflow. Codemagic creates the certificate and profile itself and uploads the build to TestFlight.
-6. In TestFlight add yourself as a tester and install it. When it works, complete the App Privacy answers and listing, choose the build, and submit for review.
+1. developer.apple.com, Certificates, Identifiers and Profiles, Identifiers, +: App ID, type App, description Trivium,
+   explicit bundle id `app.trivium.profiles`, no extra capabilities.
+2. App Store Connect, Apps, +, New App: iOS, name Trivium, English, that bundle id, SKU `trivium`.
+3. App Store Connect, Users and Access, Integrations, App Store Connect API, +: access App Manager. Download the `.p8`
+   file (offered once); note the Key ID and Issuer ID.
+4. codemagic.io: sign up with GitHub, add the `ehis04/trivium` repository (it reads `codemagic.yaml`). Use a personal
+   account, which has the free build minutes.
+5. Codemagic, Team settings, Team integrations, Developer Portal, Connect: key name exactly `trivium`, Issuer ID, Key
+   ID, the `.p8` file.
+6. Team settings, codemagic.yaml settings, Code signing identities, iOS certificates, Generate certificate: type Apple
+   Distribution, key `trivium`. Download it and its password (offered once), then add it with Choose a .p12 file.
+7. developer.apple.com, Profiles, +: App Store Connect distribution, app id `app.trivium.profiles`, that certificate.
+   Then in Codemagic, Code signing identities, iOS provisioning profiles, Fetch profiles.
+8. Application settings, Environment variables: add `API_URL` (the data service address) in a group named `trivium`.
+9. Start the `ios-testflight` workflow. The build is uploaded to TestFlight.
+10. Install from TestFlight and check it. Then complete App Privacy (`store/privacy-declarations.md`), the listing and
+    screenshots, choose the build and submit for review.
