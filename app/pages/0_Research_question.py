@@ -10,9 +10,7 @@ import streamlit as st
 
 from components.data import load, require
 from components.layout import page_setup
-from trivium.charts.answer import point_evidence_chart
-from trivium.charts.simple import evidence_bars, scatter_fit
-from trivium.charts.tactical import profile_outcomes
+from components.cached_charts import evidence_bars, point_evidence_chart, profile_outcomes, scatter_fit
 from trivium.definitions import POINTS, POINT_DEFINITIONS, PROFILE_SCORES, RESEARCH_QUESTION, STRENGTH
 from trivium.models.answer import point_evidence, point_verdicts
 

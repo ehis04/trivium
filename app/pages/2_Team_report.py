@@ -8,14 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
 import streamlit as st
 
-from components.charts import comparison_chart, match_trend
+from components.cached_charts import comparison_chart, match_trend
 from components.data import load, require
 from components.findings import build_findings
 from components.layout import expected_stage_label, format_points, page_setup, show_table, stage_name
 from components.pitch import zone_map
 from components.sidebar import select_context
-from trivium.charts.tactical import team_scores
-from trivium.charts.team import phase_dot_plot, tournament_lines
+from components.cached_charts import phase_dot_plot, team_scores, tournament_lines
 from trivium.measures import available, measures
 
 
@@ -173,8 +172,7 @@ def render_group(title: str, group: str) -> None:
         return
     table = pd.DataFrame(prepared)
     st.subheader(title)
-    figure = comparison_chart(table, "measure", "z_score", 0.0)
-    figure.update_xaxes(title_text="Difference from tournament average (standard deviations)")
+    figure = comparison_chart(table, "measure", "z_score", 0.0, "Difference from tournament average (standard deviations)")
     st.plotly_chart(figure, width="stretch", key=f"{group}_comparison")
     st.caption(
         "Each blue bar compares the team's average with the tournament average; the horizontal axis is the distance "

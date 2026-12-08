@@ -13,7 +13,7 @@ import streamlit as st
 from components.data import load, require
 from components.layout import page_setup, show_table
 from components.sidebar import select_context
-from trivium.charts.formations import formation_results
+from components.cached_charts import formation_results, style_scatter, team_pair_scatter
 from trivium.measures import available, measures
 
 
@@ -47,19 +47,13 @@ else:
                 profile[["style_id", "style_label", *measures_z]],
                 on=["style_id", "style_label"],
             )
-            figure = px.scatter(
+            figure = style_scatter(
                 chart_data,
-                x=measure_x,
-                y=measure_y,
-                color="style_label",
-                hover_name="team",
-                labels={
-                measure_x: f"{measure_labels.get(measure_x.removesuffix('_z'), measure_x.removesuffix('_z').replace('_', ' ').title())} (difference from tournament average)",
-                measure_y: f"{measure_labels.get(measure_y.removesuffix('_z'), measure_y.removesuffix('_z').replace('_', ' ').title())} (difference from tournament average)",
-                },
-                template="simple_white",
+                measure_x,
+                measure_y,
+                f"{measure_labels.get(measure_x.removesuffix('_z'), measure_x.removesuffix('_z').replace('_', ' ').title())} (difference from tournament average)",
+                f"{measure_labels.get(measure_y.removesuffix('_z'), measure_y.removesuffix('_z').replace('_', ' ').title())} (difference from tournament average)",
             )
-            figure.update_layout(font={"size": 14})
             st.plotly_chart(figure, width="stretch")
             st.caption(
                 "Each dot is a team; colours show groups of teams with similar styles. The axes compare the selected "
@@ -230,17 +224,7 @@ show_table(
     hide_index=True,
     width="stretch",
 )
-figure = px.scatter(
-    comparison,
-    x="Standardised value",
-    y="Measure",
-    color="Team",
-    symbol="Team",
-    color_discrete_sequence=["#0072B2", "#777777"],
-    template="simple_white",
-    labels={"Standardised value": "Difference from tournament average (standard deviations)"},
-)
-figure.update_layout(font={"size": 14})
+figure = team_pair_scatter(comparison)
 st.plotly_chart(figure, width="stretch")
 st.caption(
     "Each dot compares one team's average measure with the tournament average; colour identifies the team and the "

@@ -14,8 +14,7 @@ from components.pitch import zone_panels
 from components.sidebar import select_context
 from components.layout import page_setup, show_table
 from trivium.definitions import POINT_DEFINITIONS
-from trivium.charts.formations import formation_timeline
-from trivium.charts.match import dominance_bars, xg_timeline
+from components.cached_charts import dominance_bars, formation_timeline, xg_timeline
 from trivium.tracking.running import EXCLUDE_FILLED_IN_SHARE, IMPUTED_SHARE_MAX, filled_in_share
 
 
