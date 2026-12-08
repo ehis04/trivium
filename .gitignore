@@ -62,3 +62,11 @@ docs/build_context*.txt
 
 # bundle copied in for image builds
 /deploy/bundle/
+
+# Keys and per-person tool settings
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+CLAUDE.local.md
+.aider*
