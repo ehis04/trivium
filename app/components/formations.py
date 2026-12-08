@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from trivium.charts.formations import average_shape
+from components.cached_charts import average_shape
 
 
 @st.cache_data(show_spinner=False, max_entries=64)

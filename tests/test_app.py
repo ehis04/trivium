@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gc
 import os
 import re
 import shutil
@@ -12,6 +13,7 @@ from collections.abc import Iterator
 import pandas as pd
 import pyarrow as pa
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from trivium import synthetic
@@ -190,6 +192,10 @@ def test_findings_use_direction_ranks_and_no_causal_language() -> None:
 
 
 def test_pages_reload_from_cache_under_one_second(demo_root: Path) -> None:
+    # Earlier tests in the same process leave large caches and a large heap behind; the pages are timed on their own.
+    st.cache_data.clear()
+    st.cache_resource.clear()
+    gc.collect()
     timings = {}
     for page in PAGES:
         app = AppTest.from_file(str(page), default_timeout=60).run()

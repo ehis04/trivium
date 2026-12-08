@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
 import streamlit as st
 
-from trivium.charts.running import cost_of_dominance, fifa_phase_profile, running_heatmap, shape_profile
+from components.cached_charts import cost_of_dominance, fifa_phase_profile, running_heatmap, shape_profile
 from trivium.tracking.running import (
     EXCLUDE_FILLED_IN_SHARE,
     IMPUTED_SHARE_MAX,

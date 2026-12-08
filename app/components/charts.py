@@ -13,7 +13,8 @@ GREY = "#777777"
 LIGHT_GREY = "#B8B8B8"
 
 
-def comparison_chart(table: pd.DataFrame, label_column: str, value_column: str, average: float) -> go.Figure:
+def comparison_chart(table: pd.DataFrame, label_column: str, value_column: str, average: float,
+                     x_title: str = "Average per match") -> go.Figure:
     """Compare one team's values with tournament averages."""
     fig = px.bar(
         table,
@@ -21,11 +22,28 @@ def comparison_chart(table: pd.DataFrame, label_column: str, value_column: str, 
         y=label_column,
         orientation="h",
         color_discrete_sequence=[ACCENT],
-        labels={value_column: "Average per match", label_column: ""},
+        labels={value_column: x_title, label_column: ""},
         template="simple_white",
     )
     fig.add_vline(x=average, line_color=GREY, line_dash="dash")
     fig.update_layout(font={"size": 14}, showlegend=False, margin={"l": 8, "r": 15, "t": 8, "b": 45})
+    return fig
+
+
+def style_scatter(table: pd.DataFrame, x: str, y: str, x_label: str, y_label: str) -> go.Figure:
+    """Teams by style on two standardised measures."""
+    fig = px.scatter(table, x=x, y=y, color="style_label", hover_name="team", labels={x: x_label, y: y_label},
+                     template="simple_white")
+    fig.update_layout(font={"size": 14})
+    return fig
+
+
+def team_pair_scatter(comparison: pd.DataFrame) -> go.Figure:
+    """Two teams' standardised values for each measure."""
+    fig = px.scatter(comparison, x="Standardised value", y="Measure", color="Team", symbol="Team",
+                     color_discrete_sequence=[ACCENT, GREY], template="simple_white",
+                     labels={"Standardised value": "Difference from tournament average (standard deviations)"})
+    fig.update_layout(font={"size": 14})
     return fig
 
 

@@ -10,7 +10,7 @@ import streamlit as st
 from components.data import require
 from components.layout import page_setup
 from components.sidebar import select_context
-from trivium.charts.tactical import team_scores
+from components.cached_charts import team_scores
 from trivium.coach import scouting_report
 from trivium.config import load_config
 from trivium.definitions import POINT_DEFINITIONS, POINTS, RESEARCH_QUESTION, STRENGTH

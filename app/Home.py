@@ -8,20 +8,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pandas as pd
 import streamlit as st
 
-from components import charts
+from components import cached_charts as charts
 from components.data import load, require
 from components.glossary import glossary
 from components.layout import expected_stage_label, page_setup, show_table, stage_name
 from components.sidebar import select_context
-from trivium.charts.expectation import (
+from components.cached_charts import (
+    evidence_bars,
     expected_vs_actual_points,
     expected_vs_actual_stage,
     overperformance_chart,
     overperformance_dumbbell,
+    profile_bars,
+    profile_comparison_chart,
+    profile_outcomes,
+    ranked_bars,
+    scatter_fit,
 )
-from trivium.charts.profiles import profile_comparison_chart
-from trivium.charts.simple import evidence_bars, profile_bars, ranked_bars, scatter_fit
-from trivium.charts.tactical import profile_outcomes
 from trivium.models.answer import point_evidence
 from trivium.definitions import RESEARCH_QUESTION
 
